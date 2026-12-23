@@ -97,7 +97,12 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Inputs.withVerificationCounts, `QIso.Supplement.Grids.mark_spec,
     `QIso.Supplement.Grids.validate_spec, `QIso.Supplement.Grids.agreement,
     `QIso.Supplement.Grids.inspect_bound, `QIso.Supplement.Grids.grids_le]) []
-  IO.println "PATHS PASS four theorems, two searches, eight readers and both array entry points"
+  inspect `QIso.Supplement.Inputs.range true (route ++ [
+    `QIso.Supplement.Inputs.representations, `QIso.Supplement.Paper.range_iff,
+    `QIso.Supplement.Paper.local_coefficient, `QIso.Supplement.Paper.shift,
+    `QIso.Supplement.Paper.coefficient, `QIso.Rebuilt.eventually_checked,
+    `QIso.Supplement.Colors.all, `QIso.Supplement.Trace.all]) []
+  IO.println "PATHS PASS five theorems, two searches, eight readers and both array entry points"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -140,3 +145,4 @@ run_cmd do
 #print axioms QIso.Supplement.Inputs.allOrders
 #print axioms QIso.Supplement.Inputs.withVerificationCounts
 #print axioms QIso.Supplement.Inputs.grids
+#print axioms QIso.Supplement.Inputs.range

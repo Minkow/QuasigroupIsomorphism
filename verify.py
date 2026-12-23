@@ -113,7 +113,7 @@ def main():
     axes = logged("axis.log", *lean, "--run", "lean/checks/AxisPath.lean")
     check(axes[-len(audit["EXPECTED_AXIS"]):] == audit["EXPECTED_AXIS"], "Changed frozen path")
     axioms = logged("axioms.log", *lean, "checks/CombinedAxioms.lean")
-    check("PATHS PASS four theorems, two searches, eight readers and both array entry points" in axioms,
+    check("PATHS PASS five theorems, two searches, eight readers and both array entry points" in axioms,
           "Missing search or reader dependency check")
     seen = {line[7:] for line in axioms if line.startswith("SOURCE ")}
     check(seen == modules, "Compiled module inventory mismatch")

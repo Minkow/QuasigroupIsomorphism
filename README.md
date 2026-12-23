@@ -12,6 +12,8 @@ $$
 A_k\,2^{B(\log_2 n)^{2-10^{-12}}}.
 $$
 
+[OperationBound.lean](Supplement/OperationBound.lean) identifies $B=6(8\cdot10^{15})+68+F(40)$, with $F(c)=5569+32\max(c,6)$. The proof verifies the shift $F(\max(c,6)+1)=F(c)+32$ for every $c$. For sufficiently large orders, `Inputs.range` gives the original and colored search specifications and structural records for every saving satisfying $0<16\varepsilon<25/10^{12}$. Only the fixed saving in the display above is used in the all-orders and array statements.
+
 The proof chooses a uniform threshold by existence. Below it, [direct comparison](Supplement/AllOrders/Direct.lean) charges a predicate test and two arrays of color positions per candidate, plus the [actual compression sifts](Supplement/AllOrders/Cost.lean). Above it, the bound is inherited from the large-order search. The threshold is not computed. These proofs do not establish a bit-time bound.
 
 ## Raw arrays
@@ -72,7 +74,7 @@ python3 verify.py --fresh --fetch
 
 The first command checks the [frozen](lean/SOURCE.sha256) and [supplement](SUPPLEMENT.sha256) manifests offline. The last command builds both libraries and replays the proofs. For an incremental build and replay run `python3 verify.py`. The source inventory is checked again after replay. The checker compares the total number of declarations in the audit with the number replayed plus the skipped compiler declarations. Logs are under `.lake/checks/`.
 
-The combined verifier checks library revisions, the original search path and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) traces four theorems, both large-order colored searches, four structural readers, the four metered readers and both array entry points. It checks that the readers reach the instrumented program and avoid the final answer and record generators. For the metered versions it also rules out computing the full traversal to obtain a charge. It inspects static references and stops at theorems when checking these definitions. The verifier reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
+The combined verifier checks library revisions, the original search path and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) traces five theorems, both large-order colored searches, four structural readers, the four metered readers and both array entry points. It checks that the readers reach the instrumented program and avoid the final answer and record generators. For the metered versions it also rules out computing the full traversal to obtain a charge. It inspects static references and stops at theorems when checking these definitions. The verifier reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
 
 ## Frozen snapshot
 
