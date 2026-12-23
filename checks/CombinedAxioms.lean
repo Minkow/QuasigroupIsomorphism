@@ -7,9 +7,68 @@ Check every project declaration transitively, including private and
 generated names. Hypotheses of a theorem do not count as axioms.
 -/
 open Lean Elab Command
+/-- A dependency check on elaborated declarations. For a result we
+follow its type and proof. For a search or reader we follow references
+in values and stop at theorems, just as in the frozen axis check.
+These are static references, including implicit arguments. -/
+private def references (items : Std.HashMap Name ConstantInfo)
+    (start : Name) (proofs : Bool) : NameSet := Id.run do
+  let mut todo := #[start]
+  let mut seen : NameSet := {}
+  while !todo.isEmpty do
+    let n := todo.back!
+    todo := todo.pop
+    if seen.contains n then continue
+    let some decl := items[n]? | continue
+    seen := seen.insert n
+    let deps := if proofs then decl.getUsedConstantsAsSet else
+      match decl with
+      | .thmInfo _ => ({} : NameSet)
+      | _ => match decl.value? true with
+        | none => {}
+        | some v => v.getUsedConstantsAsSet
+    for m in deps do
+      if items.contains m && !seen.contains m then todo := todo.push m
+  return seen
+
+private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit := do
+  let inspect (name : Name) (full : Bool) (need ban : List Name) : CommandElabM Unit := do
+    let deps := references items name full
+    for ref in need do
+      unless deps.contains ref do throwError "{name} has lost the reference to {ref}"
+    for ref in ban do
+      if deps.contains ref then throwError "{name} refers to {ref}"
+    IO.println s!"PATH {name} {deps.toList.length}"
+  let route := [`QIso.SourcePlan.plan, `QIso.Rebuilt.program, `QIso.FibreWindow.run]
+  let colors := [`QIso.Supplement.Colors.rank, `QIso.Supplement.Colors.filterLeaf,
+    `QIso.Supplement.Colors.access, `QIso.WideBoard.prepared]
+  let outputs := [`QIso.Supplement.Colors.answer, `QIso.Supplement.Colors.total,
+    `QIso.Sims.Cache.finish, `QIso.Records.join]
+  let reader := [`QIso.Supplement.Trace.replay, `QIso.Supplement.Trace.terminal,
+    `QIso.Supplement.Trace.token, `QIso.Supplement.Trace.sequence]
+  let forbidden := [`QIso.Supplement.Trace.code, `QIso.Supplement.Trace.recordOf,
+    `QIso.Supplement.Trace.latinCode, `QIso.Rebuilt.answer, `QIso.Supplement.Colors.answer,
+    `QIso.Supplement.Colors.Tagged.answer]
+  inspect `QIso.Supplement.Inputs.certified true (route ++ [
+    `QIso.Supplement.Inputs.colored, `QIso.Supplement.Inputs.representations,
+    `QIso.Supplement.small_index, `QIso.Supplement.primitive_of_classification,
+    `QIso.Supplement.projective_of_rows, `QIso.Supplement.automorphisms_of_generators,
+    `QIso.Supplement.Colors.ordinary_correct, `QIso.Supplement.Colors.latin_correct,
+    `QIso.Supplement.Trace.replay_reads, `QIso.Supplement.Trace.all_close,
+    `QIso.Supplement.Trace.length_formula, `QIso.Supplement.Trace.menu_iff]) []
+  inspect `QIso.Supplement.Colors.ordinary false (route ++ colors ++ outputs) []
+  inspect `QIso.Supplement.Colors.latin false (route ++ colors ++ outputs ++ [
+    `QIso.Supplement.Colors.Tagged.answer, `QIso.Supplement.Colors.Tagged.aggregate]) []
+  inspect `QIso.Supplement.Trace.plain false (route ++ reader) forbidden
+  inspect `QIso.Supplement.Trace.plainLatin false (route ++ reader) forbidden
+  inspect `QIso.Supplement.Trace.ordinaryReader false (route ++ reader ++ colors) forbidden
+  inspect `QIso.Supplement.Trace.taggedReader false (route ++ reader ++ colors) forbidden
+  IO.println "PATHS PASS theorem, two searches and four readers"
+
 set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
+  let mut items : Std.HashMap Name ConstantInfo := {}
   let mut all : Array Name := #[]
   let mut modules := 0
   let mut frozen := 0
@@ -23,8 +82,10 @@ run_cmd do
     for c in env.header.moduleData[i]!.constants do
       if c.isAxiom || getOriginalConstKind? env c.name == some .axiom then
         throwError "Project axiom {c.name}"
+      items := items.insert c.name c
       all := all.push c.name
   if frozen != 4754 || modules ≤ frozen then throwError "Incomplete inventory"
+  paths items
   let task : CollectAxioms.M Unit := all.forM CollectAxioms.collect
   let (_, audit) := (task.run env).run {}
   let permitted : List Name := [`propext, `Classical.choice, `Quot.sound]
@@ -39,5 +100,5 @@ run_cmd do
 #print axioms QIso.Supplement.projective_of_rows
 #print axioms QIso.Supplement.Inputs.representations
 #print axioms QIso.Supplement.Inputs.concrete
-
 #print axioms QIso.Supplement.Inputs.colored
+#print axioms QIso.Supplement.Inputs.certified

@@ -1,2 +1,2 @@
-import Supplement.Colors.Conclusion
+import Supplement.Trace.Conclusion
 import Supplement.DeletedRefinement

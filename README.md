@@ -16,11 +16,17 @@ Lean 4 proofs accompanying *Finite quasigroup isomorphism in $n^{O((\log n)^{1-\
 
 The two inputs use [joint ranks](Supplement/Colors/Ranks.lean). The search [filters each successful leaf](Supplement/Colors/Search.lean) before taking the union. The proof retains the point-action data of that leaf. For Latin squares the [normalized query](Supplement/Colors/TaggedQuery.lean) pulls the action on tagged points back along the source lift. The target origin changes the target coloring. The [ordinary count](Supplement/Colors/Price.lean) and [tagged count](Supplement/Colors/TaggedPrice.lean) include rejected comparisons, color positions and the final compression.
 
-The supplement leaves the frozen library intact. It gives no bit-time bound for constructing ranks, performing group operations or verifying negative transcripts.
+## Structural rejection records
+
+[Inputs.certified](Supplement/Trace/Conclusion.lean) also gives a binary record and a reader for each of the searches above. The reader [reconstructs the outer script](Supplement/Trace/Script.lean), checks every branch in order and runs its own [terminal color tests](Supplement/Trace/Colored.lean). For Latin squares the reader [checks the entire menu](Supplement/Trace/Latin.lean). It accepts a stream exactly when the answer is empty and the stream equals the prescribed record. A decoding failure for either array is a [separate outcome](Supplement/Trace/Certificate.lean). Failure of a particular stream gives no conclusion about isomorphism.
+
+A tree with $N$ nodes and $L$ leaves uses [exactly $2N+L-1$ bits](Supplement/Trace/Length.lean). The length bound for the whole menu uses the same exponent as the search count. The reader recomputes the local instructions. The record omits the internal steps of group operations. There is no claim here of a polynomial certificate or of a bound on the bit time to verify a record.
+
+The supplement leaves the frozen library intact. The paper's bit-time analysis, including rank construction, group operations and verification of full computation transcripts, remains outside this development.
 
 ## Checking the development branch
 
-For the combined source inventory run `python3 verify.py --sources-only`. In a clean checkout with elan and the pinned Lean release run `python3 verify.py --fresh --fetch`. For an incremental build and replay run `python3 verify.py`. The combined verifier checks the frozen source manifest, library revisions, the original search path, and the transitive axioms of every declaration. It reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
+For the combined source inventory run `python3 verify.py --sources-only`. In a clean checkout with elan and the pinned Lean release run `python3 verify.py --fresh --fetch`. For an incremental build and replay run `python3 verify.py`. The combined verifier checks the frozen source manifest, library revisions, the original search path, and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) traces the combined proof, both colored searches and all four readers. For example, it rejects a direct or indirect call from a reader to the answer or record generator through project definitions. It inspects static references and stops at theorems when checking these definitions. It reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
 
 ## Frozen snapshot
 
