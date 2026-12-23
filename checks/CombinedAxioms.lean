@@ -39,3 +39,5 @@ run_cmd do
 #print axioms QIso.Supplement.projective_of_rows
 #print axioms QIso.Supplement.Inputs.representations
 #print axioms QIso.Supplement.Inputs.concrete
+
+#print axioms QIso.Supplement.Inputs.colored

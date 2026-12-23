@@ -10,7 +10,15 @@ Lean 4 proofs accompanying *Finite quasigroup isomorphism in $n^{O((\log n)^{1-\
 * **Projective law.** [RowIdentification.lean](Supplement/RowIdentification.lean) constructs common coordinates from the family, matrix field size and dimension. Both uses of classification require a nonabelian simple quotient. [ScalarCenter.lean](Supplement/ScalarCenter.lean) identifies its projective matrices. [ProjectiveGenerators.lean](Supplement/ProjectiveGenerators.lean) lifts the actions of individual generators, [AutomorphismClosure.lean](Supplement/AutomorphismClosure.lean) composes them, and [FormDual.lean](Supplement/FormDual.lean) removes the dual alternative for the form groups. The remaining dual action is transported to the [prime field](Supplement/PrimeDual.lean).
 * **Characteristic two.** [OddLift.lean](Supplement/OddLift.lean) proves that the odd orthogonal action fixes its polar radical pointwise and induces the full symplectic group on the quotient. The primitive reduction uses the fixed line to exclude the original odd-dimensional action. [DeletedRefinement.lean](Supplement/DeletedRefinement.lean) proves the criterion for an invariant binary quadratic refinement on the fully deleted permutation module.
 
-The supplement leaves the frozen library intact. The bit-time bound and the verification cost of negative transcripts remain paper results.
+## Additional colors
+
+[Inputs.colored](Supplement/Colors/Conclusion.lean) treats any fixed upper bound on the arity of the input color tables. It uses the same seven hypotheses and the same operation-count exponent as `Inputs.concrete`. The threshold may depend on the arity bound. [Specification](Supplement/Colors/Specification.lean) gives rejection, a representative, generators of the full source stabilizer and a membership test, all in terms of the original color values.
+
+The two inputs use [joint ranks](Supplement/Colors/Ranks.lean). The search [filters each successful leaf](Supplement/Colors/Search.lean) before taking the union. The proof retains the point-action data of that leaf. For Latin squares the [normalized query](Supplement/Colors/TaggedQuery.lean) pulls the action on tagged points back along the source lift. The target origin changes the target coloring. The [ordinary count](Supplement/Colors/Price.lean) and [tagged count](Supplement/Colors/TaggedPrice.lean) include rejected comparisons, color positions and the final compression.
+
+The supplement leaves the frozen library intact. It gives no bit-time bound for constructing ranks, performing group operations or verifying negative transcripts.
+
+## Checking the development branch
 
 For the combined source inventory run `python3 verify.py --sources-only`. In a clean checkout with elan and the pinned Lean release run `python3 verify.py --fresh --fetch`. For an incremental build and replay run `python3 verify.py`. The combined verifier checks the frozen source manifest, library revisions, the original search path, and the transitive axioms of every declaration. It reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
 
