@@ -56,6 +56,13 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Colors.ordinary_correct, `QIso.Supplement.Colors.latin_correct,
     `QIso.Supplement.Trace.replay_reads, `QIso.Supplement.Trace.all_close,
     `QIso.Supplement.Trace.length_formula, `QIso.Supplement.Trace.menu_iff]) []
+  inspect `QIso.Supplement.Inputs.allOrders true (route ++ [
+    `QIso.Supplement.Inputs.representations, `QIso.Supplement.AllOrders.Cut.correct,
+    `QIso.Supplement.AllOrders.Direct.correct, `QIso.Supplement.AllOrders.Direct.rejection,
+    `QIso.Supplement.AllOrders.Direct.sift_bound, `QIso.Supplement.Trace.all_close,
+    `QIso.Supplement.Trace.length_formula, `QIso.Supplement.Trace.menu_iff,
+    `QIso.Supplement.Cayley.transported, `QIso.Supplement.Cayley.uncolored,
+    `QIso.Supplement.Colors.Tagged.aggregate_bound, `QIso.Supplement.Colors.total_bound]) []
   inspect `QIso.Supplement.Colors.ordinary false (route ++ colors ++ outputs) []
   inspect `QIso.Supplement.Colors.latin false (route ++ colors ++ outputs ++ [
     `QIso.Supplement.Colors.Tagged.answer, `QIso.Supplement.Colors.Tagged.aggregate]) []
@@ -63,7 +70,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Trace.plainLatin false (route ++ reader) forbidden
   inspect `QIso.Supplement.Trace.ordinaryReader false (route ++ reader ++ colors) forbidden
   inspect `QIso.Supplement.Trace.taggedReader false (route ++ reader ++ colors) forbidden
-  IO.println "PATHS PASS theorem, two searches and four readers"
+  IO.println "PATHS PASS two theorems, two searches and four readers"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -103,3 +110,4 @@ run_cmd do
 #print axioms QIso.Supplement.Inputs.colored
 #print axioms QIso.Supplement.Inputs.certified
 #print axioms QIso.Supplement.Inputs.groups
+#print axioms QIso.Supplement.Inputs.allOrders

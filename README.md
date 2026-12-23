@@ -2,6 +2,18 @@
 
 Lean 4 proofs accompanying *Finite quasigroup isomorphism in $n^{O((\log n)^{1-\varepsilon})}$ time*, by Minyu Chen and Guoqiang Li.
 
+## Main entry point on the development branch
+
+[Inputs.allOrders](Supplement/AllOrders/Conclusion.lean) covers every positive order under [seven finite-group hypotheses](Supplement/Search.lean). It treats quasigroup isomorphism, Latin square isotopy and main-class equivalence, and group isomorphism in Cayley table form. Each problem allows additional colors of any fixed bounded arity. The conclusions include a full coset, a membership test, a structural record of rejection and bounds on the specified counts. The frozen version of Theorem A.1 is in [lean/](lean/README.md).
+
+For fixed arity bound $k$, the [common bound](Supplement/AllOrders/Threshold.lean) on both the count and the structural record length has the form
+
+$$
+A_k\,2^{B(\log_2 n)^{2-10^{-12}}}.
+$$
+
+The proof chooses a uniform threshold by existence. Below it, [direct comparison](Supplement/AllOrders/Direct.lean) charges a predicate test and two arrays of color positions per candidate, plus the [actual compression sifts](Supplement/AllOrders/Cost.lean). Above it, the bound is inherited from the large-order search. The threshold is not computed. These proofs do not establish a bit-time bound.
+
 ## Representation laws on this branch
 
 [Inputs.concrete](Supplement/Search.lean) proves the search specification of Theorem A.1 at coefficient 40 under seven explicit hypotheses. The three group-theoretic inputs from Section 8 remain. The other four are the [outer automorphism index inequality](Supplement/OuterIndex.lean), [small-base alternatives for quasisimple representations](Supplement/SmallBase.lean), [identification of the large classical rows](Supplement/RowIdentification.lean) and [generation of automorphisms of simple matrix quotients](Supplement/AutomorphismGenerators.lean). Their exact statements are the proof parameters. The external classification theorems and their identification with these parameters have not been formalized.
@@ -30,7 +42,7 @@ The supplement leaves the frozen library intact. The paper's bit-time analysis, 
 
 ## Checking the development branch
 
-For the combined source inventory run `python3 verify.py --sources-only`. In a clean checkout with elan and the pinned Lean release run `python3 verify.py --fresh --fetch`. For an incremental build and replay run `python3 verify.py`. The combined verifier checks the frozen source manifest, library revisions, the original search path, and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) traces the combined proof, both colored searches and all four readers. For example, it rejects a direct or indirect call from a reader to the answer or record generator through project definitions. It inspects static references and stops at theorems when checking these definitions. It reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
+For the combined source inventory run `python3 verify.py --sources-only`. In a clean checkout with elan and the pinned Lean release run `python3 verify.py --fresh --fetch`. For an incremental build and replay run `python3 verify.py`. The combined verifier checks the frozen source manifest, library revisions, the original search path, and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) traces the all-orders proof, the large-order certificate proof, both large-order colored searches and their four plain and colored readers. For example, it rejects a direct or indirect call from a reader to the answer or record generator through project definitions. It inspects static references and stops at theorems when checking these definitions. The verifier reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
 
 ## Frozen snapshot
 
