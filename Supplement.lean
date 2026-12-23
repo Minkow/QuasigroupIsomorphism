@@ -5,3 +5,4 @@ import Supplement.IndexDescent
 import Supplement.ScalarField
 import Supplement.CommutingProduct
 import Supplement.FrameSize
+import Supplement.OuterIndex
