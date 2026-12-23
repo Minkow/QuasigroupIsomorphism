@@ -24,6 +24,10 @@ A tree with $N$ nodes and $L$ leaves uses [exactly $2N+L-1$ bits](Supplement/Tra
 
 The supplement leaves the frozen library intact. The paper's bit-time analysis, including rank construction, group operations and verification of full computation transcripts, remains outside this development.
 
+## Finite groups
+
+[Inputs.groups](Supplement/Cayley/Conclusion.lean) permits arbitrary and independent numberings of the two Cayley tables. [Readback](Supplement/Cayley/Readback.lean) returns a multiplicative equivalence and automorphisms of the original source group. Encoding them again recovers the returned permutation and generator list in the original order. With extra colors the list generates precisely the color-preserving subgroup. The bound counts the underlying table search.
+
 ## Checking the development branch
 
 For the combined source inventory run `python3 verify.py --sources-only`. In a clean checkout with elan and the pinned Lean release run `python3 verify.py --fresh --fetch`. For an incremental build and replay run `python3 verify.py`. The combined verifier checks the frozen source manifest, library revisions, the original search path, and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) traces the combined proof, both colored searches and all four readers. For example, it rejects a direct or indirect call from a reader to the answer or record generator through project definitions. It inspects static references and stops at theorems when checking these definitions. It reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.

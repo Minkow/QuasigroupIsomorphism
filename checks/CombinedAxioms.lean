@@ -102,3 +102,4 @@ run_cmd do
 #print axioms QIso.Supplement.Inputs.concrete
 #print axioms QIso.Supplement.Inputs.colored
 #print axioms QIso.Supplement.Inputs.certified
+#print axioms QIso.Supplement.Inputs.groups
