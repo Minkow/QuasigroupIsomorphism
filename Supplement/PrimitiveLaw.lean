@@ -62,14 +62,14 @@ theorem constituent (classify : SmallBaseInput.{v} p)
   letI := E.finite_field D
   letI := E.char_field D
   have mono := E.faithful irr prim
-  rcases classify A.R D E.U E.act A.quasi mono lin d (high_degree A big E mono lin) with
+  rcases classify A.R D E.U E.act A.quasi mono lin (d.absolute lin) (high_degree A big E mono lin) with
     ⟨k,h,b⟩ | ⟨I,_,σ,U,π,s⟩ | h
   · exact (no_small_base A big E h b).elim
   · obtain ⟨F,m⟩ := s.model A.quasi mono d (high_degree A big E mono lin)
     exact ⟨E.U,E.add,E.module,E.nz,E.act,E.inc,E.inj,E.eqn,
       Or.inr (Or.inr (Deletion.alt_copy m d))⟩
   obtain ⟨K,W,_,_,_,_,_,_,T,φ,e,n,onto,hit⟩ :=
-    h.descend A.quasi d lin (high_degree A big E mono lin)
+    h.descend A.quasi d (high_degree A big E mono lin)
   letI : Finite W := Finite.of_injective e e.injective
   letI : FiniteDimensional K W := Module.Finite.of_finite
   letI : Module (ZMod p) W := SmallIndex.prime p K W
