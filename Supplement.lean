@@ -6,3 +6,5 @@ import Supplement.ScalarField
 import Supplement.CommutingProduct
 import Supplement.FrameSize
 import Supplement.OuterIndex
+import Supplement.ComponentDimension
+import Supplement.SmallIndexProof
