@@ -1,0 +1,11 @@
+name = "QuasigroupSupplement"
+version = "0.1.0"
+packagesDir = "lean/.lake/packages"
+defaultTargets = ["Supplement"]
+
+[[require]]
+name = "QuasigroupAudit"
+path = "lean"
+
+[[lean_lib]]
+name = "Supplement"
