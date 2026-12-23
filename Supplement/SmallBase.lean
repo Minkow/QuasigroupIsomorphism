@@ -1,0 +1,60 @@
+import Supplement.ScalarDescent
+import Supplement.DeletedDescent
+
+/-!
+# The remaining quasisimple representation input
+
+This is a hypothesis, including the interpretation of the natural
+representations and perfection of the indicated matrix image. It is
+not a formalization of the external classification theorem.
+-/
+noncomputable section
+set_option autoImplicit false
+open scoped Classical
+namespace QIso.Supplement
+open Module Subgroup Separation Moving Clifford
+universe v
+
+variable {G D V : Type v} [Group G] [Field D] [AddCommGroup V] [Module D V]
+
+/-- All comparison maps in this predicate live over the common extension.
+There is no additive embedding of the natural space into the given module
+among the inputs. -/
+def ExtendedNatural (p : ℕ) (D : Type v) [Field D] [Module D V] (ρ : G →* AddAut V) : Prop :=
+  ∃ (K W : Type v) (_ : Field K) (_ : Finite K) (_ : CharP K p)
+      (_ : AddCommGroup W) (_ : Finite W) (_ : Module K W) (T : Subgroup (W ≃ₗ[K] W)),
+    Natural T ∧ Perfect (⊤ : Subgroup T) ∧
+    ∃ (C Z : Type v) (_ : Field C) (_ : Algebra D C) (_ : Algebra K C)
+      (_ : AddCommGroup Z) (_ : Module C Z)
+      (A : ScalarChart D V C Z) (B : ScalarChart K W C Z)
+      (α : G →* (Z ≃ₗ[C] Z)) (β : T →* (Z ≃ₗ[C] Z)),
+      A.Extends ρ α ∧ B.Extends (additive T.subtype) β ∧ ProjectivelyEqual α.range β.range
+
+def FullyDeleted (D : Type v) [Field D] [Module D V] (ρ : G →* AddAut V) : Prop :=
+  ∃ (I : Type v) (_ : Fintype I) (F : Deletion.Aug D I →ₗ[D] V), Deletion.Model ρ F
+
+/-- External alternatives used in the primitive reduction, restricted to
+the faithful quasisimple case and matrix dimension greater than 35. -/
+def SmallBaseInput (p : ℕ) : Prop :=
+  ∀ (G D V : Type v) [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
+    [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] (ρ : G →* AddAut V),
+    Quasi G → Function.Injective ρ → (∀ g (c : D) x, ρ g (c • x) = c • ρ g x) →
+    Dense ρ D → 35 < finrank D V →
+    (∃ k ≤ 6, HasBase ρ k) ∨ FullyDeleted D ρ ∨ ExtendedNatural p D ρ
+
+theorem ExtendedNatural.descend {p : ℕ} [Fact p.Prime] {ρ : G →* AddAut V}
+    (h : ExtendedNatural p D ρ) (q : Quasi G) (d : Dense ρ D)
+    (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x) (dim : 35 < finrank D V) :
+    ∃ (K W : Type v) (_ : Field K) (_ : Finite K) (_ : CharP K p)
+      (_ : AddCommGroup W) (_ : Nontrivial W) (_ : Module K W)
+      (T : Subgroup (W ≃ₗ[K] W)) (φ : G →* T) (e : W ≃+ V),
+      Natural T ∧ Function.Surjective φ ∧ ∀ g x, e ((φ g).val x) = ρ g (e x) := by
+  obtain ⟨K,W,_,_,_,_,_,_,T,nat,pf,C,Z,_,_,_,_,_,A,B,α,β,a,b,e⟩ := h
+  have big : 35 < finrank K W := by rw [B.dimension,←A.dimension]; exact dim
+  letI : FiniteDimensional K W := Module.Finite.of_finite
+  letI : Nontrivial W := finrank_pos_iff.mp (show 0 < finrank K W by omega)
+  obtain ⟨φ,u,onto,hit⟩ := scalar_descent a b d lin (nat.unit p (by omega)) q.perfect pf e
+  exact ⟨K,W,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,
+    inferInstance,T,φ,u,nat,onto,hit⟩
+
+end QIso.Supplement
