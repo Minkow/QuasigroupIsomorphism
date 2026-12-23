@@ -1,3 +1,7 @@
 import Supplement.RowIdentification
 import Supplement.DeletedRefinement
 import Supplement.PrimitiveLaw
+import Supplement.IndexDescent
+import Supplement.ScalarField
+import Supplement.CommutingProduct
+import Supplement.FrameSize
