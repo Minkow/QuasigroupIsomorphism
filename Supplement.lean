@@ -1,2 +1,2 @@
-import Supplement.Verification.Conclusion
+import Supplement.Grids.Conclusion
 import Supplement.DeletedRefinement

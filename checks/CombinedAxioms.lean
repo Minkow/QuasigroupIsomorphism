@@ -87,7 +87,17 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Verification.Read.square false active hidden
   inspect `QIso.Supplement.Verification.Read.coloredTable false (active ++ colors) hidden
   inspect `QIso.Supplement.Verification.Read.coloredSquare false (active ++ colors) hidden
-  IO.println "PATHS PASS three theorems, two searches and eight readers"
+  let arrays := [`QIso.Supplement.Grids.run, `QIso.Supplement.Grids.pair,
+    `QIso.Supplement.Grids.validate, `QIso.Supplement.Grids.shape, `QIso.Supplement.Grids.line,
+    `QIso.Supplement.Grids.mark, `QIso.Input.make, `QIso.Input.entry]
+  inspect `QIso.Supplement.Grids.search false arrays [`QIso.Input.decode]
+  inspect `QIso.Supplement.Grids.inspect false (arrays ++ [`QIso.Supplement.Verification.finish])
+    (hidden ++ [`QIso.Input.decode, `QIso.Supplement.Grids.search])
+  inspect `QIso.Supplement.Inputs.grids true (arrays ++ [
+    `QIso.Supplement.Inputs.withVerificationCounts, `QIso.Supplement.Grids.mark_spec,
+    `QIso.Supplement.Grids.validate_spec, `QIso.Supplement.Grids.agreement,
+    `QIso.Supplement.Grids.inspect_bound, `QIso.Supplement.Grids.grids_le]) []
+  IO.println "PATHS PASS four theorems, two searches, eight readers and both array entry points"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -129,3 +139,4 @@ run_cmd do
 #print axioms QIso.Supplement.Inputs.groups
 #print axioms QIso.Supplement.Inputs.allOrders
 #print axioms QIso.Supplement.Inputs.withVerificationCounts
+#print axioms QIso.Supplement.Inputs.grids

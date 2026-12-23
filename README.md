@@ -4,15 +4,29 @@ Lean 4 proofs accompanying *Finite quasigroup isomorphism in $n^{O((\log n)^{1-\
 
 ## Main entry point on the development branch
 
-[Inputs.allOrders](Supplement/AllOrders/Conclusion.lean) covers every positive order under [seven finite-group hypotheses](Supplement/Search.lean). It treats quasigroup isomorphism, Latin square isotopy and main-class equivalence, and group isomorphism in Cayley table form. Each problem allows additional colors of any fixed bounded arity. The conclusions include a full coset, a membership test, a structural record of rejection and bounds on the specified counts. The frozen version of Theorem A.1 is in [lean/](lean/README.md).
+[Inputs.grids](Supplement/Grids/Conclusion.lean) covers every positive order under [seven finite-group hypotheses](Supplement/Search.lean). It treats quasigroup isomorphism, Latin square isotopy and main-class equivalence, and group isomorphism in Cayley table form. Each problem allows additional colors of any fixed bounded arity. The conclusions include a full coset, a membership test, a structural record of rejection and bounds on the specified counts. The frozen version of Theorem A.1 is in [lean/](lean/README.md).
 
-For fixed arity bound $k$, the [common bound](Supplement/AllOrders/Threshold.lean) on both the count and the structural record length has the form
+For mathematical tables, [Inputs.allOrders](Supplement/AllOrders/Conclusion.lean) gives a [common bound](Supplement/AllOrders/Threshold.lean) on the search count and the structural record length. For fixed arity bound $k$ it has the form
 
 $$
 A_k\,2^{B(\log_2 n)^{2-10^{-12}}}.
 $$
 
 The proof chooses a uniform threshold by existence. Below it, [direct comparison](Supplement/AllOrders/Direct.lean) charges a predicate test and two arrays of color positions per candidate, plus the [actual compression sifts](Supplement/AllOrders/Cost.lean). Above it, the bound is inherited from the large-order search. The threshold is not computed. These proofs do not establish a bit-time bound.
+
+## Raw arrays
+
+[The two entry points](Supplement/Grids/Run.lean) first check the dimensions, entries and both cancellation laws of each multiplication array. A [marker vector](Supplement/Grids/Line.lean) detects repetitions along a row or column. The exact [charge for a valid array](Supplement/Grids/Validate.lean) is $1+n+8n^2$. It counts the dimension tests, marker initialization, entry and range checks, marker tests and updates. On failure the test stops. The second array is skipped if the first fails. Colors are supplied on their specified domains.
+
+[The contract](Supplement/Grids/Contract.lean) distinguishes three outcomes for each entry point.
+
+| Outcome | Search | Record reader |
+| --- | --- | --- |
+| An array is invalid | `none` | `none` |
+| Both arrays are valid and the coset is empty | `some none` | `some true` for the unique prescribed stream, `some false` for every other stream |
+| Both arrays are valid and a solution exists | `some (some (a,L))` | `some false` for every stream |
+
+Here $a$ is a representative and $L$ generates the source stabilizer. With both array checks included, the [bounds](Supplement/Grids/Cost.lean) are 21 times the displayed bound for search and 22 times for reading any stream. Both constants also cover order one. These charges count operations on arrays of natural numbers. They omit serialization and bit costs.
 
 ## Representation laws on this branch
 
@@ -38,7 +52,7 @@ The supplement leaves the frozen library intact. The paper's bit-time analysis, 
 
 ## Verification counts
 
-[Inputs.withVerificationCounts](Supplement/Verification/Conclusion.lean) adds a bound of twice the displayed count bound for the [four metered readers](Supplement/Verification/Read.lean). It holds on every binary input, including truncated streams and strings with trailing data. On success the charge equals the specified full charge. The reader inspects each required tag, records the reports of the instructions it reaches, and performs terminal tests where required. [The ledger identity](Supplement/Verification/Ledger.lean) relates these reports to the search count. No charge for validating the raw input arrays, constructing ranks or implementing the abstract group operations in bits is inferred here.
+[Inputs.withVerificationCounts](Supplement/Verification/Conclusion.lean) adds a bound of twice the displayed count bound for the [four metered readers](Supplement/Verification/Read.lean). It holds on every binary input, including truncated streams and strings with trailing data. On success the charge equals the specified full charge. The reader inspects each required tag, records the reports of the instructions it reaches, and performs terminal tests where required. [The ledger identity](Supplement/Verification/Ledger.lean) relates these reports to the search count. This theorem begins at mathematical tables. The array checks are added in `Inputs.grids`. Constructing ranks and implementing the abstract group operations in bits remain outside both bounds.
 
 For $n,h>0$, [IntegerCut](Supplement/Verification/IntegerCut.lean) also proves that the integer $z$ for exponent $1/h$ is characterized by $z^h \le \lfloor\log_2 n\rfloor < (z+1)^h$. The theorem specializes this to $h=10^{12}$.
 
@@ -48,7 +62,17 @@ For $n,h>0$, [IntegerCut](Supplement/Verification/IntegerCut.lean) also proves t
 
 ## Checking the development branch
 
-For the combined source inventory run `python3 verify.py --sources-only`. In a clean checkout with elan and the pinned Lean release run `python3 verify.py --fresh --fetch`. For an incremental build and replay run `python3 verify.py`. The combined verifier checks the frozen source manifest, library revisions, the original search path, and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) traces three theorems, both large-order colored searches, four structural readers and the four metered readers. It checks that the readers reach the instrumented program and avoid the final answer and record generators. For the metered versions it also rules out computing the full traversal to obtain a charge. It inspects static references and stops at theorems when checking these definitions. The verifier reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
+From the root of a clean checkout with Git, elan and Python 3.9 or later run
+
+```sh
+python3 verify.py --sources-only
+elan toolchain install "$(cat lean-toolchain)"
+python3 verify.py --fresh --fetch
+```
+
+The first command checks the [frozen](lean/SOURCE.sha256) and [supplement](SUPPLEMENT.sha256) manifests offline. The last command builds both libraries and replays the proofs. For an incremental build and replay run `python3 verify.py`. The source inventory is checked again after replay. The checker compares the total number of declarations in the audit with the number replayed plus the skipped compiler declarations. Logs are under `.lake/checks/`.
+
+The combined verifier checks library revisions, the original search path and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) traces four theorems, both large-order colored searches, four structural readers, the four metered readers and both array entry points. It checks that the readers reach the instrumented program and avoid the final answer and record generators. For the metered versions it also rules out computing the full traversal to obtain a charge. It inspects static references and stops at theorems when checking these definitions. The verifier reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
 
 ## Frozen snapshot
 
@@ -60,7 +84,7 @@ Start with [RebuiltConclusion.lean](lean/Quasigroup/RebuiltConclusion.lean). The
 
 The argument takes [KnownBoard.Laws](lean/Quasigroup/KnownBoardWindow.lean) as an explicit parameter. Section 8 of the paper uses a [primitive permutation bound](lean/Quasigroup/SimpleSize.lean), [two-generation](lean/Quasigroup/SocleAut.lean) and [solvability of outer automorphism groups](lean/Quasigroup/OuterAction.lean). Section 9 proves the [primitive linear](lean/Quasigroup/JointPrimitiveLaw.lean) and [projective](lean/Quasigroup/JointNaturalActions.lean) statements. All five remain hypotheses of the Lean theorem in this snapshot.
 
-The deterministic bit-time bound in Theorem 1.1 uses a separately chosen exponent. The paper gives the bit analysis, the treatment of additional colors, and the length and verification bounds for rejection transcripts. These conclusions lie outside the formal statement.
+The deterministic bit-time bound in Theorem 1.1 uses a separately chosen exponent. Additional colors and rejection transcripts lie outside the frozen statement. The development branch covers colors and structural records as described above. The paper gives the bit analysis for full computation transcripts.
 
 ## Reproducing the frozen snapshot
 
