@@ -63,9 +63,10 @@ theorem constituent (classify : SmallBaseInput.{v} p)
   letI := E.char_field D
   have mono := E.faithful irr prim
   rcases classify A.R D E.U E.act A.quasi mono lin d (high_degree A big E mono lin) with
-    ⟨k,h,b⟩ | ⟨I,_,F,m⟩ | h
+    ⟨k,h,b⟩ | ⟨I,_,σ,U,π,s⟩ | h
   · exact (no_small_base A big E h b).elim
-  · exact ⟨E.U,E.add,E.module,E.nz,E.act,E.inc,E.inj,E.eqn,
+  · obtain ⟨F,m⟩ := s.model A.quasi mono d (high_degree A big E mono lin)
+    exact ⟨E.U,E.add,E.module,E.nz,E.act,E.inc,E.inj,E.eqn,
       Or.inr (Or.inr (Deletion.alt_copy m d))⟩
   obtain ⟨K,W,_,_,_,_,_,_,T,φ,e,n,onto,hit⟩ :=
     h.descend A.quasi d lin (high_degree A big E mono lin)

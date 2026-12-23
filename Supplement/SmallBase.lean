@@ -1,5 +1,5 @@
 import Supplement.ScalarDescent
-import Supplement.DeletedDescent
+import Supplement.PermutationModel
 
 /-!
 # The remaining quasisimple representation input
@@ -30,8 +30,10 @@ def ExtendedNatural (p : ℕ) (D : Type v) [Field D] [Module D V] (ρ : G →* A
       (α : G →* (Z ≃ₗ[C] Z)) (β : T →* (Z ≃ₗ[C] Z)),
       A.Extends ρ α ∧ B.Extends (additive T.subtype) β ∧ ProjectivelyEqual α.range β.range
 
-def FullyDeleted (D : Type v) [Field D] [Module D V] (ρ : G →* AddAut V) : Prop :=
-  ∃ (I : Type v) (_ : Fintype I) (F : Deletion.Aug D I →ₗ[D] V), Deletion.Model ρ F
+/-- A section of the permutation module with no prescribed kernel. -/
+def PermutationConstituent (D : Type v) [Field D] [Module D V] (ρ : G →* AddAut V) : Prop :=
+  ∃ (I : Type v) (_ : Fintype I) (σ : G →* Equiv.Perm I)
+    (U : Submodule D (I → D)) (π : U →ₗ[D] V), Deletion.Section ρ σ U π
 
 /-- External alternatives used in the primitive reduction, restricted to
 the faithful quasisimple case and matrix dimension greater than 35. -/
@@ -40,7 +42,7 @@ def SmallBaseInput (p : ℕ) : Prop :=
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] (ρ : G →* AddAut V),
     Quasi G → Function.Injective ρ → (∀ g (c : D) x, ρ g (c • x) = c • ρ g x) →
     Dense ρ D → 35 < finrank D V →
-    (∃ k ≤ 6, HasBase ρ k) ∨ FullyDeleted D ρ ∨ ExtendedNatural p D ρ
+    (∃ k ≤ 6, HasBase ρ k) ∨ PermutationConstituent D ρ ∨ ExtendedNatural p D ρ
 
 theorem ExtendedNatural.descend {p : ℕ} [Fact p.Prime] {ρ : G →* AddAut V}
     (h : ExtendedNatural p D ρ) (q : Quasi G) (d : Dense ρ D)
