@@ -1,12 +1,13 @@
 import Supplement.ScalarDescent
+import Supplement.NaturalPerfect
 import Supplement.PermutationModel
 
 /-!
 # The remaining quasisimple representation input
 
-This is a hypothesis, including the interpretation of the natural
-representations and perfection of the indicated matrix image. It is
-not a formalization of the external classification theorem.
+This is a hypothesis about the alternatives in the classification theorem.
+The permutation kernel, perfection of the natural image and additive
+descent are proved separately.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -23,7 +24,7 @@ among the inputs. -/
 def ExtendedNatural (p : ℕ) (D : Type v) [Field D] [Module D V] (ρ : G →* AddAut V) : Prop :=
   ∃ (K W : Type v) (_ : Field K) (_ : Finite K) (_ : CharP K p)
       (_ : AddCommGroup W) (_ : Finite W) (_ : Module K W) (T : Subgroup (W ≃ₗ[K] W)),
-    Natural T ∧ Perfect (⊤ : Subgroup T) ∧
+    Natural T ∧
     ∃ (C Z : Type v) (_ : Field C) (_ : Algebra D C) (_ : Algebra K C)
       (_ : AddCommGroup Z) (_ : Module C Z)
       (A : ScalarChart D V C Z) (B : ScalarChart K W C Z)
@@ -51,11 +52,11 @@ theorem ExtendedNatural.descend {p : ℕ} [Fact p.Prime] {ρ : G →* AddAut V}
       (_ : AddCommGroup W) (_ : Nontrivial W) (_ : Module K W)
       (T : Subgroup (W ≃ₗ[K] W)) (φ : G →* T) (e : W ≃+ V),
       Natural T ∧ Function.Surjective φ ∧ ∀ g x, e ((φ g).val x) = ρ g (e x) := by
-  obtain ⟨K,W,_,_,_,_,_,_,T,nat,pf,C,Z,_,_,_,_,_,A,B,α,β,a,b,e⟩ := h
+  obtain ⟨K,W,_,_,_,_,_,_,T,nat,C,Z,_,_,_,_,_,A,B,α,β,a,b,e⟩ := h
   have big : 35 < finrank K W := by rw [B.dimension,←A.dimension]; exact dim
   letI : FiniteDimensional K W := Module.Finite.of_finite
   letI : Nontrivial W := finrank_pos_iff.mp (show 0 < finrank K W by omega)
-  obtain ⟨φ,u,onto,hit⟩ := scalar_descent a b d lin (nat.unit p (by omega)) q.perfect pf e
+  obtain ⟨φ,u,onto,hit⟩ := scalar_descent a b d lin (nat.unit p (by omega)) q.perfect (nat.perfect big) e
   exact ⟨K,W,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,
     inferInstance,T,φ,u,nat,onto,hit⟩
 
