@@ -70,7 +70,24 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Trace.plainLatin false (route ++ reader) forbidden
   inspect `QIso.Supplement.Trace.ordinaryReader false (route ++ reader ++ colors) forbidden
   inspect `QIso.Supplement.Trace.taggedReader false (route ++ reader ++ colors) forbidden
-  IO.println "PATHS PASS two theorems, two searches and four readers"
+  inspect `QIso.Supplement.Inputs.withVerificationCounts true [
+    `QIso.Supplement.Inputs.allOrders, `QIso.Supplement.Verification.orderCut_eq,
+    `QIso.Supplement.Verification.tracks_walk, `QIso.Supplement.Verification.tracks_scan,
+    `QIso.Supplement.Verification.direct_count, `QIso.Supplement.Verification.ledger,
+    `QIso.Supplement.Verification.plain_weighted, `QIso.Supplement.Verification.color_weighted,
+    `QIso.Supplement.Verification.colored_latin_bound] []
+  let active := [`QIso.SourcePlan.plan, `QIso.FibreWindow.run, `QIso.Rebuilt.instrument,
+    `QIso.Supplement.AllOrders.Direct.attempt, `QIso.Supplement.Verification.Read.select,
+    `QIso.Supplement.Verification.walk, `QIso.Supplement.Verification.scan,
+    `QIso.Supplement.Verification.price]
+  let hidden := forbidden ++ [`QIso.Supplement.AllOrders.Direct.data,
+    `QIso.Supplement.AllOrders.Direct.answer, `QIso.Supplement.Verification.charge,
+    `QIso.Stack.visits, `QIso.Rebuilt.search, `QIso.Rebuilt.receipts]
+  inspect `QIso.Supplement.Verification.Read.table false active hidden
+  inspect `QIso.Supplement.Verification.Read.square false active hidden
+  inspect `QIso.Supplement.Verification.Read.coloredTable false (active ++ colors) hidden
+  inspect `QIso.Supplement.Verification.Read.coloredSquare false (active ++ colors) hidden
+  IO.println "PATHS PASS three theorems, two searches and eight readers"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -111,3 +128,4 @@ run_cmd do
 #print axioms QIso.Supplement.Inputs.certified
 #print axioms QIso.Supplement.Inputs.groups
 #print axioms QIso.Supplement.Inputs.allOrders
+#print axioms QIso.Supplement.Inputs.withVerificationCounts

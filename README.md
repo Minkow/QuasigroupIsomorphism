@@ -36,13 +36,19 @@ A tree with $N$ nodes and $L$ leaves uses [exactly $2N+L-1$ bits](Supplement/Tra
 
 The supplement leaves the frozen library intact. The paper's bit-time analysis, including rank construction, group operations and verification of full computation transcripts, remains outside this development.
 
+## Verification counts
+
+[Inputs.withVerificationCounts](Supplement/Verification/Conclusion.lean) adds a bound of twice the displayed count bound for the [four metered readers](Supplement/Verification/Read.lean). It holds on every binary input, including truncated streams and strings with trailing data. On success the charge equals the specified full charge. The reader inspects each required tag, records the reports of the instructions it reaches, and performs terminal tests where required. [The ledger identity](Supplement/Verification/Ledger.lean) relates these reports to the search count. No charge for validating the raw input arrays, constructing ranks or implementing the abstract group operations in bits is inferred here.
+
+For $n,h>0$, [IntegerCut](Supplement/Verification/IntegerCut.lean) also proves that the integer $z$ for exponent $1/h$ is characterized by $z^h \le \lfloor\log_2 n\rfloor < (z+1)^h$. The theorem specializes this to $h=10^{12}$.
+
 ## Finite groups
 
 [Inputs.groups](Supplement/Cayley/Conclusion.lean) permits arbitrary and independent numberings of the two Cayley tables. [Readback](Supplement/Cayley/Readback.lean) returns a multiplicative equivalence and automorphisms of the original source group. Encoding them again recovers the returned permutation and generator list in the original order. With extra colors the list generates precisely the color-preserving subgroup. The bound counts the underlying table search.
 
 ## Checking the development branch
 
-For the combined source inventory run `python3 verify.py --sources-only`. In a clean checkout with elan and the pinned Lean release run `python3 verify.py --fresh --fetch`. For an incremental build and replay run `python3 verify.py`. The combined verifier checks the frozen source manifest, library revisions, the original search path, and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) traces the all-orders proof, the large-order certificate proof, both large-order colored searches and their four plain and colored readers. For example, it rejects a direct or indirect call from a reader to the answer or record generator through project definitions. It inspects static references and stops at theorems when checking these definitions. The verifier reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
+For the combined source inventory run `python3 verify.py --sources-only`. In a clean checkout with elan and the pinned Lean release run `python3 verify.py --fresh --fetch`. For an incremental build and replay run `python3 verify.py`. The combined verifier checks the frozen source manifest, library revisions, the original search path, and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) traces three theorems, both large-order colored searches, four structural readers and the four metered readers. It checks that the readers reach the instrumented program and avoid the final answer and record generators. For the metered versions it also rules out computing the full traversal to obtain a charge. It inspects static references and stops at theorems when checking these definitions. The verifier reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
 
 ## Frozen snapshot
 
