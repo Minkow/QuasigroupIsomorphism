@@ -1,5 +1,5 @@
 import Supplement.ScalarDescent
-import Supplement.NaturalPerfect
+import Supplement.ClassicalPresentation
 import Supplement.PermutationModel
 
 /-!
@@ -24,7 +24,7 @@ among the inputs. -/
 def ExtendedNatural (p : ℕ) (D : Type v) [Field D] [Module D V] (ρ : G →* AddAut V) : Prop :=
   ∃ (K W : Type v) (_ : Field K) (_ : Finite K) (_ : CharP K p)
       (_ : AddCommGroup W) (_ : Finite W) (_ : Module K W) (T : Subgroup (W ≃ₗ[K] W)),
-    Natural T ∧
+    (∃ J : Subgroup (W ≃ₗ[K] W), Classical K W J ∧ T = ⁅J,J⁆) ∧
     ∃ (C Z : Type v) (_ : Field C) (_ : Algebra D C) (_ : Algebra K C)
       (_ : AddCommGroup Z) (_ : Module C Z)
       (A : ScalarChart D V C Z) (B : ScalarChart K W C Z)
@@ -52,10 +52,11 @@ theorem ExtendedNatural.descend {p : ℕ} [Fact p.Prime] {ρ : G →* AddAut V}
       (_ : AddCommGroup W) (_ : Nontrivial W) (_ : Module K W)
       (T : Subgroup (W ≃ₗ[K] W)) (φ : G →* T) (e : W ≃+ V),
       Natural T ∧ Function.Surjective φ ∧ ∀ g x, e ((φ g).val x) = ρ g (e x) := by
-  obtain ⟨K,W,_,_,_,_,_,_,T,nat,C,Z,_,_,_,_,_,A,B,α,β,a,b,e⟩ := h
+  obtain ⟨K,W,_,_,_,_,_,_,T,⟨J,kind,same⟩,C,Z,_,_,_,_,_,A,B,α,β,a,b,e⟩ := h
   have big : 35 < finrank K W := by rw [B.dimension,←A.dimension]; exact dim
   letI : FiniteDimensional K W := Module.Finite.of_finite
   letI : Nontrivial W := finrank_pos_iff.mp (show 0 < finrank K W by omega)
+  have nat : Natural T := by rw [same]; exact kind.natural big
   obtain ⟨φ,u,onto,hit⟩ := scalar_descent a b d lin (nat.unit p (by omega)) q.perfect (nat.perfect big) e
   exact ⟨K,W,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,
     inferInstance,T,φ,u,nat,onto,hit⟩

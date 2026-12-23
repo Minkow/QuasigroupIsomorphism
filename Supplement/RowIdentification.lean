@@ -21,7 +21,7 @@ def RowIdentification (p : ℕ) : Prop :=
   ∀ (L W : Type w) [Field L] [Finite L] [CharP L p] [AddCommGroup W] [Finite W]
     [Module L W] (D : Subgroup (W ≃ₗ[L] W)) (g : Family),
     35 < finrank K V → 35 < finrank L W → Row K V J f → Row L W D g →
-    Nonempty (Projectivization J ≃* Projectivization D) →
+    SimpleImage J → SimpleImage D → Nonempty (Projectivization J ≃* Projectivization D) →
     f = g ∧ Nat.card K = Nat.card L ∧ finrank K V = finrank L W
 
 theorem odd_nonsplit {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
@@ -65,10 +65,10 @@ theorem matching_rows (p : ℕ) [Fact p.Prime]
 
 theorem identification_of_rows (p : ℕ) [Fact p.Prime] (identify : RowIdentification.{v,w} p) :
     Identification.{v,w} p := by
-  intro K V _ _ _ _ _ _ J L W _ _ _ _ _ _ D d e r s h
+  intro K V _ _ _ _ _ _ J L W _ _ _ _ _ _ D d e r s sj sd h
   obtain ⟨f,u⟩ := r.row
   obtain ⟨g,t⟩ := s.row
-  obtain ⟨rfl,fields,eq⟩ := identify K V J f L W D g d e u t h
+  obtain ⟨rfl,fields,eq⟩ := identify K V J f L W D g d e u t sj sd h
   exact matching_rows p u t (by omega) fields eq
 
 theorem projective_of_rows (p : ℕ) [Fact p.Prime]
