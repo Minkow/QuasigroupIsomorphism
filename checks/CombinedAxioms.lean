@@ -35,5 +35,7 @@ run_cmd do
 
 #print axioms QIso.Supplement.small_index
 #print axioms QIso.Supplement.primitive_of_classification
+#print axioms QIso.Supplement.automorphisms_of_generators
 #print axioms QIso.Supplement.projective_of_rows
+#print axioms QIso.Supplement.Inputs.representations
 #print axioms QIso.Supplement.Inputs.concrete
