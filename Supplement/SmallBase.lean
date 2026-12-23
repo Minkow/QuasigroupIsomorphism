@@ -1,6 +1,7 @@
 import Supplement.ScalarDescent
 import Supplement.ClassicalPresentation
 import Supplement.PermutationModel
+import Supplement.OddLift
 
 /-!
 # The remaining quasisimple representation input
@@ -18,13 +19,20 @@ universe v
 
 variable {G D V : Type v} [Group G] [Field D] [AddCommGroup V] [Module D V]
 
+/-- We also allow the original odd-dimensional orthogonal model in
+characteristic two at the point of classification. Its fixed radical
+excludes this alternative after descent. -/
+def MatrixModel {K W : Type v} [Field K] [AddCommGroup W] [Module K W]
+    (J : Subgroup (W ≃ₗ[K] W)) : Prop :=
+  Classical K W J ∨ ∃ O : OddForm K W, J = quadraticGroup K O.q
+
 /-- All comparison maps in this predicate live over the common extension.
 There is no additive embedding of the natural space into the given module
 among the inputs. -/
 def ExtendedNatural (p : ℕ) (D : Type v) [Field D] [Module D V] (ρ : G →* AddAut V) : Prop :=
   ∃ (K W : Type v) (_ : Field K) (_ : Finite K) (_ : CharP K p)
       (_ : AddCommGroup W) (_ : Finite W) (_ : Module K W) (T : Subgroup (W ≃ₗ[K] W)),
-    (∃ J : Subgroup (W ≃ₗ[K] W), Classical K W J ∧ T = ⁅J,J⁆) ∧
+    (∃ J : Subgroup (W ≃ₗ[K] W), MatrixModel J ∧ T = ⁅J,J⁆) ∧
     ∃ (C Z : Type v) (_ : Field C) (_ : Algebra D C) (_ : Algebra K C)
       (_ : AddCommGroup Z) (_ : Module C Z)
       (A : ScalarChart D V C Z) (B : ScalarChart K W C Z)
@@ -56,7 +64,15 @@ theorem ExtendedNatural.descend {p : ℕ} [Fact p.Prime] {ρ : G →* AddAut V}
   have big : 35 < finrank K W := by rw [B.dimension,←A.dimension]; exact dim
   letI : FiniteDimensional K W := Module.Finite.of_finite
   letI : Nontrivial W := finrank_pos_iff.mp (show 0 < finrank K W by omega)
-  have nat : Natural T := by rw [same]; exact kind.natural big
+  have nat : Natural T := by
+    rcases kind with kind|⟨O,odd⟩
+    · rw [same]
+      exact kind.natural big
+    have sub : α.range ≤ β.range :=
+      (perfect_range α q.perfect).symm.le.trans
+        ((derived_inclusion e).trans (commutator_le_self _))
+    have t : T ≤ quadraticGroup K O.q := by rw [same,odd]; exact commutator_le_self _
+    exact (O.reducible (by omega) t (extension_irreducible a b d sub)).elim
   obtain ⟨φ,u,onto,hit⟩ := scalar_descent a b d lin (nat.unit p (by omega)) q.perfect (nat.perfect big) e
   exact ⟨K,W,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,
     inferInstance,T,φ,u,nat,onto,hit⟩

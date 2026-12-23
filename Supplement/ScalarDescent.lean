@@ -37,14 +37,15 @@ theorem extension_injective (b : B.Extends (additive T.subtype) β) :
 
 theorem extension_irreducible (a : A.Extends ρ α)
     (b : B.Extends (additive T.subtype) β) (d : Dense ρ D)
-    (q : G →* T) (eq : ∀ g, β (q g) = α g) :
+    (sub : α.range ≤ β.range) :
     IrreducibleOver K (additive T.subtype) := by
   apply B.descend b
   intro U h
   apply A.absolute a d U
   intro g z hz
   change α g z ∈ U
-  rw [←eq]
+  obtain ⟨u,t⟩ := sub ⟨g,rfl⟩
+  rw [←t]
   exact h _ z hz
 
 theorem project_intertwines (a : A.Extends ρ α)
@@ -81,7 +82,9 @@ theorem scalar_descent [Nontrivial W] (a : A.Extends ρ α)
     apply (injective_iff_map_eq_zero _).mpr
     intro y hy
     by_contra nz
-    have k := unit.simple (extension_irreducible a b d q eq) st (x := y)
+    have k := unit.simple (extension_irreducible a b d (by
+      rintro _ ⟨g,rfl⟩
+      exact ⟨q g,eq g⟩)) st (x := y)
       (AddMonoidHom.mem_ker.mpr hy) nz
     exact n (AddMonoidHom.mem_ker.mp (show x ∈ f.ker by rw [k]; trivial))
   have im (g : G) (y : V) (hy : y ∈ f.range) : ρ g y ∈ f.range := by
