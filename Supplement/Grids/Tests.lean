@@ -22,7 +22,7 @@ def add (c : ℕ) (a : Test) : Test := ⟨a.ok,c + a.spent⟩
 def next (a : Test) (b : Unit → Test) : Test :=
   if a.ok then add a.spent (b ()) else a
 
-def scan {α : Type} (f : α → Test) : List α → Test
+def scan {α : Type*} (f : α → Test) : List α → Test
   | [] => ⟨true,0⟩
   | i :: is => next (f i) fun _ => scan f is
 
@@ -59,7 +59,7 @@ theorem next {b : Unit → Test} (h : Judges a P k) (g : Judges (b ()) Q l) :
   exact ⟨iff_of_false t (fun u => t (h.correct.mpr u.1)),
     h.limit.trans (Nat.le_add_right _ _),fun u => (t u).elim⟩
 
-theorem scan {α : Type} {f : α → Test} {p : α → Prop}
+theorem scan {α : Type*} {f : α → Test} {p : α → Prop}
     (h : ∀ i, Judges (f i) (p i) k) (xs : List α) :
     Judges (Test.scan f xs) (∀ i ∈ xs, p i) (xs.length*k) := by
   induction xs with

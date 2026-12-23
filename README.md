@@ -4,7 +4,11 @@ Lean 4 proofs accompanying *Finite quasigroup isomorphism in $n^{O((\log n)^{1-\
 
 ## Main entry point on the development branch
 
-[Inputs.grids](Supplement/Grids/Conclusion.lean) covers every positive order under [seven finite-group hypotheses](Supplement/Search.lean). It treats quasigroup isomorphism, Latin square isotopy and main-class equivalence, and group isomorphism in Cayley table form. Each problem allows additional colors of any fixed bounded arity. The conclusions include a full coset, a membership test, a structural record of rejection and bounds on the specified counts. The frozen version of Theorem A.1 is in [lean/](lean/README.md).
+[Inputs.finiteColors](Supplement/Ranking/Conclusion.lean) combines the search, array validation and the construction of joint ranks for finite color families. It assumes [seven finite-group hypotheses](Supplement/Search.lean). For every positive order the results cover quasigroup isomorphism, Latin square isotopy and main-class equivalence, and group isomorphism in Cayley table form. They include a representative, source generators, a membership test and a structural record of rejection. The group results use given numberings of the Cayley tables.
+
+The [frozen snapshot](lean/README.md) accompanying Theorem A.1 is unchanged. To check this branch offline run `python3 verify.py --sources-only`. The [replay instructions](#checking-the-development-branch) below cover both libraries.
+
+## Operation counts
 
 For mathematical tables, [Inputs.allOrders](Supplement/AllOrders/Conclusion.lean) gives a [common bound](Supplement/AllOrders/Threshold.lean) on the search count and the structural record length. For fixed arity bound $k$ it has the form
 
@@ -18,7 +22,7 @@ The proof chooses a uniform threshold by existence. Below it, [direct comparison
 
 ## Raw arrays
 
-[The two entry points](Supplement/Grids/Run.lean) first check the dimensions, entries and both cancellation laws of each multiplication array. A [marker vector](Supplement/Grids/Line.lean) detects repetitions along a row or column. The exact [charge for a valid array](Supplement/Grids/Validate.lean) is $1+n+8n^2$. It counts the dimension tests, marker initialization, entry and range checks, marker tests and updates. On failure the test stops. The second array is skipped if the first fails. Colors are supplied on their specified domains.
+[Inputs.grids](Supplement/Grids/Conclusion.lean) covers [two entry points](Supplement/Grids/Run.lean) that first check the dimensions, entries and both cancellation laws of each multiplication array. A [marker vector](Supplement/Grids/Line.lean) detects repetitions along a row or column. The exact [charge for a valid array](Supplement/Grids/Validate.lean) is $1+n+8n^2$. It counts the dimension tests, marker initialization, entry and range checks, marker tests and updates. On failure the test stops. The second array is skipped if the first fails. Colors are supplied on their specified domains.
 
 [The contract](Supplement/Grids/Contract.lean) distinguishes three outcomes for each entry point.
 
@@ -44,6 +48,12 @@ Here $a$ is a representative and $L$ generates the source stabilizer. With both 
 
 The two inputs use [joint ranks](Supplement/Colors/Ranks.lean). The search [filters each successful leaf](Supplement/Colors/Search.lean) before taking the union. The proof retains the point-action data of that leaf. For Latin squares the [normalized query](Supplement/Colors/TaggedQuery.lean) pulls the action on tagged points back along the source lift. The target origin changes the target coloring. The [ordinary count](Supplement/Colors/Price.lean) and [tagged count](Supplement/Colors/TaggedPrice.lean) include rejected comparisons, color positions and the final compression.
 
+### Finite color families
+
+For a finite list of $t$ table indices covering the family, give each component a decidable equality test. The [comparison](Supplement/Ranking/Components.lean) inspects the list until a mismatch. The list can be empty or contain repetitions. Fix a common numbering of the two copies of the position set. Each color is assigned its [first occurrence](Supplement/Ranking/First.lean) in this order. The [stored vector](Supplement/Ranking/Joint.lean) gives exactly the two rank maps used in the search.
+
+For $N$ slots across the two copies, [preprocessing](Supplement/Ranking/Vector.lean) costs at most $N^2(t+1)$ slot probes and component tests combined. With at most $3n$ points, $N$ is at most $2(k+1)3^k n^k$. The [bound for all orders](Supplement/Ranking/Price.lean) absorbs this polynomial into a factor depending on $k$ and $t$. The [search and record reader](Supplement/Ranking/Service.lean) each pay once on valid arrays, including when the search tries the entire tagged menu. Neither charges for constructing the slot order or implementing a component test in bits.
+
 ## Structural rejection records
 
 [Inputs.certified](Supplement/Trace/Conclusion.lean) also gives a binary record and a reader for each of the searches above. The reader [reconstructs the outer script](Supplement/Trace/Script.lean), checks every branch in order and runs its own [terminal color tests](Supplement/Trace/Colored.lean). For Latin squares the reader [checks the entire menu](Supplement/Trace/Latin.lean). It accepts a stream exactly when the answer is empty and the stream equals the prescribed record. A decoding failure for either array is a [separate outcome](Supplement/Trace/Certificate.lean). Failure of a particular stream gives no conclusion about isomorphism.
@@ -54,7 +64,7 @@ The supplement leaves the frozen library intact. The paper's bit-time analysis, 
 
 ## Verification counts
 
-[Inputs.withVerificationCounts](Supplement/Verification/Conclusion.lean) adds a bound of twice the displayed count bound for the [four metered readers](Supplement/Verification/Read.lean). It holds on every binary input, including truncated streams and strings with trailing data. On success the charge equals the specified full charge. The reader inspects each required tag, records the reports of the instructions it reaches, and performs terminal tests where required. [The ledger identity](Supplement/Verification/Ledger.lean) relates these reports to the search count. This theorem begins at mathematical tables. The array checks are added in `Inputs.grids`. Constructing ranks and implementing the abstract group operations in bits remain outside both bounds.
+[Inputs.withVerificationCounts](Supplement/Verification/Conclusion.lean) adds a bound of twice the displayed count bound for the [four metered readers](Supplement/Verification/Read.lean). It holds on every binary input, including truncated streams and strings with trailing data. On success the charge equals the specified full charge. The reader inspects each required tag, records the reports of the instructions it reaches, and performs terminal tests where required. [The ledger identity](Supplement/Verification/Ledger.lean) relates these reports to the search count. This theorem begins at mathematical tables. The array checks are added in `Inputs.grids`. The finite-family result also counts the joint rank comparisons. Implementing the abstract group operations in bits remains outside all three bounds.
 
 For $n,h>0$, [IntegerCut](Supplement/Verification/IntegerCut.lean) also proves that the integer $z$ for exponent $1/h$ is characterized by $z^h \le \lfloor\log_2 n\rfloor < (z+1)^h$. The theorem specializes this to $h=10^{12}$.
 
@@ -74,13 +84,24 @@ python3 verify.py --fresh --fetch
 
 The first command checks the [frozen](lean/SOURCE.sha256) and [supplement](SUPPLEMENT.sha256) manifests offline. The last command builds both libraries and replays the proofs. For an incremental build and replay run `python3 verify.py`. The source inventory is checked again after replay. The checker compares the total number of declarations in the audit with the number replayed plus the skipped compiler declarations. Logs are under `.lake/checks/`.
 
-The combined verifier checks library revisions, the original search path and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) traces five theorems, both large-order colored searches, four structural readers, the four metered readers and both array entry points. It checks that the readers reach the instrumented program and avoid the final answer and record generators. For the metered versions it also rules out computing the full traversal to obtain a charge. It inspects static references and stops at theorems when checking these definitions. The verifier reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
+After building, inspect the assumptions and result directly with
+
+```sh
+lake env lean --stdin <<'LEAN'
+import Supplement
+#print QIso.Supplement.Inputs
+#check QIso.Supplement.Inputs.finiteColors
+#print axioms QIso.Supplement.Inputs.finiteColors
+LEAN
+```
+
+The combined verifier checks library revisions, the original search path and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) traces six theorems, the colored searches, structural and metered readers, array entry points and rank construction. In the finite-family version it checks that the engines using stored labels avoid the abstract comparison and do not rebuild the vector. It checks that the readers reach the instrumented program and avoid the final answer and record generators. For the metered versions it also rules out computing the full traversal to obtain a charge. It inspects static references and stops at theorems when checking these definitions. The verifier reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
 
 ## Frozen snapshot
 
 **Theorem A.1.** Given the five group-theoretic hypotheses below, the search computes the full isomorphism coset of two uncolored quasigroup tables of the same sufficiently large order. It rejects exactly when no isomorphism exists. The proof also bounds the specified calls, scans and sifts and covers the two tagged Latin square problems.
 
-## Reading the proof
+### Reading the frozen proof
 
 Start with [RebuiltConclusion.lean](lean/Quasigroup/RebuiltConclusion.lean). The definition `Specification` states what is returned and what is counted. The theorem `eventually_checked` chooses a threshold independent of the input tables. Its specialization `concrete` uses $\varepsilon=10^{-12}$ for the [operation count](lean/Quasigroup/RebuiltPrice.lean).
 
@@ -88,7 +109,7 @@ The argument takes [KnownBoard.Laws](lean/Quasigroup/KnownBoardWindow.lean) as a
 
 The deterministic bit-time bound in Theorem 1.1 uses a separately chosen exponent. Additional colors and rejection transcripts lie outside the frozen statement. The development branch covers colors and structural records as described above. The paper gives the bit analysis for full computation transcripts.
 
-## Reproducing the frozen snapshot
+### Reproducing the frozen snapshot
 
 For an offline check of the proof inputs and imports, run the following from the repository root with Python 3.9 or later.
 

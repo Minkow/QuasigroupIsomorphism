@@ -67,8 +67,7 @@ def square : Monitor (Read.square D law P Q a m) (squares D law P Q a m) (D.boun
 
 def coloredTable (hn : 0 < n) (f h : Colors.Tables (Fin n) r C) :
     Monitor (Read.coloredTable D law P Q r f h) (coloredTables D law P Q r f h) (D.bound n) := by
-  unfold coloredTables Read.coloredTable
-  dsimp only
+  unfold coloredTables Read.coloredTable namedTables Read.namedTable
   apply dispatch (l := Mode.childLimit n) _ _ _ _ _ _ hn
   · exact (Nat.le_add_left _ _).trans (Nat.le_add_right _ _)
   intro w room
@@ -81,8 +80,7 @@ def coloredTable (hn : 0 < n) (f h : Colors.Tables (Fin n) r C) :
 
 def coloredSquare (f h : Colors.Tables (Point (Fin n)) r C) :
     Monitor (Read.coloredSquare D law P Q a m r f h) (coloredSquares D law P Q a m r f h) (D.bound n) := by
-  unfold coloredSquares Read.coloredSquare
-  dsimp only
+  unfold coloredSquares Read.coloredSquare namedSquares Read.namedSquare
   apply dispatch (l := Mode.finalLimit n) _ _ _ _ _ _ (Nat.zero_le a.1.val |>.trans_lt a.1.isLt)
   · exact (Nat.le_add_left _ _).trans (Nat.le_add_left _ _)
   intro w room

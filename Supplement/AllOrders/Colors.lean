@@ -40,17 +40,21 @@ theorem color_result (e : A ≃ Fin N) (f h : Tables A r C)
   have sol := Colors.specification r f h F e o.state l ar ok.exact_state ok.short
   exact ⟨sol,ok.record.congr sol.1,ok.paid⟩
 
-def coloredTables (f h : Tables (Fin n) r C) : Output (Fin n) :=
-  D.dispatch (Equiv.refl _) (goal r k (Stack.target P Q) f h)
+def namedTables (x y : Labels (Fin n) k) : Output (Fin n) :=
+  D.dispatch (Equiv.refl _) (restrict (Stack.target P Q) x y)
     (Nat.card (Positions (Fin n) k)) fun w room =>
-      let s := ordinary law w P Q room r f h
-      ⟨s.1,s.2,Trace.recordOf law w P Q,Trace.ordinaryReader law w room r f h P Q⟩
+      let cap := ordinary_capacity w.core.big room
+      ⟨Colors.answer law w P Q x y cap,Colors.total law w P Q x y cap,
+        Trace.recordOf law w P Q,Trace.colored law w P Q x y cap⟩
+
+def coloredTables (f h : Tables (Fin n) r C) : Output (Fin n) :=
+  namedTables D law P Q (sourceRanks r f h k) (targetRanks r f h k)
 
 theorem colored_tables (hn : 0 < n) (ar : ∀ i, r i ≤ k) (f h : Tables (Fin n) r C) :
     ColorResult r (coloredTables D law P Q r f h) (Stack.target P Q) (Equiv.refl _)
       f h (Mode.childLimit n) (D.bound n) := by
   apply color_result _ _ _ _ ar
-  unfold coloredTables
+  unfold coloredTables namedTables
   apply Cut.correct _ _ _ _ _ hn (restricted_card r _ f h (table_size P Q hn))
   · exact (Nat.le_add_left _ _).trans (Nat.le_add_right _ _)
   intro w room
@@ -61,17 +65,21 @@ theorem colored_tables (hn : 0 < n) (ar : ∀ i, r i ≤ k) (f h : Tables (Fin n
     fun _ _ z => (Colors.short law w P Q x y cap z).2.2,
     Trace.ordinary_all law w room r ar f h P Q,Colors.total_bound law w P Q x y cap⟩
 
-def coloredSquares (f h : Tables (Point (Fin n)) r C) : Output (Point (Fin n)) :=
-  D.dispatch (Mode.tagged n) (goal r k (m.goal P Q) f h)
+def namedSquares (x y : Labels (Point (Fin n)) k) : Output (Point (Fin n)) :=
+  D.dispatch (Mode.tagged n) (restrict (m.goal P Q) x y)
     (Nat.card (Positions (Point (Fin n)) k)) fun w room =>
-      let s := latin law w P Q room r a m f h
-      ⟨s.1,s.2,Trace.latinCode law w P Q a m,Trace.taggedReader law w room r a m f h P Q⟩
+      let cap := tagged_capacity w.core.big room
+      ⟨Tagged.answer law w P Q a m x y cap,Tagged.aggregate law w P Q a m x y cap,
+        Trace.latinCode law w P Q a m,Trace.coloredLatin law w P Q a m x y cap⟩
+
+def coloredSquares (f h : Tables (Point (Fin n)) r C) : Output (Point (Fin n)) :=
+  namedSquares D law P Q a m (sourceRanks r f h k) (targetRanks r f h k)
 
 theorem colored_squares (ar : ∀ i, r i ≤ k) (f h : Tables (Point (Fin n)) r C) :
     ColorResult r (coloredSquares D law P Q a m r f h) (m.goal P Q) (Mode.tagged n)
       f h (Mode.finalLimit n) (D.bound n) := by
   apply color_result _ _ _ _ ar
-  unfold coloredSquares
+  unfold coloredSquares namedSquares
   apply Cut.correct _ _ _ _ _ (Nat.zero_le a.1.val |>.trans_lt a.1.isLt)
     (restricted_card r _ f h (latin_size P Q a m))
   · exact (Nat.le_add_left _ _).trans (Nat.le_add_left _ _)

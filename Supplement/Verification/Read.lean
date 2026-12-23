@@ -61,19 +61,21 @@ def square : Meter :=
     many (fun e : Entry (Fin n) => plain law w (normalized (standard n) P a)
       (normalized (standard n) (rotate (standard n) Q e.1) e.2)) (m.menu (standard n))
 
-def coloredTable (f h : Colors.Tables (Fin n) r C) : Meter :=
-  let s := Colors.sourceRanks r f h k
-  let t := Colors.targetRanks r f h k
+def namedTable (s t : Colors.Labels (Fin n) k) : Meter :=
   select D (Colors.restrict (Stack.target P Q) s t)
     (Nat.card (Colors.Positions (Fin n) k)) (n := n) fun w room =>
       colored law w P Q s t (Colors.ordinary_capacity w.core.big room)
 
-def coloredSquare (f h : Colors.Tables (Point (Fin n)) r C) : Meter :=
-  let s := Colors.sourceRanks r f h k
-  let t := Colors.targetRanks r f h k
+def coloredTable (f h : Colors.Tables (Fin n) r C) : Meter :=
+  namedTable D law P Q (Colors.sourceRanks r f h k) (Colors.targetRanks r f h k)
+
+def namedSquare (s t : Colors.Labels (Point (Fin n)) k) : Meter :=
   select D (Colors.restrict (m.goal P Q) s t)
     (Nat.card (Colors.Positions (Point (Fin n)) k)) (n := n) fun w room =>
       many (readQuery law w P Q a s t (Colors.tagged_capacity w.core.big room))
         (m.menu (standard n))
+
+def coloredSquare (f h : Colors.Tables (Point (Fin n)) r C) : Meter :=
+  namedSquare D law P Q a m (Colors.sourceRanks r f h k) (Colors.targetRanks r f h k)
 
 end QIso.Supplement.Verification.Read

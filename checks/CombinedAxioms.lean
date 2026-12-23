@@ -102,7 +102,32 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Paper.local_coefficient, `QIso.Supplement.Paper.shift,
     `QIso.Supplement.Paper.coefficient, `QIso.Rebuilt.eventually_checked,
     `QIso.Supplement.Colors.all, `QIso.Supplement.Trace.all]) []
-  IO.println "PATHS PASS five theorems, two searches, eight readers and both array entry points"
+  let compiled := [`QIso.Supplement.Ranking.Comparison.first,
+    `QIso.Supplement.Ranking.Comparison.slot, `QIso.Supplement.Ranking.Comparison.build,
+    `QIso.Supplement.Ranking.components, `QIso.Supplement.Ranking.fields,
+    `QIso.Supplement.Grids.Test.scan, `QIso.Supplement.Colors.pack]
+  let omitRanks := [`QIso.Supplement.Colors.rank, `QIso.Supplement.Ranking.join,
+    `QIso.Supplement.Ranking.Comparison.classicalTest]
+  inspect `QIso.Supplement.Ranking.join false compiled
+    [`QIso.Supplement.Colors.rank, `QIso.Supplement.Ranking.Comparison.classicalTest]
+  let labels := [`QIso.Supplement.Ranking.lookup, `QIso.Supplement.Ranking.work,
+    `QIso.Supplement.Ranking.source, `QIso.Supplement.Ranking.target]
+  inspect `QIso.Supplement.Ranking.start false (arrays ++ labels) omitRanks
+  inspect `QIso.Supplement.Ranking.read false (arrays ++ labels)
+    (hidden ++ omitRanks ++ [`QIso.Supplement.Ranking.start])
+  let filtered := [`QIso.Supplement.Colors.filterLeaf, `QIso.Supplement.Colors.access,
+    `QIso.WideBoard.prepared]
+  inspect `QIso.Supplement.Ranking.solveTable false (route ++ filtered ++ outputs) omitRanks
+  inspect `QIso.Supplement.Ranking.solveSquare false (route ++ filtered ++ outputs ++ [
+    `QIso.Supplement.Colors.Tagged.answer, `QIso.Supplement.Colors.Tagged.aggregate]) omitRanks
+  inspect `QIso.Supplement.Ranking.readTable false (active ++ filtered) (hidden ++ omitRanks)
+  inspect `QIso.Supplement.Ranking.readSquare false (active ++ filtered) (hidden ++ omitRanks)
+  inspect `QIso.Supplement.Inputs.finiteColors true (compiled ++ arrays ++ labels ++ [
+    `QIso.Supplement.Inputs.grids, `QIso.Supplement.Paper.bound_eq,
+    `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
+    `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
+    `QIso.Supplement.Ranking.Comparison.same_first]) []
+  IO.println "PATHS PASS six theorems, searches, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -146,3 +171,4 @@ run_cmd do
 #print axioms QIso.Supplement.Inputs.withVerificationCounts
 #print axioms QIso.Supplement.Inputs.grids
 #print axioms QIso.Supplement.Inputs.range
+#print axioms QIso.Supplement.Inputs.finiteColors
