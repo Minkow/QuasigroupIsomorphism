@@ -29,6 +29,15 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     (h : 9 ≤ Module.finrank K V) :
     ∃ x y : Projectivization (⊤ : Subgroup (V ≃ₗ[K] V)), Subgroup.closure {x,y} = ⊤ :=
   (LinearImage.model h).pair
+example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    {O : Polar.Model K V} [IsSimpleGroup (Projectivization (fullGroup O))]
+    (h : 35 < Module.finrank K V) :
+    ∃ x y : Projectivization (fullGroup O), Subgroup.closure {x,y} = ⊤ := PolarPair.pair h
+example {G : Type v} [Group G] [IsSimpleGroup G] (l : LargeClassical G) :
+    ∃ x y : G, Subgroup.closure {x,y} = ⊤ := l.pair
+example (p : PairInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
+    Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
+      ¬ LinearImage G → ¬ LargeClassical G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
 example (a : PairInput.{v}) : Factors.PairGeneration.{v} := a.full
 example (a : SchreierInput.{v}) : Factors.Schreier.{v} := a.full
 example {I : Type u} [Fintype I] [DecidableEq I] (h : 5 ≤ Fintype.card I) :
@@ -165,6 +174,20 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.LinearPair.pair true linearPairs (retired ++ external)
   inspect `QIso.Supplement.LinearImage.model true [`QIso.Supplement.special_range,
     `QIso.Supplement.special_derived] (retired ++ external)
+  let polarPairs := [`QIso.Supplement.PolarPair.packet, `QIso.Supplement.PolarPair.three_norms,
+    `QIso.Supplement.PolarPair.Packet.separate, `QIso.Supplement.PolarPair.Lowers.exponent,
+    `QIso.Supplement.PolarPair.Lowers.triple, `QIso.Supplement.PolarPair.Packet.lowers,
+    `QIso.Supplement.PolarPair.wrapped, `QIso.Supplement.PolarPair.Packet.jump3,
+    `QIso.Supplement.PolarPair.Packet.jump4, `QIso.Supplement.PolarPair.reverse_step,
+    `QIso.Supplement.PolarPair.Packet.recover_linear, `QIso.Supplement.PolarPair.Packet.positive,
+    `QIso.Supplement.PolarPair.Packet.negative, `QIso.Supplement.PolarPair.Packet.gets_central,
+    `QIso.Supplement.PolarPair.read_extra, `QIso.Supplement.PolarPair.Packet.points,
+    `QIso.Supplement.PolarPair.FullAt.escape, `QIso.Supplement.PolarPair.everywhere,
+    `QIso.Supplement.PolarPair.Packet.criterion, `QIso.Supplement.PolarPair.simple_quotient]
+  inspect `QIso.Supplement.PolarPair.pair true polarPairs (retired ++ external)
+  let classicalPairs := polarPairs ++ [`QIso.Supplement.PolarPair.pair, `QIso.Supplement.LinearImage.model,
+    `QIso.Supplement.Classical.presentation, `QIso.Supplement.LinearPair.pair]
+  inspect `QIso.Supplement.LargeClassical.pair true classicalPairs (retired ++ external)
   let altOut := [`QIso.Supplement.AltAction.series, `QIso.Supplement.AltAction.series_short,
     `QIso.Supplement.AltAction.squares, `QIso.Supplement.AltAction.alternatives,
     `QIso.Supplement.AltAction.compare_two, `QIso.Supplement.AltAction.compare_large,
@@ -178,9 +201,9 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.AltAction.pair true pairs (retired ++ external)
   inspect `QIso.Supplement.AltAction.solvable true altOut (retired ++ external)
   inspect `QIso.Supplement.Outer.classical_solvable true classicalOut (retired ++ external)
-  let reduced := pairs ++ linearPairs ++ altOut ++ classicalOut ++ [
+  let reduced := pairs ++ linearPairs ++ classicalPairs ++ altOut ++ classicalOut ++ [
     `QIso.Supplement.LinearImage.pair, `QIso.Supplement.LinearPair.pair, `QIso.Supplement.pair_image,
-    `QIso.Supplement.PairInput.full,
+    `QIso.Supplement.LargeClassical.pair, `QIso.Supplement.PairInput.full,
     `QIso.Supplement.SchreierInput.full, `QIso.Supplement.Outer.transport,
     `QIso.Supplement.pair_transport, `QIso.Supplement.AltAction.pair,
     `QIso.Supplement.AltAction.solvable, `QIso.Supplement.Outer.classical_solvable]
@@ -280,7 +303,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS alternating, linear generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS alternating, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -316,6 +339,8 @@ run_cmd do
   IO.println s!"Axioms {(audit.axioms.qsort fun a b => a.toString < b.toString).toList}"
 
 #print axioms QIso.Supplement.LinearPair.pair
+#print axioms QIso.Supplement.PolarPair.pair
+#print axioms QIso.Supplement.LargeClassical.pair
 #print axioms QIso.Supplement.LinearImage.model
 #print axioms QIso.Supplement.AltAction.pair
 #print axioms QIso.Supplement.AltAction.solvable

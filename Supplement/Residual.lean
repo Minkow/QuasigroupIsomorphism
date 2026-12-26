@@ -2,6 +2,7 @@ import Supplement.AlternatingGroup.Pair
 import Supplement.AlternatingGroup.Outer
 import Supplement.Outer.Classical
 import Supplement.LinearPair.Quotients
+import Supplement.PolarPair.Generators
 
 /-!
 # The remaining two-generation and outer-group assumptions
@@ -24,7 +25,8 @@ def LargeClassical (G : Type v) [Group G] : Prop :=
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ LinearImage G → ∃ x y : G, Subgroup.closure {x,y} = ⊤
+    (∀ n, ¬ Factors.Alternating G n) → ¬ LinearImage G → ¬ LargeClassical G →
+      ∃ x y : G, Subgroup.closure {x,y} = ⊤
 
 def SchreierInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
@@ -34,6 +36,19 @@ theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃*
     (t : ∃ x y : G, Subgroup.closure {x,y} = ⊤) : ∃ x y : H, Subgroup.closure {x,y} = ⊤ :=
   pair_image e.toMonoidHom e.surjective t
 
+theorem LargeClassical.pair {G : Type v} [Group G] [IsSimpleGroup G] (c : LargeClassical G) :
+    ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
+  obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
+  letI : FiniteDimensional K V := Module.Finite.of_finite
+  letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
+  apply pair_transport e.symm
+  rcases r.presentation with h|⟨O,h⟩
+  · subst J
+    exact (LinearImage.model (by omega : 9 ≤ finrank K V)).pair
+  subst J
+  letI := e.symm.isSimpleGroup
+  exact PolarPair.pair hi
+
 theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   intro G _ _ _ na
   by_cases h : ∃ n, Factors.Alternating G n
@@ -41,7 +56,9 @@ theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
     exact pair_transport e.symm (AltAction.pair (I := Fin n) (by rwa [Fintype.card_fin]))
   by_cases c : LinearImage G
   · exact c.pair
-  exact a G na (fun n w => h ⟨n,w⟩) c
+  by_cases r : LargeClassical G
+  · exact r.pair
+  exact a G na (fun n w => h ⟨n,w⟩) c r
 
 theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   intro G _ _ _ na
@@ -54,7 +71,7 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   exact a G na (fun n w => h ⟨n,w⟩) c
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
-  fun G _ _ _ na _ _ => a G na
+  fun G _ _ _ na _ _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
   fun G _ _ _ na _ _ => a G na
