@@ -22,7 +22,18 @@ example (size : Factors.PrimitiveSize.{v}) (two : Factors.PairGeneration.{v})
 example (a : ComponentInput.{v}) : Factors.PrimitiveSize.{v} := a.full
 example (a : Factors.PrimitiveSize.{v}) : ComponentInput.{v} := ComponentInput.of_full a
 example : ComponentInput.{v} ↔ Factors.PrimitiveSize.{v} := component_iff_primitive
-example (size : ComponentInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
+example (size : Factors.PrimitiveSize.{v}) : OrderInput.{v} := OrderInput.of_full size
+example (a : OrderInput.{v}) : Factors.PrimitiveSize.{v} := a.full
+example : OrderInput.{v} ↔ Factors.PrimitiveSize.{v} := order_iff_primitive
+example {T X : Type v} [Group T] [Finite X] (c : LargeClassical T)
+    (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
+    25 ≤ Nat.card X ∧ Factors.bits (MulAut T) ≤ Primitive.budget (Nat.card X) :=
+  c.order ρ k
+example (a : OrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
+    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ LargeClassical T →
+      ∀ (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J) (B : Subgroup J), IsCoatom B →
+        ¬ (Primitive.inside h).range ≤ B → Primitive.ComponentCost B.index (Factors.bits J) := a T
+example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
     (rest : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p) :
     Inputs.{v} := ⟨size,two,out,rest⟩
 example {N : Type} [Fintype N] [DecidableEq N] {K : Type v} [Field K] [Finite K]
@@ -114,7 +125,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   let other := [`QIso.Supplement.NonalternatingInput,
     `QIso.Supplement.PairInput, `QIso.Supplement.SchreierInput,
     `QIso.Factors.PairGeneration, `QIso.Factors.Schreier]
-  let external := other ++ [`QIso.Supplement.ComponentInput, `QIso.Factors.PrimitiveSize]
+  let external := other ++ [`QIso.Supplement.ComponentInput, `QIso.Factors.PrimitiveSize,
+    `QIso.Supplement.OrderInput]
   let primitive := [`QIso.Supplement.ComponentInput, `QIso.Supplement.Primitive.regular,
     `QIso.Supplement.Primitive.faithful_conjugation, `QIso.Supplement.Primitive.simple_factor,
     `QIso.Supplement.Primitive.Rows.surjective, `QIso.Supplement.Primitive.Rows.order,
@@ -155,7 +167,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Matrix.Frame.Projection.simple_cost]
   inspect `QIso.Supplement.small_index true normalizer (retired ++ [
     `QIso.Supplement.RowIdentification, `QIso.Supplement.MatrixAutomorphismInput,
-    `QIso.Supplement.ComponentInput, `QIso.Factors.PrimitiveSize, `QIso.Factors.Schreier])
+    `QIso.Supplement.ComponentInput, `QIso.Supplement.OrderInput,
+    `QIso.Factors.PrimitiveSize, `QIso.Factors.Schreier])
   let recognition := [`QIso.Supplement.Recognition.identify,
     `QIso.Supplement.Recognition.common_quotient, `QIso.Supplement.Recognition.Local.lift,
     `QIso.Supplement.Recognition.ordinary_minimal, `QIso.Supplement.Recognition.graph_large,
@@ -222,7 +235,27 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.AltAction.pair true pairs (retired ++ external)
   inspect `QIso.Supplement.AltAction.solvable true altOut (retired ++ external)
   inspect `QIso.Supplement.Outer.classical_solvable true classicalOut (retired ++ external)
-  let reduced := primitive ++ pairs ++ linearPairs ++ classicalPairs ++ altOut ++ classicalOut ++ [
+  let sizes := [`QIso.Supplement.Index.support_bound, `QIso.Supplement.Index.character_count,
+    `QIso.Supplement.Index.find, `QIso.Supplement.Index.two_of_set, `QIso.Supplement.Index.transport,
+    `QIso.Supplement.Index.Binary.three, `QIso.Supplement.Index.Binary.independent,
+    `QIso.Supplement.Index.Root.rectangle, `QIso.Supplement.Index.Linear.degree,
+    `QIso.Supplement.Index.Linear.column_add, `QIso.Supplement.Index.Linear.row_add,
+    `QIso.Supplement.Index.Isometric.degree, `QIso.Supplement.Index.Isometric.Axes.paired,
+    `QIso.Supplement.Index.Isometric.Axes.central, `QIso.Supplement.Index.double_bound,
+    `QIso.Supplement.Index.form_order, `QIso.Supplement.Index.triangular,
+    `QIso.Supplement.Index.similitudes, `QIso.Supplement.Index.graph_cost,
+    `QIso.Supplement.Index.field_cost, `QIso.Supplement.Index.binary_margin,
+    `QIso.Supplement.Index.model_bound, `QIso.Supplement.Outer.realizations,
+    `QIso.Supplement.Outer.Implements.multiplier]
+  inspect `QIso.Supplement.LargeClassical.order true sizes (retired ++ external)
+  inspect `QIso.Supplement.OrderInput.full true (sizes ++ primitive ++ [
+    `QIso.Supplement.OrderInput, `QIso.Supplement.OrderInput.components,
+    `QIso.Supplement.LargeClassical.order]) (retired ++ other ++ [
+    `QIso.Supplement.ComponentInput.of_full, `QIso.Supplement.OrderInput.of_full])
+  inspect `QIso.Supplement.OrderInput.of_full true reverse
+    (retired ++ other ++ [`QIso.Supplement.OrderInput.full])
+  let reduced := sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++ altOut ++ classicalOut ++ [
+    `QIso.Supplement.OrderInput.full, `QIso.Supplement.LargeClassical.order,
     `QIso.Supplement.ComponentInput.full,
     `QIso.Supplement.LinearImage.pair, `QIso.Supplement.LinearPair.pair, `QIso.Supplement.pair_image,
     `QIso.Supplement.LargeClassical.pair, `QIso.Supplement.PairInput.full,
@@ -230,6 +263,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.pair_transport, `QIso.Supplement.AltAction.pair,
     `QIso.Supplement.AltAction.solvable, `QIso.Supplement.Outer.classical_solvable]
   let oldInputs := [`QIso.Supplement.Inputs.of_full, `QIso.Supplement.ComponentInput.of_full,
+    `QIso.Supplement.OrderInput.of_full, `QIso.Supplement.ComponentInput.restrict,
     `QIso.Supplement.PairInput.of_full,
     `QIso.Supplement.SchreierInput.of_full]
   inspect `QIso.Supplement.Inputs.laws true reduced (retired ++ oldInputs)
@@ -326,7 +360,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS primitive reduction, alternating, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS classical orders, primitive reduction, alternating, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -361,6 +395,10 @@ run_cmd do
   IO.println s!"AXIOMS PASS {modules} modules, {all.size} declarations including generated names"
   IO.println s!"Axioms {(audit.axioms.qsort fun a b => a.toString < b.toString).toList}"
 
+#print axioms QIso.Supplement.LargeClassical.order
+#print axioms QIso.Supplement.OrderInput.full
+#print axioms QIso.Supplement.OrderInput.of_full
+#print axioms QIso.Supplement.order_iff_primitive
 #print axioms QIso.Supplement.ComponentInput.full
 #print axioms QIso.Supplement.ComponentInput.of_full
 #print axioms QIso.Supplement.component_iff_primitive

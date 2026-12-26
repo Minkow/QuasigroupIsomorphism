@@ -1,7 +1,6 @@
 import Quasigroup.RebuiltConclusion
 import Supplement.SmallIndexProof
-import Supplement.Residual
-import Supplement.Primitive.Compatibility
+import Supplement.Index.Residual
 
 /-!
 # From finite group inputs to the frozen search specification
@@ -18,7 +17,7 @@ namespace QIso.Supplement
 universe v
 
 structure Inputs : Prop where
-  permutation : ComponentInput.{v}
+  permutation : OrderInput.{v}
   pair : PairInput.{v}
   schreier : SchreierInput.{v}
   nonalternating : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p
@@ -28,7 +27,7 @@ namespace Inputs
 theorem of_full (size : Factors.PrimitiveSize.{v}) (two : Factors.PairGeneration.{v})
     (out : Factors.Schreier.{v}) (rest : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p) :
     Inputs.{v} :=
-  ⟨ComponentInput.of_full size,PairInput.of_full two,SchreierInput.of_full out,rest⟩
+  ⟨OrderInput.of_full size,PairInput.of_full two,SchreierInput.of_full out,rest⟩
 
 theorem representations (h : Inputs.{v}) : Tensor.Problem.ClassicalFacts.{v,v,v} 40 where
   primitive p _ := primitive_of_classification p h.pair.full (h.nonalternating p)
