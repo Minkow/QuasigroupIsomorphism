@@ -1,6 +1,7 @@
 import Supplement.PolarIndex.Automorphisms
 import Supplement.Threshold.Tests
 import Supplement.Residual
+import Supplement.LowPolar.Ends
 
 /-!
 # Classical quotients below the natural-module threshold
@@ -17,9 +18,19 @@ universe v
 open Overlap
 variable {T : Type v} [Group T] [Finite T] [IsSimpleGroup T]
 
-theorem ClassicalFrom.reduce (c : ClassicalFrom 7 T) (two : Factors.PairGeneration.{v})
+omit [Finite T] in
+theorem SLImage.classical (c : SLImage T) (na : Diagonal.Nonabelian T) :
+    ClassicalFrom 0 T := by
+  obtain ⟨K,_,_,n,_,⟨e⟩⟩ := c.projective na
+  exact ⟨K,Fin n → K,inferInstance,inferInstance,inferInstance,inferInstance,
+    inferInstance,⊤,.linear,Nat.zero_le _,⟨e⟩⟩
+
+theorem ClassicalFrom.reduce (c : ClassicalFrom 0 T) (two : Factors.PairGeneration.{v})
     (na : Diagonal.Nonabelian T) : SLImage T ∨ LargeClassical T ∨ Threshold.Test T := by
-  obtain ⟨K,V,_,_,_,_,_,J,r,h,⟨e⟩⟩ := c
+  obtain ⟨K,V,_,_,_,_,_,J,r,_,⟨e⟩⟩ := c
+  by_cases z : finrank K V ≤ 6
+  · exact (LowPolar.low e r z na).imp id (fun w => Or.inr (w.test two na))
+  have h : 7 ≤ finrank K V := by omega
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
   by_cases high : 35 < finrank K V

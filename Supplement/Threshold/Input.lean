@@ -1,12 +1,13 @@
-import Supplement.Threshold.Tests
+import Supplement.PolarIndex.Reduction
 import Supplement.RepresentationOrder
 import Quasigroup.PrimeBridgePull
 
 /-!
 # Residual automorphism bound
 
-The quantitative hypothesis is used only when both intrinsic tests
-fail. It follows from the previous group-order input and two-generation.
+The quantitative hypothesis excludes every classical model and
+requires failure of the intrinsic test. It follows from the previous
+group-order input and two-generation.
 A sufficient alternative concerns only abstract simple groups, with
 no quantifiers over representations or fields.
 -/
@@ -23,24 +24,25 @@ def AutOrderInput (p : ℕ) : Prop :=
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] (ρ : G →* AddAut V)
     (q : Quasi G), Function.Injective ρ → (∀ g (c : D) x, ρ g (c • x) = c • ρ g x) →
     Dense ρ D → 40 ≤ finrank D V → (∀ l, ¬ Factors.Alternating (G ⧸ center G) l) →
-    ¬ SLImage (G ⧸ center G) → ¬ ClassicalFrom 7 (G ⧸ center G) →
+    ¬ ClassicalFrom 0 (G ⧸ center G) →
     (letI := q.simple; ¬ Threshold.Test (G ⧸ center G)) →
     Nat.card (MulAut (G ⧸ center G)) * Nat.card Dˣ ≤ Nat.card V ^ 40
 
 def SimpleOrderInput : Prop :=
   ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ n, ¬ Factors.Alternating T n) → ¬ SLImage T → ¬ ClassicalFrom 7 T → Threshold.Test T
+    (∀ n, ¬ Factors.Alternating T n) → ¬ ClassicalFrom 0 T → Threshold.Test T
 
 theorem SimpleOrderInput.bound (a : SimpleOrderInput.{v}) (p : ℕ) : AutOrderInput.{v} p := by
-  intro G D V _ _ _ _ _ _ _ _ _ ρ q _ _ _ _ alt sl cl t
+  intro G D V _ _ _ _ _ _ _ _ _ ρ q _ _ _ _ alt cl t
   letI := q.simple
-  exact (t (a _ (Factors.PrimeBridge.nonabelian q) alt sl cl)).elim
+  exact (t (a _ (Factors.PrimeBridge.nonabelian q) alt cl)).elim
 
 theorem LinearOrderInput.aut {p : ℕ} (a : LinearOrderInput.{v} p) (two : Factors.PairGeneration.{v}) :
     AutOrderInput.{v} p := by
-  intro G D V _ _ _ _ _ _ _ _ _ ρ q inj lin d dim alt sl cl t
+  intro G D V _ _ _ _ _ _ _ _ _ ρ q inj lin d dim alt cl t
   letI := q.simple
   have na := Factors.PrimeBridge.nonabelian q
+  have sl : ¬ SLImage (G ⧸ center G) := fun l => cl (l.classical na)
   have old : ¬ OrderTest (G ⧸ center G) :=
     fun e => t ((Threshold.square_of_order e).test two na)
   have big : ¬ LargeClassical (G ⧸ center G) :=

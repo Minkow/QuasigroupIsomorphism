@@ -1,5 +1,4 @@
 import Supplement.Threshold.Input
-import Supplement.PolarIndex.Reduction
 import Supplement.Normalizer.Index
 
 /-!
@@ -34,10 +33,10 @@ theorem choice (two : PairGeneration.{v}) (input : AutOrderInput.{v} p) (q : Qua
   have allSL : ¬ SLImage (G ⧸ center G) := fun l => l.split.elim sl small
   have fail : ¬ Test (G ⧸ center G) :=
     fun t => strict.not_ge (Test.bound faith lin d dim t)
-  have outside : ¬ ClassicalFrom 7 (G ⧸ center G) := by
+  have outside : ¬ ClassicalFrom 0 (G ⧸ center G) := by
     intro c
     exact (c.reduce two (PrimeBridge.nonabelian q)).elim allSL (fun z => z.elim cl fail)
-  exact (strict.not_ge (input G D V ρ q faith lin d dim alt allSL outside fail)).elim
+  exact (strict.not_ge (input G D V ρ q faith lin d dim alt outside fail)).elim
 
 end Threshold
 end QIso.Supplement

@@ -61,7 +61,17 @@ example {T X : Type v} [Group T] [Finite X] (c : ClassicalFrom 17 T)
   c.order ρ k
 example {T : Type v} [Group T] (h : ClassicalFrom 17 T) :
     IsSolvable (Factors.Out T) := h.solvable
-example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T] (h : ClassicalFrom 7 T)
+example {T K V : Type v} [Group T] [Finite T] [IsSimpleGroup T] [Field K] [Finite K]
+    [AddCommGroup V] [Module K V] [Finite V] {J : Subgroup (V ≃ₗ[K] V)}
+    (h : Module.finrank K V ≤ 6) (e : T ≃* Projectivization J)
+    (c : Classical K V J) (na : Diagonal.Nonabelian T) :
+    SLImage T ∨ Threshold.Square T := LowPolar.low e c h na
+example (rest : SimpleOrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
+    Diagonal.Nonabelian T → (∀ n, ¬ Factors.Alternating T n) → ¬ ClassicalFrom 0 T →
+      Threshold.Test T := rest T
+example {T : Type v} [Group T] [IsSimpleGroup T] (h : SLImage T) (na : Diagonal.Nonabelian T) :
+    ClassicalFrom 0 T := h.classical na
+example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T] (h : ClassicalFrom 0 T)
     (two : Factors.PairGeneration.{v}) (na : Diagonal.Nonabelian T) :
     SLImage T ∨ LargeClassical T ∨ Threshold.Test T := h.reduce two na
 example {T K V : Type v} [Group T] [Finite T] [IsSimpleGroup T] [Field K] [Finite K]
@@ -180,11 +190,10 @@ example (p : ℕ) (rest : AutOrderInput.{v} p)
     (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
     (d : Dense ρ D) (dim : 40 ≤ Module.finrank D V)
     (alt : ∀ l, ¬ Factors.Alternating (G ⧸ Subgroup.center G) l)
-    (src : ¬ SLImage (G ⧸ Subgroup.center G))
-    (large : ¬ ClassicalFrom 7 (G ⧸ Subgroup.center G))
+    (large : ¬ ClassicalFrom 0 (G ⧸ Subgroup.center G))
     (test : letI := q.simple; ¬ Threshold.Test (G ⧸ Subgroup.center G)) :
     Nat.card (MulAut (G ⧸ Subgroup.center G)) * Nat.card Dˣ ≤ Nat.card V ^ 40 :=
-  rest G D V ρ q faith lin d dim alt src large test
+  rest G D V ρ q faith lin d dim alt large test
 example (p : ℕ) (rest : RepresentationInput.{v} p)
     {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
@@ -542,7 +551,20 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Inputs.of_simple_order true [
     `QIso.Supplement.SimpleOrderInput, `QIso.Supplement.SimpleOrderInput.bound]
     (retired ++ [`QIso.Supplement.RepresentationInput, `QIso.Supplement.LinearOrderInput])
-  let polarOrders := [`QIso.Supplement.PolarIndex.medium, `QIso.Supplement.PolarIndex.direct,
+  let binaryForm := [`QIso.Supplement.BinaryForm.change_of_form,
+    `QIso.Supplement.BinaryForm.preserves, `QIso.Supplement.BinaryForm.commute_change,
+    `QIso.Supplement.BinaryForm.abelian, `QIso.Supplement.BinaryForm.normalize,
+    `QIso.Supplement.BinaryForm.orthogonal]
+  let lowPolar := binaryForm ++ [`QIso.Supplement.LowPolar.low, `QIso.Supplement.LowPolar.minimum,
+    `QIso.Supplement.LowPolar.linear_image, `QIso.Supplement.LowPolar.split_two,
+    `QIso.Supplement.LowPolar.three_four, `QIso.Supplement.LowPolar.five_six,
+    `QIso.Supplement.LowPolar.derived, `QIso.Supplement.LowPolar.field_square,
+    `QIso.Supplement.LowPolar.torus, `QIso.Supplement.LowPolar.distinct,
+    `QIso.Supplement.LowPolar.two_savings, `QIso.Supplement.LowPolar.level,
+    `QIso.Supplement.LowPolar.directions, `QIso.Supplement.LowPolar.index,
+    `QIso.Supplement.LowPolar.long, `QIso.Supplement.LowPolar.full_chart,
+    `QIso.Supplement.LowPolar.twisted_null]
+  let polarOrders := lowPolar ++ [`QIso.Supplement.PolarIndex.medium, `QIso.Supplement.PolarIndex.direct,
     `QIso.Supplement.PolarIndex.order, `QIso.Supplement.PolarIndex.margin,
     `QIso.Supplement.PolarIndex.aut_margin, `QIso.Supplement.Index.polar_order,
     `QIso.Supplement.Index.least, `QIso.Supplement.PolarIndex.minimum,
@@ -686,7 +708,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS polar generation, actions and outer groups from dimension 17 and intrinsic orders from dimension 7, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS polar generation, actions and outer groups from dimension 17 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
