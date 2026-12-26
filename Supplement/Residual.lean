@@ -24,7 +24,7 @@ def LargeClassical (G : Type v) [Group G] : Prop :=
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ LinearImage G → ¬ LargeClassical G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ LargeClassical G →
       ∃ x y : G, Subgroup.closure {x,y} = ⊤
 
 def SchreierInput : Prop :=
@@ -54,7 +54,7 @@ theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   by_cases h : ∃ n, Factors.Alternating G n
   · obtain ⟨n,k,⟨e⟩⟩ := h
     exact pair_transport e.symm (AltAction.pair (I := Fin n) (by rwa [Fintype.card_fin]))
-  by_cases c : LinearImage G
+  by_cases c : SLImage G
   · exact c.pair
   by_cases r : LargeClassical G
   · exact r.pair

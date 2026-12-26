@@ -9,7 +9,7 @@ noncomputable section
 set_option autoImplicit false
 open scoped Classical
 namespace QIso.Supplement
-open Matrix Module Subgroup
+open _root_.Matrix Module Subgroup
 universe u v
 
 theorem pair_image {G : Type u} [Group G] {H : Type v} [Group H] (f : G →* H)
@@ -24,10 +24,22 @@ def LinearImage (G : Type v) [Group G] : Prop :=
   ∃ (K : Type v) (_ : Field K) (_ : Finite K) (n : ℕ), 5 ≤ n ∧
     ∃ f : SpecialLinearGroup (Fin n) K →* G, Function.Surjective f
 
+def SLImage (T : Type v) [Group T] : Prop :=
+  ∃ (K : Type v) (_ : Field K) (_ : Finite K) (n : ℕ),
+    ∃ f : SpecialLinearGroup (Fin n) K →* T, Function.Surjective f
+
+theorem LinearImage.unrestricted {T : Type v} [Group T] (a : LinearImage T) : SLImage T := by
+  obtain ⟨K,_,_,n,_,m,s⟩ := a
+  exact ⟨K,inferInstance,inferInstance,n,m,s⟩
+
+theorem SLImage.pair {T : Type v} [Group T] (h : SLImage T) :
+    ∃ x y : T, Subgroup.closure {x,y} = ⊤ := by
+  obtain ⟨K,_,_,n,f,onto⟩ := h
+  exact pair_image f onto SL.pair
+
 theorem LinearImage.pair {G : Type v} [Group G] (l : LinearImage G) :
-    ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
-  obtain ⟨K,_,_,n,h,f,s⟩ := l
-  exact pair_image f s (LinearPair.pair (N := Fin n) (by rwa [Fintype.card_fin]))
+    ∃ x y : G, Subgroup.closure {x,y} = ⊤ :=
+  l.unrestricted.pair
 
 theorem LinearImage.image {G H : Type v} [Group G] [Group H] (l : LinearImage G)
     (m : G →* H) (s : Function.Surjective m) : LinearImage H := by

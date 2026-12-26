@@ -58,8 +58,23 @@ example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
     Inputs.{v} := ⟨size,two,out,rest⟩
 example (p : ℕ) : LinearOrderInput.{v} p ↔ RepresentationInput.{v} p := order_iff_representation p
 example {N : Type} [Fintype N] [DecidableEq N] {K : Type v} [Field K] [Finite K]
-    (h : 5 ≤ Fintype.card N) :
-    ∃ x y : Matrix.SpecialLinearGroup N K, Subgroup.closure {x,y} = ⊤ := LinearPair.pair h
+    : ∃ x y : Matrix.SpecialLinearGroup N K, Subgroup.closure {x,y} = ⊤ := SL.pair
+example {T : Type v} [Group T] (h : SLImage T) :
+    ∃ x y : T, Subgroup.closure {x,y} = ⊤ := h.pair
+example {T : Type v} [Group T] [Finite T] [Nontrivial T] (h : SLImage T) :
+    LinearImage T ∨ OrderTest T := h.split
+example {G D V : Type v} [Group G] [Field D] [Finite D]
+    [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
+    (faith : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
+    (d : Dense ρ D) (t : G ⧸ Subgroup.center G) :
+    orderOf t * Nat.card (Subgroup.center G) ≤ Nat.card V :=
+  Orders.projective_element faith lin d t
+example {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D]
+    [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
+    (faith : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
+    (d : Dense ρ D) (dim : 35 < Module.finrank D V)
+    (test : OrderTest (G ⧸ Subgroup.center G)) : Nat.card G ≤ Nat.card V ^ 19 :=
+  test.bound faith lin d dim
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
     (h : 5 ≤ Module.finrank K V) :
     ∃ x y : Projectivization (⊤ : Subgroup (V ≃ₗ[K] V)), Subgroup.closure {x,y} = ⊤ :=
@@ -72,7 +87,7 @@ example {G : Type v} [Group G] [IsSimpleGroup G] (l : LargeClassical G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := l.pair
 example (p : PairInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
-      ¬ LinearImage G → ¬ LargeClassical G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
+      ¬ SLImage G → ¬ LargeClassical G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
 example (a : PairInput.{v}) : Factors.PairGeneration.{v} := a.full
 example (a : SchreierInput.{v}) : Factors.Schreier.{v} := a.full
 example {I : Type u} [Fintype I] [DecidableEq I] (h : 5 ≤ Fintype.card I) :
@@ -96,9 +111,10 @@ example (p : ℕ) (rest : LinearOrderInput.{v} p)
     (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
     (d : Dense ρ D) (dim : 35 < Module.finrank D V)
     (alt : ∀ l, ¬ Factors.Alternating (G ⧸ Subgroup.center G) l)
-    (src : ¬ LinearImage (G ⧸ Subgroup.center G))
-    (large : ¬ LargeClassical (G ⧸ Subgroup.center G)) : Nat.card G ≤ Nat.card V ^ 19 :=
-  rest G D V ρ q faith lin d dim alt src large
+    (src : ¬ SLImage (G ⧸ Subgroup.center G))
+    (large : ¬ LargeClassical (G ⧸ Subgroup.center G))
+    (test : ¬ OrderTest (G ⧸ Subgroup.center G)) : Nat.card G ≤ Nat.card V ^ 19 :=
+  rest G D V ρ q faith lin d dim alt src large test
 example (p : ℕ) (rest : RepresentationInput.{v} p)
     {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
@@ -326,10 +342,12 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.projective_law true projective (retired ++ external)
   let pairs := [`QIso.Supplement.AltAction.shift, `QIso.Supplement.AltAction.follow,
     `QIso.Supplement.AltAction.generate, `QIso.Supplement.AltAction.two_swaps]
-  let linearPairs := [`QIso.Supplement.LinearPair.lift, `QIso.Supplement.LinearPair.separate,
-    `QIso.Supplement.LinearPair.nonzero, `QIso.Supplement.LinearPair.close,
-    `QIso.Supplement.LinearPair.scale, `QIso.Supplement.LinearPair.full]
-  inspect `QIso.Supplement.LinearPair.pair true linearPairs (retired ++ external)
+  let linearPairs := [`QIso.Supplement.SL.signed, `QIso.Supplement.SL.exchange,
+    `QIso.Supplement.SL.Signed.move, `QIso.Supplement.SL.Signed.diagonal,
+    `QIso.Supplement.SL.finish, `QIso.Supplement.SL.difference,
+    `QIso.Supplement.SL.signs_generate, `QIso.Supplement.SL.fill, `QIso.Supplement.SL.isolate,
+    `QIso.Supplement.SL.rotate, `QIso.Supplement.LinearPair.close]
+  inspect `QIso.Supplement.SL.pair true linearPairs (retired ++ external)
   inspect `QIso.Supplement.LinearImage.model true [`QIso.Supplement.special_range,
     `QIso.Supplement.special_derived] (retired ++ external)
   let polarPairs := [`QIso.Supplement.PolarPair.packet, `QIso.Supplement.PolarPair.three_norms,
@@ -344,7 +362,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.PolarPair.Packet.criterion, `QIso.Supplement.PolarPair.simple_quotient]
   inspect `QIso.Supplement.PolarPair.pair true polarPairs (retired ++ external)
   let classicalPairs := polarPairs ++ [`QIso.Supplement.PolarPair.pair, `QIso.Supplement.LinearImage.model,
-    `QIso.Supplement.Classical.presentation, `QIso.Supplement.LinearPair.pair]
+    `QIso.Supplement.Classical.presentation, `QIso.Supplement.SL.pair]
   inspect `QIso.Supplement.LargeClassical.pair true classicalPairs (retired ++ external)
   let altOut := [`QIso.Supplement.AltAction.series, `QIso.Supplement.AltAction.series_short,
     `QIso.Supplement.AltAction.squares, `QIso.Supplement.AltAction.alternatives,
@@ -359,7 +377,14 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.AltAction.pair true pairs (retired ++ external)
   inspect `QIso.Supplement.AltAction.solvable true altOut (retired ++ external)
   inspect `QIso.Supplement.Outer.classical_solvable true classicalOut (retired ++ external)
-  let numerical := [`QIso.Supplement.LinearOrderInput, `QIso.Supplement.LinearOrderInput.full]
+  let powers := [`QIso.Supplement.Orders.multiples, `QIso.Supplement.Orders.projective_element,
+    `QIso.Supplement.Orders.small]
+  let smallSL := [`QIso.Supplement.OrderTest.linear, `QIso.Supplement.OrderTest.long,
+    `QIso.Supplement.SL.long_element, `QIso.Supplement.SL.detected, `QIso.Supplement.SL.image_order]
+  inspect `QIso.Supplement.OrderTest.bound true powers (retired ++ external)
+  inspect `QIso.Supplement.SLImage.split true smallSL (retired ++ external)
+  let tests := powers ++ smallSL ++ [`QIso.Supplement.OrderTest.bound, `QIso.Supplement.SLImage.split]
+  let numerical := tests ++ [`QIso.Supplement.LinearOrderInput, `QIso.Supplement.LinearOrderInput.full]
   inspect `QIso.Supplement.ExtendedNatural.classical_quotient true
     [`QIso.Supplement.compare_images, `QIso.Supplement.extension_irreducible,
       `QIso.Supplement.centralQuotient] (retired ++ external)
@@ -367,7 +392,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     [`QIso.Supplement.ExtendedNatural.classical_quotient, `QIso.Supplement.LinearOrderInput]
     (retired ++ [`QIso.Supplement.LinearOrderInput.full])
   inspect `QIso.Supplement.LinearOrderInput.full true
-    [`QIso.Supplement.LinearOrderInput, `QIso.Supplement.RepresentationInput]
+    (tests ++ [`QIso.Supplement.LinearOrderInput, `QIso.Supplement.RepresentationInput])
     (retired ++ [`QIso.Supplement.RepresentationInput.bound])
   let linQuot := [`QIso.Supplement.LinearImage.projective, `QIso.Supplement.LinearImage.coordinates,
     `QIso.Special.central, `QIso.Supplement.central_kernel, `QIso.Supplement.special_derived,
@@ -405,7 +430,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.OrderInput.full, `QIso.Supplement.LargeClassical.order,
     `QIso.Supplement.LinearImage.order, `QIso.Supplement.LinearImage.solvable,
     `QIso.Supplement.ComponentInput.full,
-    `QIso.Supplement.LinearImage.pair, `QIso.Supplement.LinearPair.pair, `QIso.Supplement.pair_image,
+    `QIso.Supplement.LinearImage.pair, `QIso.Supplement.SLImage.pair, `QIso.Supplement.SL.pair, `QIso.Supplement.pair_image,
     `QIso.Supplement.LargeClassical.pair, `QIso.Supplement.PairInput.full,
     `QIso.Supplement.SchreierInput.full, `QIso.Supplement.Outer.transport,
     `QIso.Supplement.pair_transport, `QIso.Supplement.AltAction.pair,
@@ -509,7 +534,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS all-rank linear pairs, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -551,7 +576,9 @@ run_cmd do
 #print axioms QIso.Supplement.ComponentInput.full
 #print axioms QIso.Supplement.ComponentInput.of_full
 #print axioms QIso.Supplement.component_iff_primitive
-#print axioms QIso.Supplement.LinearPair.pair
+#print axioms QIso.Supplement.SL.pair
+#print axioms QIso.Supplement.OrderTest.bound
+#print axioms QIso.Supplement.SLImage.split
 #print axioms QIso.Supplement.PolarPair.pair
 #print axioms QIso.Supplement.LargeClassical.pair
 #print axioms QIso.Supplement.LinearImage.model

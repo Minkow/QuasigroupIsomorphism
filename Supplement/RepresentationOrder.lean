@@ -1,4 +1,5 @@
 import Supplement.Nonalternating
+import Supplement.Orders.SmallLinear
 
 /-!
 # A numerical form of the remaining representation hypothesis
@@ -58,17 +59,23 @@ def LinearOrderInput (p : ℕ) : Prop :=
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] (ρ : G →* AddAut V),
     Quasi G → Function.Injective ρ → (∀ g (c : D) x, ρ g (c • x) = c • ρ g x) →
     Dense ρ D → 35 < finrank D V → (∀ l, ¬ Factors.Alternating (G ⧸ center G) l) →
-    ¬ LinearImage (G ⧸ center G) → ¬ LargeClassical (G ⧸ center G) →
+    ¬ SLImage (G ⧸ center G) → ¬ LargeClassical (G ⧸ center G) →
+    ¬ OrderTest (G ⧸ center G) →
     Nat.card G ≤ Nat.card V ^ 19
 
 theorem RepresentationInput.bound (h : RepresentationInput.{v} p) : LinearOrderInput.{v} p := by
-  intro G D V _ _ _ _ _ _ _ _ _ ρ q inj lin d dim alt sl cl
+  intro G D V _ _ _ _ _ _ _ _ _ ρ q inj lin d dim alt sl cl _
   by_contra! big
-  exact cl ((h G D V ρ q inj lin d dim big alt sl cl).classical_quotient q inj d dim)
+  exact cl ((h G D V ρ q inj lin d dim big alt (fun l => sl l.unrestricted) cl).classical_quotient q inj d dim)
 
 theorem LinearOrderInput.full (h : LinearOrderInput.{v} p) : RepresentationInput.{v} p := by
   intro G D V _ _ _ _ _ _ _ _ _ ρ q inj lin d dim big alt sl cl
-  exact (big.not_ge (h G D V ρ q inj lin d dim alt sl cl)).elim
+  have fail : ¬ OrderTest (G ⧸ center G) :=
+    fun t => big.not_ge (t.bound inj lin d dim)
+  have other : ¬ SLImage (G ⧸ center G) := by
+    letI := q.simple
+    exact fun a => a.split.elim sl fail
+  exact (big.not_ge (h G D V ρ q inj lin d dim alt other cl fail)).elim
 
 theorem order_iff_representation (p : ℕ) : LinearOrderInput.{v} p ↔ RepresentationInput.{v} p :=
   ⟨LinearOrderInput.full,RepresentationInput.bound⟩

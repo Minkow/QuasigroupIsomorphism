@@ -1,61 +1,66 @@
-import Supplement.LinearPair.Cycle
+import Supplement.LinearPair.Isolate
+import Supplement.LinearPair.Scaling
 
 /-!
-# Two explicit generators for SL in dimension at least five
+# Two generators for special linear groups in all dimensions
 
-The first is a signed lift of a long cycle. The second combines a
-unit elementary matrix and a diagonal whose first nontrivial entry
-generates the multiplicative group. One of the transported roots
-meets the diagonal in just this entry.
+When the generating unit squares to one, every nonzero scalar
+is a sign. Otherwise use a diagonal and an elementary matrix
+times a signed cycle, and separate the two factors by conjugation.
 -/
 noncomputable section
 set_option autoImplicit false
 open scoped Classical
-namespace QIso.Supplement.LinearPair
-open Matrix Subgroup BlockTest Steinberg
+namespace QIso.Supplement.SL
+open _root_.Matrix (SpecialLinearGroup)
+open Subgroup BlockTest
+universe v
+variable {K T : Type v} [Field K] [Group T] {N : Type} [Fintype N] [DecidableEq N]
+  {i j : N} {π : SpecialLinearGroup N K →* T}
 open BlockTest.Standard
 attribute [local instance] naturalAction
-universe u
-variable {K : Type u} [Field K] {N : Type} [Fintype N] [DecidableEq N]
-  {i j k l : N} {s t : Kˣ} {σ : Equiv.Perm N} {f : N → Kˣ}
-  {g : SpecialLinearGroup N K} {H : Subgroup (SpecialLinearGroup N K)}
-
+variable {g d s : SpecialLinearGroup N K} {σ : Equiv.Perm N} {c : N → Kˣ}
+  {H : Subgroup (SpecialLinearGroup N K)}
 open Finset
 
-theorem scale (h : 5 ≤ Fintype.card N) (a : Kˣ) (gen : ∀ t : Kˣ, t ∈ Submonoid.powers a)
-    (ij : i ≠ j) (il : i ≠ l) (jl : j ≠ l) (m : (std K h).torus il a ∈ H)
-    (b : K) (nz : b ≠ 0) (x : move K ij b ∈ H) : ∀ c : K, move K ij c ∈ H := by
-  intro c
-  by_cases z : c = 0
-  · rw [z,zero]
-    exact H.one_mem
-  let t := Units.mk0 (c/b) (div_ne_zero z nz)
-  obtain ⟨n,e⟩ := Submonoid.mem_powers_iff _ _ |>.mp (gen t)
-  have m' : (std K h).torus il t ∈ H := by
-    rw [←e,torus_pow h]
-    exact H.pow_mem m n
-  have v := advance h ((std K h).torus_weight il t) m' ij x
-  simpa only [scalars,ite_true,if_neg ij.symm,if_neg jl,Equiv.refl_apply,Units.val_one,
-    div_one,t,Units.val_mk0,div_mul_cancel₀ _ nz] using v
+theorem signs_generate (e : i ≠ j) {a : Kˣ} (gen : ∀ t : Kˣ, t ∈ Submonoid.powers a)
+    (sq : (a : K)^2 = 1) (u : move K e 1 ∈ H) : ∀ b : K, move K e b ∈ H := by
+  intro b
+  by_cases h : b = 0
+  · rw [h,LinearPair.zero]; exact H.one_mem
+  obtain ⟨n,t⟩ := (Submonoid.mem_powers_iff _ _).mp (gen (Units.mk0 b h))
+  have l : (a : K)^n = b := by rw [←Units.val_pow_eq_pow_val,t]; rfl
+  have q : b^2 = (1 : K)^2 := by
+    rw [←l,←pow_mul,Nat.mul_comm,pow_mul,sq,one_pow,one_pow]
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp q with t|t
+  · exact t.symm ▸ u
+  rw [t,←zero_sub]
+  exact subtract e (by rw [LinearPair.zero]; exact H.one_mem) u
 
-theorem pair [Finite K] (h : 5 ≤ Fintype.card N) :
-    ∃ x y : SpecialLinearGroup N K, Subgroup.closure {x,y} = ⊤ := by
-  letI := Fintype.ofFinite K
-  obtain ⟨σ,c,_⟩ := Finset.exists_cycleOn (univ : Finset N)
-  have b : (↑(univ : Finset N) : Set N).Nontrivial :=
-    Finset.one_lt_card_iff_nontrivial.mp (by rw [card_univ]; omega)
-  have d (i : N) : i ≠ σ i := (c.apply_ne b (mem_univ i)).symm
-  obtain ⟨i⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card N)
-  obtain ⟨k,ki,kj,_,_⟩ := Coefficient.pick4 h i (σ i) i (σ i)
-  obtain ⟨l,li,lj,lk,lt⟩ := Coefficient.pick4 h i (σ i) k (σ k)
-  obtain ⟨a,gen⟩ := IsCyclic.exists_monoid_generator (α := Kˣ)
-  obtain ⟨g,f,w⟩ := lift h K σ
-  let y := (std K h).torus lk.symm a * move K (d i) 1
-  let S := Subgroup.closure ({g,y} : Set (SpecialLinearGroup N K))
-  have mg : g ∈ S := subset_closure (by simp)
-  have my : y ∈ S := subset_closure (by simp)
-  obtain ⟨m,u⟩ := separate h (d i) lk.symm ki.symm li.symm kj.symm lj.symm a my
-  obtain ⟨r,nz,x⟩ := nonzero c d w mg i u k
-  exact ⟨g,y,full c d w mg k (scale h a gen (d k) lk.symm lt.symm m r nz x)⟩
+theorem pair [Finite K] : ∃ x y : SpecialLinearGroup N K, Subgroup.closure {x,y} = ⊤ := by
+  cases subsingleton_or_nontrivial N with
+  | inl t =>
+    refine ⟨1,1,generated ?_⟩
+    exact fun i j e => (e (Subsingleton.elim i j)).elim
+  | inr t =>
+    obtain ⟨σ,c,_⟩ := Finset.exists_cycleOn (univ : Finset N)
+    have b : (↑(univ : Finset N) : Set N).Nontrivial := by
+      simpa only [Finset.coe_univ] using (Set.nontrivial_univ (α := N))
+    have e (i : N) : i ≠ σ i := (c.apply_ne b (mem_univ i)).symm
+    obtain ⟨i⟩ := (inferInstance : Nonempty N)
+    obtain ⟨g,f,w⟩ := signed K σ
+    obtain ⟨a,gen⟩ := IsCyclic.exists_monoid_generator (α := Kˣ)
+    by_cases sq : (a : K)^2 = 1
+    · refine ⟨g,move K (e i) 1,finish c e w (subset_closure (by simp)) i ?_⟩
+      exact signs_generate (e i) gen sq (subset_closure (by simp))
+    obtain ⟨d,_,h⟩ := contains_pair (H := ⊤) (fun _ _ _ _ => trivial) (e i) a.ne_zero
+    let y := move K (e i) 1 * g
+    let S := Subgroup.closure {d,y}
+    have m : d ∈ S := subset_closure (by simp)
+    have u : y ∈ S := subset_closure (by simp)
+    obtain ⟨x,nz,r⟩ := rotate w e i a.ne_zero sq h m u
+    have all := fill (e i) gen h m nz r
+    have hg := (S.mul_mem_cancel_left (all 1)).mp (show move K (e i) 1 * g ∈ S from u)
+    exact ⟨d,y,finish c e w hg i all⟩
 
-end QIso.Supplement.LinearPair
+end QIso.Supplement.SL

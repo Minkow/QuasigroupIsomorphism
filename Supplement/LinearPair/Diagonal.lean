@@ -62,14 +62,4 @@ theorem disjoint (ij : i ≠ j) (kl : k ≠ l) (ik : i ≠ k) (il : i ≠ l)
     Units.val_one,one_mul,div_one] at t
   exact mul_inv_eq_iff_eq_mul.mp t
 
-theorem separate [Fintype K] (ij : i ≠ j) (kl : k ≠ l) (ik : i ≠ k) (il : i ≠ l)
-    (jk : j ≠ k) (jl : j ≠ l) (a : Kˣ)
-    (m : (std K h).torus kl a * move K ij 1 ∈ H) :
-    (std K h).torus kl a ∈ H ∧ move K ij 1 ∈ H := by
-  have d := H.pow_mem m (Fintype.card K)
-  have e : a ^ Fintype.card K = a := Units.ext (by rw [Units.val_pow_eq_pow_val,FiniteField.pow_card])
-  rw [(disjoint h ij kl ik il jk jl a).mul_pow,←torus_pow h,e,power,FiniteField.cast_card_eq_zero,
-    zero,mul_one] at d
-  exact ⟨d,(H.mul_mem_cancel_left d).mp m⟩
-
 end QIso.Supplement.LinearPair

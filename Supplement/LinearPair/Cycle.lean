@@ -3,9 +3,8 @@ import Supplement.LinearPair.Diagonal
 /-!
 # A signed cycle propagates elementary matrices
 
-One nontrivial elementary matrix gives a nontrivial element in every
-edge group of the cycle. One full edge group gives all elementary
-matrices, by the commutator relation along a directed path.
+One full edge group gives all elementary matrices by conjugation
+around the cycle and commutators along a directed path.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -48,23 +47,29 @@ theorem close (c : σ.IsCycleOn ↑(univ : Finset N)) (d : ∀ i, i ≠ σ i)
   exact H.mul_mem (H.mul_mem (H.mul_mem (hj t a) (m j 1)) (H.inv_mem (hj t a)))
     (H.inv_mem (m j 1))
 
-variable {h : 5 ≤ Fintype.card N} (c : σ.IsCycleOn ↑(univ : Finset N))
-  (d : ∀ i, i ≠ σ i) (w : Weights (std K h) g σ f) (m : g ∈ H)
-include c d w m
-
-theorem nonzero (i : N) (x : move K (d i) 1 ∈ H) (j : N) :
-    ∃ a : K, a ≠ 0 ∧ move K (d j) a ∈ H := by
-  refine along c i (fun k => ∃ a : K, a ≠ 0 ∧ move K (d k) a ∈ H)
-    ⟨1,one_ne_zero,x⟩ ?_ j
-  rintro k ⟨a,t,y⟩
-  exact ⟨_,div_ne_zero (mul_ne_zero (f k).ne_zero t) (f (σ k)).ne_zero,advance h w m (d k) y⟩
-
-theorem full (i : N) (x : ∀ a : K, move K (d i) a ∈ H) : H = ⊤ := by
-  apply close c d
-  refine along c i (fun k => ∀ a : K, move K (d k) a ∈ H) x ?_
-  intro k u a
-  have b := advance h w m (d k) (u (a * (f (σ k) : K) / (f k : K)))
-  rwa [show (f k : K) * (a * (f (σ k) : K) / (f k : K)) / (f (σ k) : K) = a by
-    field_simp] at b
-
 end QIso.Supplement.LinearPair
+
+namespace QIso.Supplement.SL
+open _root_.Matrix (SpecialLinearGroup)
+open Subgroup BlockTest
+universe v
+variable {K T : Type v} [Field K] [Group T] {N : Type} [Fintype N] [DecidableEq N]
+  {i j : N} {π : SpecialLinearGroup N K →* T}
+open BlockTest.Standard
+attribute [local instance] naturalAction
+variable {g d s : SpecialLinearGroup N K} {σ : Equiv.Perm N} {c : N → Kˣ}
+  {H : Subgroup (SpecialLinearGroup N K)}
+open Finset
+
+theorem finish (h : σ.IsCycleOn ↑(univ : Finset N)) (e : ∀ i, i ≠ σ i) (w : Signed g σ c)
+    (m : g ∈ H) (i : N) (t : ∀ a : K, move K (e i) a ∈ H) : H = ⊤ := by
+  apply LinearPair.close h e
+  refine LinearPair.along h i (fun k => ∀ a : K, move K (e k) a ∈ H) t ?_
+  intro k u a
+  let b := a * (c (σ k) : K) / (c k : K)
+  have r := H.mul_mem (H.mul_mem m (u b)) (H.inv_mem m)
+  rw [←MulAut.conj_apply,w.move,show (c k : K) * b / (c (σ k) : K) = a by
+    unfold b; field_simp] at r
+  exact r
+
+end QIso.Supplement.SL
