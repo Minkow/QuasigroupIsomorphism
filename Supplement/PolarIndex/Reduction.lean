@@ -43,7 +43,7 @@ theorem ClassicalFrom.reduce (c : ClassicalFrom 0 T) (two : Factors.PairGenerati
   subst J
   right; right
   have l : leastIndex T ≤ Threshold.height (1 : T) := le_trans (le_max_left _ _) (le_max_right _ _)
-  by_cases d : 11 ≤ finrank K V
+  by_cases d : 9 ≤ finrank K V
   · exact ⟨1,(PolarIndex.direct d (by omega) e).trans (Nat.pow_le_pow_left l _)⟩
   apply Threshold.Square.test _ two na
   exact ⟨1,(PolarIndex.medium h (by omega) e).trans (Nat.pow_le_pow_left l _)⟩

@@ -23,7 +23,7 @@ theorem boundary_value {w : V} (h : w = 0 ∨ w ∉ U) (z : V) :
   obtain ⟨f,a,b⟩ := LinearMap.exists_extend_of_notMem (0 : U →ₗ[K] K) e (O.B z w)
   exact ⟨f,fun t m => DFunLike.congr_fun a ⟨t,m⟩,b⟩
 
-variable [Finite V] [Finite K] (hi : 11 ≤ finrank K V) (cap : finrank K U ≤ 3)
+variable [Finite V] [Finite K] (hi : 9 ≤ finrank K V) (cap : 2 * finrank K U + 5 ≤ finrank K V)
 include hi cap
 
 theorem relocate {w x : V} (hw : w = 0 ∨ w ∉ U) (ne : x ∉ (K ∙ w : Submodule K V)) :
@@ -32,14 +32,15 @@ theorem relocate {w x : V} (hw : w = 0 ∨ w ∉ U) (ne : x ∉ (K ∙ w : Submo
   let T : Submodule K V := U ⊔ W
   have t : finrank K T ≤ finrank K U + 1 := grow U w
   obtain ⟨f,fu,fw⟩ := boundary_value O hw x
-  obtain ⟨r,out,b,q,e⟩ := realize O hi T (by omega) x f
+  obtain ⟨r,out,b,q,e⟩ := realize_in O T (by omega) x f
   have nr : r ∉ W := fun h => out (Submodule.mem_sup_right h)
   have m : w ∈ W := mem_span_singleton_self _
   have rw' : O.B r w = O.B x w := (e w (Submodule.mem_sup_right m)).trans fw
   have same (z : V) (h : z ∈ W) : O.B r z = O.B x z := by
     obtain ⟨c,rfl⟩ := mem_span_singleton.mp h
     rw [O.B.scale,O.B.scale,rw']
-  obtain ⟨g,hg,k,hit⟩ := match_steps O hi ((size_line K w).trans (by decide)) ne nr b q same
+  obtain ⟨g,hg,k,hit⟩ := match_steps O (W := W)
+    (by have : finrank K W ≤ 1 := size_line K w; omega) ne nr b q same
   refine ⟨g,hg,k w m,?_⟩
   rw [hit]
   exact ⟨fun y hy => (e _ (Submodule.mem_sup_left hy)).trans (fu _ hy),

@@ -14,7 +14,7 @@ namespace QIso.Supplement.Recognition
 open Module Submodule Polar Isometry
 universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
-  [Finite K] [Finite V] (hi : 11 ≤ finrank K V) {O : Model K V}
+  [Finite K] [Finite V] (hi : 9 ≤ finrank K V) {O : Model K V}
   {G : Type u} [Group G] (C : Cover (Derived O) G)
 
 abbrev polarAction := C.act (polar_admits O)
@@ -28,7 +28,7 @@ theorem has_points (O : Model K V) : Nonempty (PolarPoint O) := by
 theorem polar_transitive : Transitive (polarAction C) := by
   intro X Y
   obtain ⟨g,e⟩ := sing_one hi X.nz Y.nz X.good Y.good
-  obtain ⟨t,h,_⟩ := mimic O hi g X.vec 0 0
+  obtain ⟨t,h,_⟩ := mimic_two O hi g X.vec 0
   exact ⟨_,C.hit _ t X.nz X.mem (by rw [h,e]; exact Y.mem)⟩
 
 variable [Finite G] (p : ℕ) [Fact p.Prime] [CharP K p]

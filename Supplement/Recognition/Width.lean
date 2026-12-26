@@ -59,7 +59,7 @@ theorem width_count (h : ¬ Orth X Y) : Nat.card (SectionPts X Y) = width O := b
     (admissible_iff (X.singular u) (Y.singular v) P.vu))
 
 variable {L W : Type w} [Field L] [AddCommGroup W] [Module L W] {D : Model L W}
-  [Finite K] [Finite V] [Finite L] [Finite W] (hi : 11 ≤ finrank K V) (hj : 11 ≤ finrank L W)
+  [Finite K] [Finite V] [Finite L] [Finite W] (hi : 9 ≤ finrank K V) (hj : 9 ≤ finrank L W)
   {f : PolarPoint O ≃ PolarPoint D} (h : Collineation f)
 
 include hi hj h

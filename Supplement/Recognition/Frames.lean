@@ -1,10 +1,9 @@
 import Supplement.Recognition.Mimic
 
 /-!
-# Singular frames of length at most three
+# Singular vectors and ordered pairs
 
-For pairs the ordered pairing is prescribed. The third vector used in
-the counting argument is perpendicular to both of the first two.
+For pairs the ordered pairing is prescribed.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -42,21 +41,7 @@ structure Extends (O : Model K V) (U : Submodule K V) (z : V) : Prop where
 theorem Extends.nz {U : Submodule K V} (e : Extends O U z) : z ≠ 0 :=
   fun k => e.out (k.symm ▸ U.zero_mem)
 
-theorem Extends.image (h : Extends O (plane K x y) z) (g : fullGroup O)
-    (ax : g.val x = a) (by' : g.val y = b) : Extends O (plane K a b) (g.val z) := by
-  refine ⟨?_,h.good.image g.property,?_⟩
-  · intro m
-    obtain ⟨i,j,t⟩ := coords m
-    rw [←ax,←by',←map_smul,←map_smul,←map_add] at t
-    exact h.out ((g.val.injective t) ▸ in_plane i j x y)
-  rw [←ax,←by']
-  apply perp_plane
-  · rw [g.property.1]
-    exact h.orth x (Submodule.mem_sup_left (mem_span_singleton_self _))
-  rw [g.property.1]
-  exact h.orth y (Submodule.mem_sup_right (mem_span_singleton_self _))
-
-variable [Finite K] [Finite V] (hi : 11 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 9 ≤ finrank K V)
 include hi
 
 theorem sing_one (n : x ≠ 0) (m : a ≠ 0) (s : Singular O x) (t : Singular O a) :
@@ -77,21 +62,5 @@ theorem sing_two (n : x ≠ 0) (m : a ≠ 0) (s : Singular O x) (t : Singular O 
   obtain ⟨l,la,ly⟩ := match_fixed O hi (span_out K g.val gx ny) nb
     (v.1.trans h.1.symm) (v.2.trans h.2.symm) k
   exact ⟨l*g,(congrArg l.val gx).trans la,ly⟩
-
-theorem sing_three (n : x ≠ 0) (m : a ≠ 0) (s : Singular O x) (t : Singular O a)
-    (u : Extends O (K ∙ x) y) (v : Extends O (K ∙ a) b)
-    (r : Extends O (plane K x y) z) (w : Extends O (plane K a b) c) :
-    ∃ g : Derived O, g.val x = a ∧ g.val y = b ∧ g.val z = c := by
-  obtain ⟨g,gx,gy⟩ := sing_two hi n m s t u.out v.out u.good v.good
-    ((v.orth _ (mem_span_singleton_self _)).trans (u.orth _ (mem_span_singleton_self _)).symm)
-  have h := r.image g gx gy
-  obtain ⟨l,k,lz⟩ := match_subspace O hi ((plane_size K a b).trans (by decide))
-    h.out w.out (w.good.1.trans h.good.1.symm) (w.good.2.trans h.good.2.symm)
-    (fun i j => (w.orth i j).trans (h.orth i j).symm)
-  obtain ⟨d,dx,dy,dz⟩ := mimic O hi (l*g) x y z
-  exact ⟨d,dx.trans ((congrArg l.val gx).trans
-    (k a (Submodule.mem_sup_left (mem_span_singleton_self _)))),
-    dy.trans ((congrArg l.val gy).trans
-      (k b (Submodule.mem_sup_right (mem_span_singleton_self _)))),dz.trans lz⟩
 
 end QIso.Supplement.Recognition

@@ -71,7 +71,7 @@ def Regular (B : Form K V) (W : Submodule K V) : Prop :=
 
 theorem regular_part [Finite K] :
     ∃ W : Submodule K V, W ≤ perp B U ∧ Regular B W ∧
-      finrank K V ≤ 2 * finrank K U + finrank K W := by
+      finrank K V ≤ finrank K U + finrank K (perp B U ⊓ U : Submodule K V) + finrank K W := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   let D := perp B U
   let R := D ⊓ U
@@ -94,8 +94,26 @@ theorem regular_part [Finite K] :
     exact Submodule.disjoint_def.mp hC.disjoint x ⟨hx.1,double_perp B U m⟩ hx.2
   have l := (Submodule.finrank_mono split).trans
     (Submodule.finrank_add_le_finrank_add_finrank R W)
-  have r := Submodule.finrank_mono (show R ≤ U from inf_le_right)
   have d : finrank K U + finrank K D = finrank K V := codimension B U
+  change finrank K V ≤ finrank K U + finrank K R + finrank K W
+  omega
+
+/-- A singular vector that pairs nontrivially inside U forces two
+independent directions modulo the radical of U. -/
+theorem radical_bound {x y : V} (m : x ∈ U) (n : y ∈ U)
+    (s : B x x = 0) (h : B x y ≠ 0) :
+    finrank K (perp B U ⊓ U : Submodule K V) + 2 ≤ finrank K U := by
+  letI : FiniteDimensional K V := Module.Finite.of_finite
+  let R := perp B U ⊓ U
+  let D := U ⊓ LinearMap.ker (B.right x)
+  have l : R < D := by
+    refine lt_of_le_not_ge (fun _ a => ⟨a.2,B.flip_zero (a.1 x m)⟩) ?_
+    intro e
+    exact h ((e (show x ∈ D from ⟨m,s⟩)).1 _ n)
+  have k : D < U := lt_of_le_not_ge inf_le_left (fun e => h (e n).2)
+  have a := Submodule.finrank_lt_finrank_of_lt l
+  have b := Submodule.finrank_lt_finrank_of_lt k
+  change finrank K R + 2 ≤ _
   omega
 
 end QIso.Supplement.Isometry

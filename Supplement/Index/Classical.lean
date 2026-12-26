@@ -57,7 +57,7 @@ theorem model_bound (r : Classical K V J) (hi : 11 ≤ finrank K V)
   subst J
   have d := Isometric.lower (by omega) ρ k
   exact ⟨degree_large (by omega : 5 ≤ max 2 (finrank K V - 6)) q d,
-    polar_log hi q (FullDegree.gain hi ρ k) (polar_order O hi r) Nat.card_pos⟩
+    polar_log hi q (FullDegree.gain hi ρ k) (polar_order O (by omega) r) Nat.card_pos⟩
 
 end QIso.Supplement.Index
 

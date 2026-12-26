@@ -17,7 +17,7 @@ namespace QIso.Supplement.Outer
 open Module Submodule Subgroup Polar Isometry
 universe v
 variable {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
-  (O : Model K V) (hi : 11 ≤ finrank K V)
+  (O : Model K V) (hi : 9 ≤ finrank K V)
 include hi
 
 theorem invariant_zero (δ : V →+ K)
@@ -27,7 +27,7 @@ theorem invariant_zero (δ : V →+ K)
   have same {x y : V} (a : Realization.Vertex S x) (b : Realization.Vertex S y) :
       δ x = δ y := by
     obtain ⟨g,t⟩ := Recognition.sing_one (O := O) hi a.nz b.nz a.good b.good
-    obtain ⟨u,e,_⟩ := Recognition.mimic O hi g x 0 0
+    obtain ⟨u,e,_⟩ := Recognition.mimic_two O hi g x 0
     exact (fixed u x).symm.trans (congrArg δ (e.trans t))
   have zero (x : V) (m : Realization.Vertex S x) : δ x = 0 := by
     obtain ⟨y,h⟩ := S.aux (K ∙ x) ((size_line K x).trans (by decide))

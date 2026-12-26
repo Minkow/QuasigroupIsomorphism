@@ -57,10 +57,10 @@ theorem avoid_two {U : Submodule K V} {x y : V} (a : x ∉ U) (b : y ∉ U) :
     exact ⟨g,w,n,t ▸ one_ne_zero⟩
   exact ⟨f,z,e ▸ one_ne_zero,m⟩
 
-variable [Finite K] [Finite V] (hi : 11 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 9 ≤ finrank K V)
 include hi
 
-theorem realize_point (O : Model K V) {U : Submodule K V} (d : finrank K U ≤ 4)
+theorem realize_point (O : Model K V) {U : Submodule K V} (d : finrank K U ≤ 3)
     (f : Dual K V) : ∃ T : PolarPoint O, T.vec ∉ U ∧
       ∀ X : PolarPoint O, X.vec ∈ U → (Orth T X ↔ f X.vec = 0) := by
   obtain ⟨v,n,b,q,t⟩ := realize O hi U d 0 f

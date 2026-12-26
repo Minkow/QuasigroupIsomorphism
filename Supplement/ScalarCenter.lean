@@ -13,7 +13,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {J T : Subgroup (V ≃ₗ[K] V)}
 
 theorem Classical.separates [Finite V] [Finite K] (h : Classical K V J)
-    (high : 11 ≤ finrank K V) : Separates (⁅J,J⁆ : Subgroup _) := by
+    (high : 9 ≤ finrank K V) : Separates (⁅J,J⁆ : Subgroup _) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Nontrivial V := finrank_pos_iff.mp (show 0 < finrank K V by omega)
   rcases h.presentation with e|⟨O,e⟩

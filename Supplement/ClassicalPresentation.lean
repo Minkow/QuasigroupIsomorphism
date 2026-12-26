@@ -63,7 +63,7 @@ theorem Classical.presentation [Nontrivial V] (h : Classical K V J) :
     exact Or.inr ⟨O,(Forms.marked_group O rfl).2.symm⟩
 
 theorem Classical.natural [Finite K] [Finite V] (h : Classical K V J)
-    (big : 11 ≤ finrank K V) : Natural (⁅J,J⁆ : Subgroup _) := by
+    (big : 9 ≤ finrank K V) : Natural (⁅J,J⁆ : Subgroup _) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Nontrivial V := finrank_pos_iff.mp (show 0 < finrank K V by omega)
   rcases h.presentation with e|⟨O,e⟩

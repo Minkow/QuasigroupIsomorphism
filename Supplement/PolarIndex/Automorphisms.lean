@@ -28,7 +28,7 @@ theorem aut_margin {n : ℕ} (lo : 7 ≤ n) (hi : n ≤ 72) :
   conv_lhs => rw [a]
   nlinarith [Nat.mul_le_mul_left (n-7) c]
 
-theorem direct [Finite T] [IsSimpleGroup T] (lo : 11 ≤ finrank K V) (hi : finrank K V ≤ 72)
+theorem direct [Finite T] [IsSimpleGroup T] (lo : 9 ≤ finrank K V) (hi : finrank K V ≤ 72)
     (e : T ≃* Projectivization (fullGroup O)) :
     Nat.card (MulAut T) ≤ leastIndex T ^ 40 := by
   have h : 7 ≤ finrank K V := by omega

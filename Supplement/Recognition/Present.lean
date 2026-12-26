@@ -54,7 +54,7 @@ def centralCover {T : Subgroup (V ≃ₗ[K] V)} (s : Separates T)
     apply (QuotientGroup.eq_one_iff _).mp
     exact e.injective (h.trans (map_one e).symm)
 
-theorem separates [Finite K] [Finite V] (hi : 11 ≤ finrank K V) (r : Row K V J f) :
+theorem separates [Finite K] [Finite V] (hi : 9 ≤ finrank K V) (r : Row K V J f) :
     Separates (⁅J,J⁆ : Subgroup _) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Nontrivial V := finrank_pos_iff.mp (show 0 < finrank K V by omega)

@@ -59,13 +59,14 @@ theorem unit {v : V} (h : v ∉ perp O.B U) : O.B v (pivot (read O U v)).val = 1
   rw [pivot,dif_pos e]
   exact e.choose_spec
 
-theorem cover [Finite V] [Finite K] (s : Totally O U) (x : V) :
-    Nat.card V ≤ Nat.card (perp O.B U) + Nat.card (Level O x) * Nat.card K := by
-  let recov (y : Level O x × K) : V :=
-    y.1.val - y.2 • (pivot (read O U y.1.val)).val
-  let g : perp O.B U ⊕ (Level O x × K) → V := Sum.elim Subtype.val recov
-  have sur : Function.Surjective g := by
-    intro v
+theorem slice [Finite V] [Finite K] (s : Totally O U) (x : V)
+    {A : Submodule K V} (inside : U ≤ A) (Y : Set V)
+    (accept : ∀ y ∈ A, y ∉ perp O.B U → O.B y y = O.B x x → O.q y = O.q x → y ∈ Y) :
+    Nat.card A ≤ Nat.card (perp O.B U) + Nat.card Y * Nat.card K := by
+  let recov (y : Y × K) : V := y.1.val - y.2 • (pivot (read O U y.1.val)).val
+  let g : perp O.B U ⊕ (Y × K) → V := Sum.elim Subtype.val recov
+  have sur : (A : Set V) ⊆ Set.range g := by
+    intro v hv
     by_cases h : v ∈ perp O.B U
     · exact ⟨Sum.inl ⟨v,h⟩,rfl⟩
     let u := pivot (read O U v)
@@ -76,16 +77,26 @@ theorem cover [Finite V] [Finite K] (s : Totally O U) (x : V) :
       intro z
       change O.B (v+c•u.val) z.val = O.B v z.val
       rw [O.B.add_left,O.B.scale_left,s.1 _ u.property _ z.property,mul_zero,add_zero]
-    have nz : v+c•u.val ≠ 0 := by
-      intro hv
+    have out : v+c•u.val ∉ perp O.B U := by
+      intro n
       have m : O.B (v+c•u.val) u.val = O.B v u.val := DFunLike.congr_fun same u
-      rw [hv,O.B.zero_left,e] at m
+      rw [n _ u.property,e] at m
       exact zero_ne_one m
-    refine ⟨Sum.inr (⟨_,nz,b,q⟩,c),?_⟩
+    have mem := accept _ (A.add_mem hv (A.smul_mem c (inside u.property))) out b q
+    refine ⟨Sum.inr (⟨_,mem⟩,c),?_⟩
     change v+c•u.val - c • (pivot (read O U (v+c•u.val))).val = v
     rw [same]
     exact add_sub_cancel_right _ _
-  simpa only [Nat.card_sum,Nat.card_prod] using Nat.card_le_card_of_surjective g sur
+  have a := Nat.card_le_card_of_injective _ (Set.inclusion_injective sur)
+  have b := Nat.card_le_card_of_surjective (Set.rangeFactorization g)
+    Set.rangeFactorization_surjective
+  simpa only [Nat.card_sum,Nat.card_prod] using a.trans b
+
+theorem cover [Finite V] [Finite K] (s : Totally O U) (x : V) :
+    Nat.card V ≤ Nat.card (perp O.B U) + Nat.card (Level O x) * Nat.card K := by
+  rw [← Nat.card_congr (Submodule.topEquiv (R := K) (M := V)).toEquiv]
+  exact slice s x le_top {y | y ≠ 0 ∧ O.B y y = O.B x x ∧ O.q y = O.q x}
+    (fun _ _ n b q => ⟨fun e => n (e ▸ Submodule.zero_mem _),b,q⟩)
 
 theorem lower [Finite V] [Finite K] (O : Model K V) (d : 9 ≤ finrank K V) (x : V) :
     15 * Nat.card K ^ (finrank K V - 1) ≤ 16 * Nat.card (Level O x) := by

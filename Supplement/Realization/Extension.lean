@@ -16,10 +16,10 @@ open Module Submodule Polar Isometry Recognition
 universe u v
 variable {K V W : Type v} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup W] [Module K W]
-  [Finite V] [Finite K] {O : Model K V} {hi : 11 ≤ finrank K V}
+  [Finite V] [Finite K] {O : Model K V} {hi : 9 ≤ finrank K V}
   {f : JoinMap (polar O hi) (polar O hi)} {x y z : V}
 
-theorem separates_vectors (hi : 11 ≤ finrank K V)
+theorem separates_vectors (hi : 9 ≤ finrank K V)
     (t : ∀ x, Vertex (polar O hi) x → O.B x z = 0) : z = 0 := by
   by_contra n
   obtain ⟨r,_,e⟩ := functional (K := K) (U := ⊥) (x := z) (by rwa [mem_bot])

@@ -26,7 +26,7 @@ structure Cone (K V : Type v) [Field K] [AddCommGroup V] [Module K V] where
   self : ∀ {x}, P x → x ∈ near x
   flip : ∀ {x y}, y ∈ near x → x ∈ near y
   fresh : ∀ U : Submodule K V, finrank K U ≤ 4 →
-    (∃ z ∉ U, P z ∧ U ≤ near z) ∨ (2 < finrank K U ∧ ∀ x y, y ∈ near x)
+    (∃ z ∉ U, P z ∧ U ≤ near z) ∨ (2 < finrank K U ∧ ∀ x ∈ U, P x → U ≤ near x)
 
 def ordinary (K V : Type v) [Field K] [AddCommGroup V] [Module K V] [Finite V]
     (hi : 2 < finrank K V) : Cone K V where
@@ -39,11 +39,11 @@ def ordinary (K V : Type v) [Field K] [AddCommGroup V] [Module K V] [Finite V]
   flip _ := trivial
   fresh U d := by
     by_cases h : 2 < finrank K U
-    · exact Or.inr ⟨h,fun _ _ => trivial⟩
+    · exact Or.inr ⟨h,fun _ _ _ _ _ => trivial⟩
     obtain ⟨x,n⟩ := outside (U := U) (by omega)
     exact Or.inl ⟨x,n,trivial,le_top⟩
 
-def polar [Finite K] [Finite V] (O : Model K V) (hi : 11 ≤ finrank K V) : Cone K V where
+def polar [Finite K] [Finite V] (O : Model K V) (hi : 9 ≤ finrank K V) : Cone K V where
   P := Singular O
   near x := LinearMap.ker (O.B.right x)
   zero := origin O
@@ -52,8 +52,16 @@ def polar [Finite K] [Finite V] (O : Model K V) (hi : 11 ≤ finrank K V) : Cone
   self h := h.1
   flip m := O.B.flip_zero m
   fresh U d := by
-    obtain ⟨x,h⟩ := extend_singular hi O U (by omega)
-    exact Or.inl ⟨x,h.out,h.good,fun _ m => h.orth _ m⟩
+    by_cases k : finrank K U ≤ 3
+    · obtain ⟨x,h⟩ := extend_singular hi O U k
+      exact Or.inl ⟨x,h.out,h.good,fun _ m => h.orth _ m⟩
+    by_cases l : ∀ x ∈ U, Singular O x → ∀ y ∈ U, O.B x y = 0
+    · exact Or.inr ⟨by omega,fun x hx e y hy => l x hx e y hy⟩
+    push Not at l
+    obtain ⟨x,m,s,y,r,b⟩ := l
+    have a := radical_bound O.B U m r s.1 b
+    obtain ⟨P,p,q⟩ := spare_of_radical O U (by omega)
+    exact Or.inl ⟨P.u,fun n => one_ne_zero (P.vu.symm.trans (q _ n)),⟨P.uu,P.qu⟩,p⟩
 
 abbrev Lines (S : Cone K V) := Point K S.P
 

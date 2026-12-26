@@ -23,7 +23,7 @@ theorem ordinary_spans (K V : Type v) [Field K] [AddCommGroup V] [Module K V]
     [Finite V] (hi : 2 < finrank K V) : Spanning (ordinary K V hi) :=
   fun v => ⟨v,0,0,trivial,trivial,trivial,by simp⟩
 
-theorem polar_spans [Finite K] [Finite V] (O : Model K V) (hi : 11 ≤ finrank K V) :
+theorem polar_spans [Finite K] [Finite V] (O : Model K V) (hi : 9 ≤ finrank K V) :
     Spanning (polar O hi) := by
   intro v
   obtain ⟨P,l,k⟩ := spare O (K ∙ v) (by have := size_line K v; omega)

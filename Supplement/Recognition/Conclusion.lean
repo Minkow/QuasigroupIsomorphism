@@ -18,7 +18,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {L W : Type w} [Field L] [AddCommGroup W] [Module L W]
   [Finite K] [Finite V] [Finite L] [Finite W]
   (p : ℕ) [Fact p.Prime] [CharP K p] [CharP L p]
-  (hi : 11 ≤ finrank K V) (hj : 11 ≤ finrank L W)
+  (hi : 9 ≤ finrank K V) (hj : 9 ≤ finrank L W)
 include p hi hj
 
 theorem polar_equivalence {O : Model K V} {D : Model L W}

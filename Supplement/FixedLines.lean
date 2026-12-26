@@ -22,10 +22,7 @@ def Separates (T : Subgroup (V ≃ₗ[K] V)) : Prop :=
 
 namespace Isometry
 
-theorem two_dim [Finite V] (K : Type v) [Field K] [Module K V] (x y : V) :
-    finrank K (plane K x y) ≤ 3 := (plane_size K x y).trans (by decide)
-
-theorem separated [Finite V] [Finite K] (O : Model K V) (high : 11 ≤ finrank K V) :
+theorem separated [Finite V] [Finite K] (O : Model K V) (high : 9 ≤ finrank K V) :
     Separates (⁅fullGroup O,fullGroup O⁆ : Subgroup _) := by
   intro x _ y ne
   let U := plane K x y
@@ -34,11 +31,12 @@ theorem separated [Finite V] [Finite K] (O : Model K V) (high : 11 ≤ finrank K
   let L : Submodule K V := K ∙ x
   obtain ⟨f,fx,fy⟩ := LinearMap.exists_extend_of_notMem ((O.B.right y).comp L.subtype)
     ne (O.B y y + 1)
-  obtain ⟨w,nw,b,q,t⟩ := realize O high U ((two_dim K x y).trans (by decide)) y f
+  obtain ⟨w,nw,b,q,t⟩ := realize O high U ((plane_size K x y).trans (by decide)) y f
   have ny : O.B w y ≠ O.B y y := by rw [t y uy,fy]; simp
   obtain ⟨r,hr,hit,fix,small⟩ := move O b q ny
   have hx := fix x ((t x ux).trans (DFunLike.congr_fun fx ⟨x,mem_span_singleton_self _⟩))
-  obtain ⟨e,he,m,_⟩ := relocate_two O high (two_dim K x y) (y-w) 0
+  obtain ⟨e,he,m,_⟩ := relocate_two O high (U := U)
+    (by have : finrank K U ≤ 2 := plane_size K _ _; omega) (y-w) 0
   let a : fullGroup O := ⟨e,he⟩
   let d : fullGroup O := ⟨r,hr⟩
   let c := a*d*a⁻¹

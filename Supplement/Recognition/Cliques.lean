@@ -85,8 +85,8 @@ theorem image_count [Finite W] (f : PolarPoint O ≃ PolarPoint D) (u : Totally 
   exact Nat.card_le_card_of_injective j (fun _ _ e =>
     u.embed_inj (f.injective (Point.ext (congrArg (fun z : InSpace (imageSpace f u) => z.line) e))))
 
-variable [Finite K] [Finite V] [Finite L] [Finite W] (hi : 11 ≤ finrank K V)
-  (hj : 11 ≤ finrank L W) (h : Collineation f)
+variable [Finite K] [Finite V] [Finite L] [Finite W] (hi : 9 ≤ finrank K V)
+  (hj : 9 ≤ finrank L W) (h : Collineation f)
 include hi hj h
 
 theorem Collineation.rank (u : Totally O U) : finrank K U ≤ finrank L (imageSpace f u) := by

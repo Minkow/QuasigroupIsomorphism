@@ -1,10 +1,10 @@
 import Supplement.Recognition.Singular
 
 /-!
-# Matching three vectors inside the derived group
+# Matching a short tuple inside the derived group
 
 Cancel a conjugate of a small generator whose displacement is
-perpendicular to the three inputs. Closure then handles every isometry.
+perpendicular to the inputs. Closure then handles every isometry.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -39,16 +39,16 @@ theorem cancel_supported (O : Model K V) (g : fullGroup O) {U : Submodule K V}
   rw [eq]
   exact congrArg g.val f
 
-variable [Finite K] [Finite V] (O : Model K V) (hi : 11 ≤ finrank K V)
+variable [Finite K] [Finite V] (O : Model K V) (hi : 9 ≤ finrank K V)
 include hi
 
 theorem cancel_copy (g : fullGroup O) (m : Small g.val) {U : Submodule K V}
-    (d : finrank K U ≤ 3) : ∃ t : Derived O, ∀ x ∈ U, t.val x = g.val x := by
+    (d : 2 * finrank K U + 5 ≤ finrank K V) : ∃ t : Derived O, ∀ x ∈ U, t.val x = g.val x := by
   obtain ⟨u,v,s⟩ := m
   obtain ⟨e,he,hu,hv⟩ := relocate_two O hi d u v
   exact cancel_supported O g s he hu hv
 
-theorem cancel_line (g : fullGroup O) {U : Submodule K V} (d : finrank K U ≤ 4)
+theorem cancel_line (g : fullGroup O) {U : Submodule K V} (d : finrank K U ≤ 3)
     {z : V} (n : z ≠ 0) (s : ∀ t, g.val t - t ∈ (K ∙ z : Submodule K V)) :
     ∃ t : Derived O, ∀ x ∈ U, t.val x = g.val x := by
   obtain ⟨w,nw,b,q,k⟩ := realize O hi U d z 0
@@ -62,28 +62,34 @@ theorem cancel_line (g : fullGroup O) {U : Submodule K V} (d : finrank K U ≤ 4
   rw [map_zero]
   exact Submodule.zero_mem _
 
-theorem mimic (g : fullGroup O) (x y z : V) :
-    ∃ t : Derived O, t.val x = g.val x ∧ t.val y = g.val y ∧ t.val z = g.val z := by
+theorem mimic_tuple {k : ℕ} (d : 2*k+5 ≤ finrank K V) (g : fullGroup O) (x : Fin k → V) :
+    ∃ t : Derived O, ∀ i, t.val (x i) = g.val (x i) := by
   have m : g ∈ Subgroup.closure (smallSet O) := by rw [generates]; trivial
-  induction m using Subgroup.closure_induction generalizing x y z with
+  induction m using Subgroup.closure_induction generalizing x with
   | mem g h =>
-    let W := plane K x y
-    have d : finrank K (W ⊔ K ∙ z : Submodule K V) ≤ 3 :=
-      (grow W z).trans (by have : finrank K W ≤ 2 := plane_size K x y; omega)
-    obtain ⟨t,k⟩ := cancel_copy O hi g h d
-    exact ⟨t,k _ (Submodule.mem_sup_left (Submodule.mem_sup_left (mem_span_singleton_self _))),
-      k _ (Submodule.mem_sup_left (Submodule.mem_sup_right (mem_span_singleton_self _))),
-      k _ (Submodule.mem_sup_right (mem_span_singleton_self _))⟩
-  | one => exact ⟨1,rfl,rfl,rfl⟩
+    let U := Submodule.span K (Set.range x)
+    have a : finrank K U ≤ k := (finrank_range_le_card (R := K) x).trans_eq (Fintype.card_fin k)
+    obtain ⟨t,l⟩ := cancel_copy O hi g h (U := U) (by omega)
+    exact ⟨t,fun i => l _ (Submodule.subset_span ⟨i,rfl⟩)⟩
+  | one => exact ⟨1,fun i => rfl⟩
   | mul a b _ _ ha hb =>
-    obtain ⟨s,sx,sy,sz⟩ := hb x y z
-    obtain ⟨t,tx,ty,tz⟩ := ha (b.val x) (b.val y) (b.val z)
-    exact ⟨t*s,(congrArg t.val sx).trans tx,(congrArg t.val sy).trans ty,
-      (congrArg t.val sz).trans tz⟩
+    obtain ⟨s,p⟩ := hb x
+    obtain ⟨t,q⟩ := ha (fun i => b.val (x i))
+    exact ⟨t*s,fun i => (congrArg t.val (p i)).trans (q i)⟩
   | inv a _ ha =>
-    obtain ⟨t,hx,hy,hz⟩ := ha (a.val.symm x) (a.val.symm y) (a.val.symm z)
-    rw [a.val.apply_symm_apply] at hx hy hz
-    exact ⟨t⁻¹,t.val.symm_apply_eq.mpr hx.symm,t.val.symm_apply_eq.mpr hy.symm,
-      t.val.symm_apply_eq.mpr hz.symm⟩
+    obtain ⟨t,p⟩ := ha (fun i => a.val.symm (x i))
+    refine ⟨t⁻¹,fun i => t.val.symm_apply_eq.mpr ?_⟩
+    exact ((p i).trans (a.val.apply_symm_apply _)).symm
+
+theorem mimic_two (g : fullGroup O) (x y : V) :
+    ∃ t : Derived O, t.val x = g.val x ∧ t.val y = g.val y := by
+  obtain ⟨t,e⟩ := mimic_tuple O hi (k := 2) (by omega) g ![x,y]
+  exact ⟨t,e 0,e 1⟩
+
+omit hi in
+theorem mimic (room : 11 ≤ finrank K V) (g : fullGroup O) (x y z : V) :
+    ∃ t : Derived O, t.val x = g.val x ∧ t.val y = g.val y ∧ t.val z = g.val z := by
+  obtain ⟨t,e⟩ := mimic_tuple O (by omega) (k := 3) (by omega) g ![x,y,z]
+  exact ⟨t,e 0,e 1,e 2⟩
 
 end QIso.Supplement.Recognition

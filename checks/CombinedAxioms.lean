@@ -59,7 +59,7 @@ example {T X : Type v} [Group T] [Finite X] (c : ClassicalFrom 11 T)
     (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ Factors.bits (MulAut T) ≤ Primitive.budget (Nat.card X) :=
   c.order ρ k
-example {T : Type v} [Group T] (h : ClassicalFrom 11 T) :
+example {T : Type v} [Group T] (h : ClassicalFrom 9 T) :
     IsSolvable (Factors.Out T) := h.solvable
 example {T K V : Type v} [Group T] [Finite T] [IsSimpleGroup T] [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [Finite V] {J : Subgroup (V ≃ₗ[K] V)}
@@ -81,7 +81,7 @@ example {T K V : Type v} [Group T] [Finite T] [IsSimpleGroup T] [Field K] [Finit
     Nat.card T ≤ Overlap.leastIndex T ^ 20 := PolarIndex.medium h d e
 example {T K V : Type v} [Group T] [Finite T] [IsSimpleGroup T] [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [Finite V] {O : Polar.Model K V}
-    (h : 11 ≤ Module.finrank K V) (d : Module.finrank K V ≤ 72)
+    (h : 9 ≤ Module.finrank K V) (d : Module.finrank K V ≤ 72)
     (e : T ≃* Projectivization (fullGroup O)) :
     Nat.card (MulAut T) ≤ Overlap.leastIndex T ^ 40 := PolarIndex.direct h d e
 example {T X : Type v} [Group T] [IsSimpleGroup T] [Finite X]
@@ -100,7 +100,7 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     derivedSeries (Factors.Out (Realization.LinearQuotient K V)) 3 = ⊥ := Outer.ordinary_series hi
 example (a : SchreierInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G →
-    ¬ ClassicalFrom 11 G → IsSolvable (Factors.Out G) := a G
+    ¬ ClassicalFrom 9 G → IsSolvable (Factors.Out G) := a G
 example (a : OrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
     Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 11 T →
       ∀ (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J) (B : Subgroup J), IsCoatom B →
@@ -167,7 +167,7 @@ example {I : Type u} [Fintype I] [DecidableEq I] (h : 5 ≤ Fintype.card I)
     derivedSeries (Factors.Out (alternatingGroup I)) 1 = ⊥ := AltAction.series_short h ne
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
     {J : Subgroup (V ≃ₗ[K] V)} (r : QIso.Supplement.Classical K V J)
-    (hi : 11 ≤ Module.finrank K V) :
+    (hi : 9 ≤ Module.finrank K V) :
     derivedSeries (Factors.Out (Projectivization J)) 3 = ⊥ := Outer.classical_series r hi
 example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (rest : RepresentationInput.{v} p) :
     SmallIndexBound.{v} p := small_index p two rest
@@ -395,8 +395,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Recognition.dual_preserves, `QIso.Supplement.Recognition.exact_part,
     `QIso.Supplement.Recognition.polar_minimal, `QIso.Supplement.Recognition.symmetry_bound,
     `QIso.Supplement.Recognition.derived_root, `QIso.Supplement.Recognition.flag_p,
-    `QIso.Supplement.Recognition.pair_count, `QIso.Supplement.Recognition.four_count,
-    `QIso.Supplement.Recognition.fourth, `QIso.Supplement.Recognition.cancel_line,
+    `QIso.Supplement.Recognition.after_one, `QIso.Supplement.Recognition.move_extension,
+    `QIso.Supplement.Recognition.index_step, `QIso.Supplement.Recognition.cancel_line,
     `QIso.Supplement.Recognition.ordinary_ne_polar,
     `QIso.Supplement.Recognition.orth_forward, `QIso.Supplement.Recognition.between_iff,
     `QIso.Supplement.Recognition.Collineation.field, `QIso.Supplement.Recognition.unit_count,
@@ -458,7 +458,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.AltAction.repeated, `QIso.Supplement.AltAction.Family.common,
     `QIso.Supplement.AltAction.Family.letters, `QIso.Supplement.AltAction.Via.commutator]
   let classicalOut := [`QIso.Supplement.Isometry.step_small, `QIso.Supplement.commutator_along_steps,
-    `QIso.Supplement.Isometry.relocate_steps, `QIso.Supplement.Recognition.fourth,
+    `QIso.Supplement.Isometry.relocate_steps, `QIso.Supplement.Recognition.index_step,
     `QIso.Supplement.Outer.classical_series, `QIso.Supplement.Realization.generators,
     `QIso.Supplement.Outer.direct_series, `QIso.Supplement.Outer.field_comm,
     `QIso.Supplement.Outer.fixed_pairing, `QIso.Supplement.Outer.Implements.multiplier,
@@ -721,7 +721,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS polar actions, generation and outer groups from dimension 11 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS polar actions and generation from dimension 11, outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do

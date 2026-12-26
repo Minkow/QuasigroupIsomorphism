@@ -51,16 +51,17 @@ theorem step_small {a : fullGroup O} (h : Step O a) (x : fullGroup O) :
 
 variable [Finite K] [Finite V]
 
-theorem displace (high : 11 ≤ finrank K V) (m : Small g.val)
+theorem displace (high : 9 ≤ finrank K V) (m : Small g.val)
     (h : fullGroup O) (n : Small h.val) :
     ∃ b : fullGroup O, b ∈ steps O ∧ Commute (b*g*b⁻¹) h := by
   obtain ⟨u,v,s⟩ := m
   obtain ⟨x,y,t⟩ := n
-  obtain ⟨b,hb,hu,hv⟩ := relocate_steps O high ((plane_size K x y).trans (by decide)) u v
+  obtain ⟨b,hb,hu,hv⟩ := relocate_steps O high (U := plane K x y)
+    (by have := plane_size K x y; omega) u v
   have p := plane_image s b (W := perp O.B (plane K x y)) hu hv
   exact ⟨b,hb,commute _ _ (fun l i => p l _ (t i))⟩
 
-theorem perfect (O : Model K V) (high : 11 ≤ finrank K V) :
+theorem perfect (O : Model K V) (high : 9 ≤ finrank K V) :
     Perfect (⊤ : Subgroup (⁅fullGroup O,fullGroup O⁆ : Subgroup _)) := by
   apply perfect_derived_subgroup
   apply perfect_derived (generates O)

@@ -35,11 +35,19 @@ def restriction (W : Submodule K V) (r : Regular O.B W) : Model K W where
     obtain ⟨s,p,q⟩ := O.extra m
     exact ⟨s,fun a x => p a x.val,fun x y => q x.val y.val⟩
 
-theorem spare [Finite V] [Finite K] (U : Submodule K V) (d : 2 * finrank K U + 3 ≤ finrank K V) :
+theorem spare_of_radical [Finite V] [Finite K] (U : Submodule K V)
+    (d : finrank K U + finrank K (perp O.B U ⊓ U : Submodule K V) + 3 ≤ finrank K V) :
     ∃ P : Pair O, P.u ∈ perp O.B U ∧ P.v ∈ perp O.B U := by
   obtain ⟨W,le,r,b⟩ := regular_part O.B U
   obtain ⟨t⟩ := PolarIndex.pair (restriction O W r) (by omega)
   exact ⟨⟨t.u.val,t.v.val,t.uu,t.vv,t.vu,t.qu,t.qv⟩,le t.u.property,le t.v.property⟩
+
+theorem spare [Finite V] [Finite K] (U : Submodule K V) (d : 2 * finrank K U + 3 ≤ finrank K V) :
+    ∃ P : Pair O, P.u ∈ perp O.B U ∧ P.v ∈ perp O.B U := by
+  letI : FiniteDimensional K V := Module.Finite.of_finite
+  apply spare_of_radical
+  have r := Submodule.finrank_mono (show perp O.B U ⊓ U ≤ U from inf_le_right)
+  omega
 
 theorem size_line (K : Type v) [Field K] [Module K V] (x : V) :
     finrank K (K ∙ x) ≤ 1 := by

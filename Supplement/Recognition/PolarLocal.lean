@@ -45,11 +45,11 @@ theorem in_roots {g : Derived O} {z : V} (h : O.B X.vec z = 0)
   rw [a,add_sub_cancel_left,mem_bot,step_scale,step_zero O _ _ X.good.1 (O.B.flip_zero h),
     smul_zero]
 
-variable [Finite K] [Finite V] (hi : 11 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 9 ≤ finrank K V)
 include hi
 
 theorem root_escapes {v : V} (b : O.B X.vec v ≠ 0) (U : Submodule K V)
-    (l : X.line ≤ U) (d : finrank K U ≤ 4) :
+    (l : X.line ≤ U) (d : finrank K U ≤ 3) :
     ∃ g : RootGroup X, g.val.val v - v ∉ U := by
   obtain ⟨z,h⟩ := extend_singular hi O U d
   have t := O.B.flip_zero (h.orth _ (l X.mem))
