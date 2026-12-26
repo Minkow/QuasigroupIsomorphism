@@ -67,14 +67,15 @@ theorem restriction [Finite G] [Finite V] [Nontrivial V] [Fact p.Prime] [CharP D
     (big : Nat.card V ^ 36 < Nat.card K ^ LinearModel.Levi.budget (depth K W)) :
     CharP K p ∧ ∃ r : Roots π p, Generates r ∧ Parallel r (op ρ) := by
   have a : 16 ≤ depth K W := by unfold depth; omega
+  have l : 8 ≤ depth K W := by omega
   obtain ⟨f,h⟩ := levi_lift c (recover O) (by omega)
   obtain ⟨cp,z⟩ := h.parallel (D := D) p faith a big
   obtain ⟨r⟩ := roots c hi
-  have t := PolarPair.apart a (by decide : (0 : Fin 16) ≠ 1)
+  have t := PolarPair.apart l (by decide : (0 : Fin 8) ≠ 1)
   refine ⟨cp,r,generates q r (root_arrow (recover O) t) ?_,
-    h.all r z t (PolarPair.apart a (by decide : (2 : Fin 16) ≠ 3))
-      (PolarPair.apart a (by decide)) (PolarPair.apart a (by decide))
-      (PolarPair.apart a (by decide)) (PolarPair.apart a (by decide))⟩
+    h.all r z t (PolarPair.apart l (by decide : (2 : Fin 8) ≠ 3))
+      (PolarPair.apart l (by decide)) (PolarPair.apart l (by decide))
+      (PolarPair.apart l (by decide)) (PolarPair.apart l (by decide))⟩
   rw [h.root r t]
   exact h.visible t
 

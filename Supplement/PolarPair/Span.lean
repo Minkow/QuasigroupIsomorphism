@@ -3,8 +3,8 @@ import Supplement.PolarPair.Relabel
 /-!
 # Spanning the perpendicular hyperplane
 
-The chart leaves at most four coordinates outside the split part.
-Zero padding lets the generator construction use the same four
+The chart leaves at most two coordinates outside the split part.
+Zero padding lets the generator construction use the same two
 positions for every possible residual dimension.
 -/
 noncomputable section
@@ -20,11 +20,11 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 open Trim Hyperbolic
 variable {n : ℕ} (C : Chart O n) {i j : Fin n}
 
-theorem padding (few : finrank K C.W ≤ 4) :
-    ∃ b : Fin 4 → C.W, ∀ U : Submodule K V, (∀ i, tail C (b i) ∈ U) → ∀ u, tail C u ∈ U := by
+theorem padding (few : finrank K C.W ≤ 2) :
+    ∃ b : Fin 2 → C.W, ∀ U : Submodule K V, (∀ i, tail C (b i) ∈ U) → ∀ u, tail C u ∈ U := by
   letI : FiniteDimensional K C.W := Module.Finite.of_finite
   let r := finBasis K C.W
-  let b (i : Fin 4) := if t : i.val < finrank K C.W then r ⟨i.val,t⟩ else 0
+  let b (i : Fin 2) := if t : i.val < finrank K C.W then r ⟨i.val,t⟩ else 0
   refine ⟨b,fun U p u => ?_⟩
   rw [←r.sum_repr u,map_sum]
   apply U.sum_mem

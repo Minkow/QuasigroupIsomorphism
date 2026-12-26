@@ -20,7 +20,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 open Trim Hyperbolic
 variable {n : ℕ} (C : Chart O n) {i j : Fin n}
 
-theorem residual_slide [Finite V] [Finite K] (hi : 35 < finrank K V) (ij : i ≠ j)
+theorem residual_slide [Finite V] [Finite K] (hi : 17 ≤ finrank K V) (ij : i ≠ j)
     (w : C.W) : HasSlide (Recognition.Derived O) O (E C i) (tail C w) := by
   let v := tail C w + F C j
   have vj : O.B v (E C j) = 1 := by
@@ -43,11 +43,11 @@ theorem residual_slide [Finite V] [Finite K] (hi : 35 < finrank K V) (ij : i ≠
   unfold v at p
   rwa [neg_one_smul,add_assoc,add_neg_cancel,add_zero] at p
 
-theorem choose_slides [Finite V] [Finite K] (hi : 35 < finrank K V)
-    (size : 5 ≤ n) (s : Fin 4 → Fin n) (w : Fin 4 → C.W) :
-    ∃ (a : Fin 4 → V ≃ₗ[K] V) (d : Fin 4 → K), ∀ i,
+theorem choose_slides [Finite V] [Finite K] (hi : 17 ≤ finrank K V)
+    (size : 5 ≤ n) (s : Fin 2 → Fin n) (w : Fin 2 → C.W) :
+    ∃ (a : Fin 2 → V ≃ₗ[K] V) (d : Fin 2 → K), ∀ i,
       a i ∈ Recognition.Derived O ∧ Slide O (E C (s i)) (tail C (w i)) (d i) (a i) := by
-  have t (i : Fin 4) : HasSlide (Recognition.Derived O) O (E C (s i)) (tail C (w i)) := by
+  have t (i : Fin 2) : HasSlide (Recognition.Derived O) O (E C (s i)) (tail C (w i)) := by
     obtain ⟨j,m,_⟩ := Coefficient.pick4 (by rwa [Fintype.card_fin] : 5 ≤ Fintype.card (Fin n))
       (s i) (s i) (s i) (s i)
     exact residual_slide C hi m.symm _

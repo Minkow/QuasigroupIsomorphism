@@ -17,7 +17,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z w : V} {t d : K}
   {g : V ≃ₗ[K] V} {H : Subgroup (V ≃ₗ[K] V)}
 open Trim
-variable {n : ℕ} {C : Chart O n} {m : 16 ≤ n} {i j : Fin n}
+variable {n : ℕ} {C : Chart O n} {m : 8 ≤ n} {i j : Fin n}
 namespace Packet
 variable (B : Packet C m)
 
@@ -29,7 +29,7 @@ theorem criterion [Finite V] [IsSimpleGroup (Projectivization (fullGroup O))]
       ContainsLinear C H ∧ B.matrix ∈ H) :
     ∃ r s : Projectivization (fullGroup O), Subgroup.closure {r,s} = ⊤ := by
   have k : 4 < n := by omega
-  have ij := apart m (by decide : (0 : Fin 16) ≠ 1)
+  have ij := apart m (by decide : (0 : Fin 8) ≠ 1)
   let r : Recognition.Derived O := ⟨_,linear_mem C k (BlockTest.move K ij 1)⟩
   let s : Recognition.Derived O := ⟨_,linear_mem C k (BlockTest.move K ij.symm 1)⟩
   have nz : r ∉ center (Recognition.Derived O) := by
@@ -42,7 +42,7 @@ theorem criterion [Finite V] [IsSimpleGroup (Projectivization (fullGroup O))]
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp t s).symm
   have e := elementary_step C ij (1 : K)
   rw [one_smul] at e
-  have f : O.B (F C (site m 2)) (E C (site m 2)) ≠ 0 := by simp [FE]
+  have f : O.B (F C (site m 0)) (E C (site m 0)) ≠ 0 := by simp [FE]
   refine by_points u v f ?_ r nz e (nzF _ _) (singF _ _) (singE _ _) ?_
   · intro H sub l w
     obtain ⟨t,c⟩ := p H l w

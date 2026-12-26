@@ -118,10 +118,4 @@ theorem conjugate (w : Weights (std K h) g σ f) (ij : i ≠ j) (a : K) :
     MulAut.conj g (move K ij a) = move K (σ.injective.ne ij) ((f i : K)*a/(f j : K)) := by
   exact SL.Signed.move (g := g) (σ := σ) (c := f) w ij a
 
-theorem advance (w : Weights (std K h) g σ f) (m : g ∈ H) (ij : i ≠ j) {a : K}
-    (r : move K ij a ∈ H) :
-    move K (σ.injective.ne ij) ((f i : K)*a/(f j : K)) ∈ H := by
-  rw [←conjugate h w ij a,MulAut.conj_apply]
-  exact H.mul_mem (H.mul_mem m r) (H.inv_mem m)
-
 end QIso.Supplement.LinearPair

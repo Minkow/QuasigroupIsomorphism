@@ -1,5 +1,5 @@
 import Supplement.LinearPair.Isolate
-import Supplement.LinearPair.Scaling
+import Supplement.LinearPair.Cycle
 
 /-!
 # Two generators for special linear groups in all dimensions

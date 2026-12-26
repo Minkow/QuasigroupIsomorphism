@@ -4,7 +4,7 @@ import Supplement.LinearPair.Monomial
 # Combining a diagonal and an elementary matrix in one generator
 
 Over a field of order q the q-th power kills the elementary factor
-and fixes the diagonal factor when their supports are disjoint.
+and fixes the diagonal factor when the diagonal centralizes the elementary matrix.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -53,13 +53,5 @@ theorem torus_pow (ij : i ≠ j) (a : Kˣ) (n : ℕ) : (std K h).torus ij (a^n) 
   induction n with
   | zero => rw [pow_zero,pow_zero,Cover.identity]
   | succ n ih => rw [pow_succ,pow_succ,torus_mul h,ih]
-
-theorem disjoint (ij : i ≠ j) (kl : k ≠ l) (ik : i ≠ k) (il : i ≠ l)
-    (jk : j ≠ k) (jl : j ≠ l) (a : Kˣ) :
-    Commute ((std K h).torus kl a) (move K ij 1) := by
-  have t := conjugate h ((std K h).torus_weight kl a) ij 1
-  simp only [MulAut.conj_apply,Equiv.refl_apply,scalars,if_neg ik,if_neg il,if_neg jk,if_neg jl,
-    Units.val_one,one_mul,div_one] at t
-  exact mul_inv_eq_iff_eq_mul.mp t
 
 end QIso.Supplement.LinearPair

@@ -2,11 +2,10 @@ import Supplement.PolarPair.Filtration
 import Supplement.PolarPair.Packet
 
 /-!
-# A common totally isotropic subspace
+# A totally isotropic subspace for the packet
 
-The chosen points occupy the negative half at indices 4 through 7
-and the positive half from 8 onwards. This subspace is independent
-of the first three translates of the packet.
+The negative half at positions two and three is orthogonal
+to the positive half from position four onwards.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -32,18 +31,18 @@ theorem Slide.lowers {S : Submodule K V} (r : Slide O x w t g) (a : x ∈ S)
   exact P.add_mem (P.add_mem (P.smul_mem _ c) (P.smul_mem _ b)) (P.smul_mem _ b)
 
 def band : Submodule K V := Submodule.span K
-  {x | (∃ i : Fin n, 4 ≤ i.val ∧ i.val < 8 ∧ x = F C i) ∨
-       (∃ i : Fin n, 8 ≤ i.val ∧ x = E C i)}
+  {x | (∃ i : Fin n, 2 ≤ i.val ∧ i.val < 4 ∧ x = F C i) ∨
+       (∃ i : Fin n, 4 ≤ i.val ∧ x = E C i)}
 
-theorem band_E (a : 8 ≤ i.val) : E C i ∈ band C :=
+theorem band_E (a : 4 ≤ i.val) : E C i ∈ band C :=
   Submodule.subset_span (Or.inr ⟨i,a,rfl⟩)
 
-theorem band_F (a : 4 ≤ i.val) (b : i.val < 8) : F C i ∈ band C :=
+theorem band_F (a : 2 ≤ i.val) (b : i.val < 4) : F C i ∈ band C :=
   Submodule.subset_span (Or.inl ⟨i,a,b,rfl⟩)
 
 theorem perpendicular_band
-    (f : ∀ i : Fin n, 4 ≤ i.val → i.val < 8 → O.B x (F C i) = 0)
-    (e : ∀ i : Fin n, 8 ≤ i.val → O.B x (E C i) = 0) :
+    (f : ∀ i : Fin n, 2 ≤ i.val → i.val < 4 → O.B x (F C i) = 0)
+    (e : ∀ i : Fin n, 4 ≤ i.val → O.B x (E C i) = 0) :
     x ∈ Isometry.perp O.B (band C) := by
   have t : band C ≤ LinearMap.ker (O.B.right x) := by
     apply Submodule.span_le.mpr
