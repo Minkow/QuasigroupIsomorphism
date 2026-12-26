@@ -1,5 +1,5 @@
 import Supplement.PolarPair.Axes
-import Supplement.LinearPair.Monomial
+import Supplement.LinearPair.Weights
 
 /-!
 # Embedding the special linear group on the hyperbolic coordinates
@@ -21,13 +21,22 @@ local notation "SL" => Matrix.SpecialLinearGroup (Fin n) K
 
 def linear : SL →* (V ≃ₗ[K] V) := (Trim.embed C).comp (levi O.s)
 
-theorem linear_mem (room : 4 < n) (A : SL) :
-    linear C A ∈ Recognition.Derived O :=
-  in_derived C room (show linear C A ∈ (elementaryGroup O.s (Fin n)).map (Trim.embed C)
-    from ⟨_,levi_mem O.s A,rfl⟩)
+theorem linear_iso (A : SL) : linear C A ∈ fullGroup O :=
+  Trim.carries C ⟨_,Hyperbolic.basic O.s (Fin n) (levi_mem O.s A),rfl⟩
 
-theorem linear_iso (room : 4 < n) (A : SL) : linear C A ∈ fullGroup O :=
-  inside O (linear_mem C room A)
+theorem linear_mem (room : 2 < n) (A : SL) :
+    linear C A ∈ Recognition.Derived O := by
+  have h : (Recognition.Derived O).comap (linear C) = ⊤ := by
+    apply BlockTest.generated
+    intro i j ij x
+    obtain ⟨k,_,z⟩ := Finset.exists_mem_notMem_of_card_lt_card (show
+        ({i,j} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card by
+        rwa [Finset.card_pair ij,Finset.card_univ,Fintype.card_fin])
+    simp only [Finset.mem_insert,Finset.mem_singleton,not_or] at z
+    rw [←mul_one x,←BlockTest.across ij (Ne.symm z.1) z.2,Subgroup.mem_comap,
+      map_commutatorElement]
+    exact Subgroup.commutator_mem_commutator (linear_iso C _) (linear_iso C _)
+  exact (show A ∈ (Recognition.Derived O).comap (linear C) by rw [h]; trivial)
 
 theorem tail_fixed (A : SL) (v : C.W) : linear C A (tail C v) = tail C v := by
   apply (coord C).injective

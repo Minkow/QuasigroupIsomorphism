@@ -1,4 +1,5 @@
 import Supplement.Rotation.Generation
+import Supplement.LinearPair.Weights
 
 /-!
 # Normalizing the first two weights of a signed permutation
@@ -20,15 +21,15 @@ variable {g : SpecialLinearGroup N K} {σ : Equiv.Perm N} {f : N → Kˣ}
   {H : Subgroup (SpecialLinearGroup N K)} {a : Kˣ}
 open Steinberg
 
-theorem align (K : Type v) [Field K] (room : 5 ≤ Fintype.card N)
+theorem align (K : Type v) [Field K]
     (σ : Equiv.Perm N) (ij : i ≠ j) (ik : i ≠ k) (jk : j ≠ k) :
     ∃ (g : SpecialLinearGroup N K) (f : N → Kˣ), SL.Signed g σ f ∧ f i = f j := by
   obtain ⟨b,c,h⟩ := SL.signed K σ
   let x := (c i)⁻¹ * c j
-  refine ⟨b * (LinearPair.std K room).torus ik x, fun l => c l * scalars i k x l,?_,?_⟩
+  refine ⟨b * SL.diagonalPair ik x, fun l => c l * scalars i k x l,?_,?_⟩
   · intro v r
-    have t : (((LinearPair.std K room).torus ik x) • v) r = (scalars i k x r : K) * v r :=
-      (LinearPair.std K room).torus_weight ik x v r
+    have t : ((SL.diagonalPair ik x) • v) r = (scalars i k x r : K) * v r :=
+      SL.weights ik x v r
     rw [MulAction.mul_smul,h,t,Units.val_mul,mul_assoc]
   simp [scalars,ij.symm,jk,x]
 

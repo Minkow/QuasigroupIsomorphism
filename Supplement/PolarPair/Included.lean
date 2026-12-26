@@ -21,7 +21,6 @@ local notation "SL" => Matrix.SpecialLinearGroup (Fin n) K
 open Steinberg BlockTest.Standard
 attribute [local instance] naturalAction
 variable {A : Matrix.SpecialLinearGroup (Fin n) K} {σ : Equiv.Perm (Fin n)} {f : Fin n → Kˣ}
-  {room : 5 ≤ Fintype.card (Fin n)}
 
 def ContainsLinear (H : Subgroup (V ≃ₗ[K] V)) := ∀ A : SL, linear C A ∈ H
 
@@ -48,27 +47,28 @@ theorem ContainsLinear.mixed (l : ContainsLinear C H) (ij : i ≠ j) : Roots H O
 theorem ContainsLinear.positive (l : ContainsLinear C H) (ij : i ≠ j) :
     Roots H O (E C i) (F C j) := (l.mixed ij).symm
 
-variable (l : ContainsLinear C H) (size : 5 ≤ n)
-include l size
+variable (l : ContainsLinear C H)
+include l
 
 theorem ContainsLinear.send_E (i j : Fin n) :
     ∃ g ∈ H, g ∈ fullGroup O ∧ g (E C i) = E C j := by
   by_cases e : i = j
   · subst j
     exact ⟨1,H.one_mem,(fullGroup O).one_mem,rfl⟩
-  have u : 5 ≤ Fintype.card (Fin n) := by rwa [Fintype.card_fin]
-  let A := (LinearPair.std K u).turn e (-1)
-  refine ⟨linear C A,l A,linear_iso C size A,?_⟩
-  rw [on_E C ((LinearPair.std K u).turn_weight e (-1)),Equiv.swap_apply_left]
-  simp [signs]
+  have e' : i ≠ j := e
+  let A := BlockTest.move K e'.symm 1 * BlockTest.move K e' (-1) * BlockTest.move K e'.symm 1
+  refine ⟨linear C A,l A,linear_iso C A,?_⟩
+  rw [on_E C (SL.exchange e'.symm),Equiv.swap_apply_right]
+  simp [signs,e]
 
-theorem ContainsLinear.scale_E (i : Fin n) (a : K) (nz : a ≠ 0) :
+theorem ContainsLinear.scale_E (size : 2 ≤ n) (i : Fin n) (a : K) (nz : a ≠ 0) :
     ∃ g ∈ H, g ∈ fullGroup O ∧ g (E C i) = a • E C i := by
-  have u : 5 ≤ Fintype.card (Fin n) := by rwa [Fintype.card_fin]
-  obtain ⟨j,h,_⟩ := Coefficient.pick4 u i i i i
-  let A := (LinearPair.std K u).torus h.symm (Units.mk0 a nz)
-  refine ⟨linear C A,l A,linear_iso C size A,?_⟩
-  rw [on_E C ((LinearPair.std K u).torus_weight h.symm _)]
+  haveI : Nontrivial (Fin n) := Fintype.one_lt_card_iff_nontrivial.mp
+    (by rw [Fintype.card_fin]; omega)
+  obtain ⟨j,h⟩ := exists_ne i
+  let A := SL.diagonalPair h.symm (Units.mk0 a nz)
+  refine ⟨linear C A,l A,linear_iso C A,?_⟩
+  rw [on_E C (SL.weights h.symm _)]
   simp [scalars]
 
 end QIso.Supplement.PolarPair

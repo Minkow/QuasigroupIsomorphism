@@ -20,7 +20,6 @@ local notation "SL" => Matrix.SpecialLinearGroup (Fin n) K
 open Steinberg BlockTest.Standard
 attribute [local instance] naturalAction
 variable {A : Matrix.SpecialLinearGroup (Fin n) K} {σ : Equiv.Perm (Fin n)} {f : Fin n → Kˣ}
-  {room : 5 ≤ Fintype.card (Fin n)}
 
 omit [Field K] in
 theorem send_two {k l : Fin n} (ij : i ≠ j) (kl : k ≠ l) :
@@ -35,30 +34,28 @@ theorem send_two {k l : Fin n} (ij : i ≠ j) (kl : k ≠ l) :
 theorem Roots.unscale_left {c : K} (a : Roots H O (c • x) w) (u : c ≠ 0) :
     Roots H O x w := (a.symm.unscale u).symm
 
-variable {C} {k r : Fin n} (m : ContainsLinear C H) (size : 5 ≤ n)
-include m size
+variable {C} {k r : Fin n} (m : ContainsLinear C H)
+include m
 
 theorem all_E (a : Roots H O (E C i) (E C j)) (ij : i ≠ j) (kr : k ≠ r) :
     Roots H O (E C k) (E C r) := by
   obtain ⟨σ,v,w⟩ := send_two ij kr
-  have u : 5 ≤ Fintype.card (Fin n) := by rwa [Fintype.card_fin]
-  obtain ⟨g,f,z⟩ := LinearPair.lift u K σ
-  have h := a.conj (m g) (linear_iso C size g)
+  obtain ⟨g,f,z⟩ := SL.signed K σ
+  have h := a.conj (m g) (linear_iso C g)
   rw [on_E C z,on_E C z,v,w] at h
   exact (h.unscale (f j).ne_zero).unscale_left (f i).ne_zero
 
 theorem all_F (a : Roots H O (F C i) (F C j)) (ij : i ≠ j) (kr : k ≠ r) :
     Roots H O (F C k) (F C r) := by
   obtain ⟨σ,v,w⟩ := send_two ij kr
-  have u : 5 ≤ Fintype.card (Fin n) := by rwa [Fintype.card_fin]
-  obtain ⟨g,f,z⟩ := LinearPair.lift u K σ
-  have h := a.conj (m g) (linear_iso C size g)
+  obtain ⟨g,f,z⟩ := SL.signed K σ
+  have h := a.conj (m g) (linear_iso C g)
   obtain ⟨b,e,z₁⟩ := scaled_F C z i
   obtain ⟨c,d,z₂⟩ := scaled_F C z j
   rw [z₁,z₂,v,w] at h
   exact (h.unscale d).unscale_left e
 
-omit m size in
+omit m in
 theorem to_other (ij : i ≠ j) (a : Roots H O (E C i) (E C j))
     (b : Roots H O (F C i) (F C j)) :
     ∃ g ∈ H, g (E C i) = F C j := by

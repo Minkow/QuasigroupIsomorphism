@@ -1,5 +1,5 @@
 import Supplement.PolarPair.Filtration
-import Supplement.PolarPair.Packet
+import Supplement.PolarPair.Values
 
 /-!
 # A totally isotropic subspace for the packet
@@ -30,15 +30,12 @@ theorem Slide.lowers {S : Submodule K V} (r : Slide O x w t g) (a : x ∈ S)
   let P := Isometry.perp O.B S
   exact P.add_mem (P.add_mem (P.smul_mem _ c) (P.smul_mem _ b)) (P.smul_mem _ b)
 
-def band (m : 5 ≤ n) := plane K (F C (site m 2)) (E C (site m 4))
+def band (m : 4 ≤ n) := plane K (F C (site m 2)) (E C (site m 3))
 
-theorem band_F (m : 5 ≤ n) : F C (site m 2) ∈ band C m :=
+theorem band_F (m : 4 ≤ n) : F C (site m 2) ∈ band C m :=
   Submodule.mem_sup_left (mem_span_singleton_self _)
 
-theorem band_E (m : 5 ≤ n) : E C (site m 4) ∈ band C m :=
+theorem band_E (m : 4 ≤ n) : E C (site m 3) ∈ band C m :=
   Submodule.mem_sup_right (mem_span_singleton_self _)
-
-theorem tail_band (m : 5 ≤ n) (v : C.W) : tail C v ∈ perp O.B (band C m) :=
-  perp_plane (O.B.flip_zero (F_tail C _ v)) (O.B.flip_zero (E_tail C _ v))
 
 end QIso.Supplement.PolarPair

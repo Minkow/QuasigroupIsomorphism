@@ -18,54 +18,54 @@ variable {n : ℕ} {C : Chart O n} {i j : Fin n}
 open Steinberg BlockTest.Standard
 attribute [local instance] naturalAction
 variable {A : Matrix.SpecialLinearGroup (Fin n) K} {σ : Equiv.Perm (Fin n)} {f : Fin n → Kˣ}
-  {room : 5 ≤ Fintype.card (Fin n)}
 
-variable {m : 5 ≤ n}
+variable {m : 4 ≤ n}
 
-def changeSigns (C : Chart O n) (p : 5 ≤ Fintype.card (Fin n)) (e : i ≠ j) :=
-  linear C (Rotation.signs K p e)
-
-variable (p : 5 ≤ Fintype.card (Fin n))
+def changeSigns (C : Chart O n) (e : i ≠ j) :=
+  linear C (Rotation.signs K e)
 
 theorem sign_E (C : Chart O n) (e : i ≠ j) {k : Fin n} (a : k ≠ i) (b : k ≠ j) :
-    changeSigns C p e (E C k) = E C k := by
-  have l := (LinearPair.std K p).torus_weight e (-1)
+    changeSigns C e (E C k) = E C k := by
+  have l := SL.weights e (-1 : Kˣ)
   rw [changeSigns,Rotation.signs,on_E C l,scalars,if_neg a,if_neg b,Units.val_one,
     one_smul,Equiv.refl_apply]
 
 theorem sign_F (C : Chart O n) (e : i ≠ j) {k : Fin n} (a : k ≠ i) (b : k ≠ j) :
-    changeSigns C p e (F C k) = F C k := by
-  have l := (LinearPair.std K p).torus_weight e (-1)
+    changeSigns C e (F C k) = F C k := by
+  have l := SL.weights e (-1 : Kˣ)
   rw [changeSigns,Rotation.signs,on_F C l,scalars,if_neg a,if_neg b,Units.val_one,map_one,
     inv_one,one_smul,Equiv.refl_apply]
 
 namespace Packet
 variable (B : Packet C m)
 
-theorem neg_sign (e : i ≠ j) (x : site m 2 ≠ i) (y : site m 2 ≠ j)
-    (z : site m 3 ≠ i) (w : site m 3 ≠ j) : Commute (changeSigns C p e) (B.a * B.neg) := by
-  have k := linear_iso C (by omega) (Rotation.signs K p e)
-  have a := sign_F p C e x y
-  exact (B.fst.commutes k a (tail_fixed C _ _)).mul_right
-    (B.minus.commutes k a (sign_F p C e z w))
+theorem neg_sign {k l : Fin 4} (e : site m k ≠ site m l) (x : 2 ≠ k) (y : 2 ≠ l) :
+    Commute (changeSigns C e) B.a := by
+  apply B.fst.commutes (linear_iso C _) (sign_F C e (apart m x) (apart m y))
+  rw [map_add,tail_fixed]
+  congr 1
+  rcases B.branch with ⟨j,s,a,_⟩|⟨a,_⟩
+  · rw [a]
+    exact sign_F C e (low_away _ s).symm (low_away _ s).symm
+  rw [a,map_zero]
 
-theorem pos_sign (e : i ≠ j) (x : site m 4 ≠ i) (y : site m 4 ≠ j)
-    (z : site m 3 ≠ i) (w : site m 3 ≠ j) :
-    Commute (changeSigns C p e) (B.r * B.central * B.pos) := by
-  have k := linear_iso C (by omega) (Rotation.signs K p e)
-  have a := sign_E p C e x y
-  exact ((B.snd.commutes k a (tail_fixed C _ _)).mul_right
-    (B.long.slide.commutes k a (map_zero _))).mul_right (B.plus.commutes k a (sign_E p C e z w))
+theorem pos_sign {k l : Fin 4} (e : site m k ≠ site m l) (x : 3 ≠ k) (y : 3 ≠ l) :
+    Commute (changeSigns C e) B.r := by
+  apply B.snd.commutes (linear_iso C _) (sign_E C e (apart m x) (apart m y))
+  rw [map_add,tail_fixed]
+  congr 1
+  rcases B.branch with ⟨j,s,_,a⟩|⟨_,a,_⟩
+  · rw [a]
+    exact sign_E C e (low_away _ s).symm (low_away _ s).symm
+  rw [a,map_zero]
 
-theorem packet_sign : Commute (changeSigns C p (first_edge m)) B.matrix := by
-  refine (B.neg_sign p _ ?_ ?_ ?_ ?_).mul_right (B.pos_sign p _ ?_ ?_ ?_ ?_)
-  all_goals exact apart m (by decide)
+theorem packet_sign : Commute (changeSigns C (first_edge m)) B.matrix := by
+  exact (B.neg_sign _ (by decide) (by decide)).mul_right (B.pos_sign _ (by decide) (by decide))
 
-theorem residual_sign (r : site m 1 ≠ site m 2) (s : site m 1 ≠ site m 4) :
-    Commute (changeSigns C p s) (MulAut.conj (changeSigns C p r) B.matrix * B.matrix⁻¹) := by
-  refine Rotation.inner ((Rotation.commute p s r).map (linear C))
-    (B.pos_sign p _ ?_ ?_ ?_ ?_) (B.neg_sign p _ ?_ ?_ ?_ ?_)
-  all_goals exact apart m (by decide)
+theorem residual_sign (r : site m 1 ≠ site m 2) (s : site m 1 ≠ site m 3) :
+    Commute (changeSigns C s) (MulAut.conj (changeSigns C r) B.matrix * B.matrix⁻¹) :=
+  Rotation.inner ((Rotation.commute s r).map (linear C))
+    (B.pos_sign _ (by decide) (by decide)) (B.neg_sign _ (by decide) (by decide))
 
 end Packet
 end QIso.Supplement.PolarPair

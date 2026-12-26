@@ -32,7 +32,7 @@ abbrev project (O : Model K W) :=
   QuotientGroup.mk' (center (Recognition.Derived O))
 
 def embed (C : Chart O n) (m : 4 < n) : Matrix.SpecialLinearGroup (Fin n) K →* Recognition.Derived O :=
-  (linear C).codRestrict _ (linear_mem C m)
+  (linear C).codRestrict _ (linear_mem C (by omega))
 
 def Matches (C : Chart O n) (m : 4 < n) (π : G →* Projectivization (fullGroup O))
     (f : Matrix.SpecialLinearGroup (Fin n) K →* G) : Prop := ∀ r, π (f r) = project O (embed C m r)

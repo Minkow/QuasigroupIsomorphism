@@ -1,7 +1,12 @@
 import Supplement.PolarPair.Values
+import Supplement.PolarPair.Probe
 
 /-!
-# Extracting all short-root groups on distinct coordinate axes
+# Extracting all short roots and residual parameters
+
+Use a second mixed shear at position one to read a nonzero
+component. The root based at position zero sees neither of the
+two distinguished positions move.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -12,38 +17,45 @@ open Polar hiding step
 universe v
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z w : V} {t d : K}
-  {g : V ≃ₗ[K] V} {H : Subgroup (V ≃ₗ[K] V)}
+  {H : Subgroup (V ≃ₗ[K] V)}
 open Trim
-variable {n : ℕ} {C : Chart O n} {m : 5 ≤ n} {i j : Fin n}
+variable {n : ℕ} {C : Chart O n} {i j : Fin n}
+variable {m : 4 ≤ n}
+
+theorem low_ne {j : Fin n} {k : Fin 4} (a : k.val < 2) (h : 2 ≤ j.val) : site m k ≠ j :=
+  fun e => a.not_ge (h.trans_eq (congrArg Fin.val e).symm)
+
 namespace Packet
 variable (B : Packet C m)
 
-theorem fix_E0 : B.matrix (E C (site m 0)) = E C (site m 0) :=
-  B.fix_E (apart m (by decide)) (apart m (by decide))
+theorem fix_E0 : B.matrix (E C (site m 0)) = E C (site m 0) := B.fix_E (by decide)
 
-theorem fix_F0 : B.matrix (F C (site m 0)) = F C (site m 0) :=
-  B.fix_F (apart m (by decide)) (apart m (by decide))
-
-variable (l : ContainsLinear C H) (h : B.matrix ∈ H)
-include l h
+variable (l : ContainsLinear C H) (h : B.matrix ∈ H) (sub : H ≤ fullGroup O)
+include l h sub
 
 theorem positive (ne : i ≠ j) : Roots H O (E C i) (E C j) := by
-  have t := l.positive (apart m (by decide : (0 : Fin 5) ≠ 3))
-  have u := t.conj h B.iso
-  rw [B.hit_F,B.fix_E0] at u
-  apply all_E l (by omega) _ (apart m (by decide : (0 : Fin 5) ≠ 4)) ne
-  exact u.remove t (neg_ne_zero.mpr one_ne_zero) (singE C _) (singF C _)
-    (by rw [EF,if_neg (apart m (by decide))]) (EE _ _ _)
-    (by rw [FE,if_neg (apart m (by decide))])
+  obtain ⟨k,r,t⟩ := B.hit_F
+  have s (a : Fin 4) (d : a.val < 2) : O.B (E C (site m a)) (B.matrix (F C k)) = 0 := by
+    have e := B.iso.1 (E C (site m a)) (F C k)
+    rwa [B.fix_E (by omega),EF,if_neg (low_ne d r)] at e
+  have u := (l.positive (low_ne (m := m) (k := 0) (by decide) r)).conj h B.iso
+  rw [B.fix_E0] at u
+  apply all_E l _ (apart m (by decide : (0 : Fin 4) ≠ 1)) ne
+  exact u.probe (l.mixed (apart m (by decide))) (singE _ _) ((singF _ _).image B.iso)
+    (s 0 (by decide)) (by rw [EF,if_neg (apart m (by decide))]) (EE _ _ _)
+    (O.B.flip_zero (s 1 (by decide))) t sub
 
 theorem negative (ne : i ≠ j) : Roots H O (F C i) (F C j) := by
-  have t := l.mixed (apart m (by decide : (3 : Fin 5) ≠ 0))
-  have u := t.conj h B.iso
-  rw [B.hit_E,B.fix_F0] at u
-  apply all_F l (by omega) _ (apart m (by decide : (0 : Fin 5) ≠ 2)) ne
-  exact u.remove t ((map_ne_zero O.s.σ).mpr (eta_ne O)) (singF C _) (singE C _)
-    (by rw [FE,if_neg (apart m (by decide))]) (FF _ _ _)
-    (by rw [EF,if_neg (apart m (by decide))])
+  obtain ⟨k,r,t⟩ := B.hit_E
+  have s (a : Fin 4) (d : a.val < 2) : O.B (F C (site m a)) (B.matrix (E C k)) = 0 := by
+    have e := B.iso.1 (F C (site m a)) (E C k)
+    rwa [B.fix_F (by omega),FE,if_neg (low_ne d r)] at e
+  have u := (l.mixed (low_ne (m := m) (k := 0) (by decide) r).symm).conj h B.iso
+  rw [B.fix_F (by decide)] at u
+  apply all_F l _ (apart m (by decide : (0 : Fin 4) ≠ 1)) ne
+  exact u.probe (l.positive (apart m (by decide))) (singF _ _) ((singE _ _).image B.iso)
+    (s 0 (by decide)) (by rw [FE,if_neg (apart m (by decide))]) (FF _ _ _)
+    (O.B.flip_zero (s 1 (by decide))) t sub
 
 theorem grows : ∀ w, O.B (E C (site m 0)) w = 0 → w ∈ growth H (singE C (site m 0)) := by
   let U := growth H (singE C (site m 0))
@@ -51,38 +63,32 @@ theorem grows : ∀ w, O.B (E C (site m 0)) w = 0 → w ∈ growth H (singE C (s
     by_cases eq : site m 0 = j
     · subst j
       exact own _ _
-    exact (B.positive l h eq).grows _ (EE _ _ _)
+    exact (B.positive l h sub eq).grows _ (EE _ _ _)
   have f (j : Fin n) (r : site m 0 ≠ j) : F C j ∈ U :=
     (l.positive r).grows _ (by rw [EF,if_neg r])
   apply perpendicular C (site m 0) e f
   have f₂ := f (site m 2) (apart m (by decide))
-  have f₃ := f (site m 3) (apart m (by decide))
-  have p := e (site m 4)
-  have first : tail C (B.b 0) ∈ U := by
+  have first : tail C (B.b 0) + B.u ∈ U := by
     have t := grow_move (e (site m 2)) h B.iso B.fix_E0
     rw [B.eval,B.right_E] at t
-    apply read_extra B.fst f₂ _ ((B.minus.slide.stable f₂ f₃ _).mpr (e _)) t
-    have k : B.neg (F C (site m 2)) = F C (site m 2) :=
-      B.minus.slide.fixes (FF _ _ _) (FF _ _ _)
-    have a := (inside O B.neg_mem).1 (F C (site m 2)) (E C (site m 2))
-    rw [k,FE,if_pos rfl] at a
-    exact a.trans_ne one_ne_zero
-  have second : tail C (B.b 1) ∈ U := by
-    have t := grow_move (f (site m 4) (apart m (by decide))) h B.iso B.fix_E0
-    rw [B.eval,B.fst.stable f₂ first,B.minus.slide.stable f₂ f₃] at t
-    have q := (B.plus.slide.stable p (e (site m 3)) _).mpr (f (site m 4) (apart m (by decide)))
-    have j := (B.long.slide.stable p U.zero_mem _).mpr q
-    apply read_extra B.snd p _ j t
-    have k : B.central (B.pos (E C (site m 4))) = E C (site m 4) := by
-      rw [B.plus.slide.fixes (EE _ _ _) (EE _ _ _),B.long,EE,mul_zero,zero_smul,add_zero]
-    have a := (inside O B.central_mem).1 (B.pos (E C (site m 4))) (B.pos (F C (site m 4)))
-    rw [k,(inside O B.pos_mem).1,EF,if_pos rfl] at a
-    exact a.trans_ne (neg_ne_zero.mpr (eta_ne O))
+    exact read_extra B.fst f₂ (by rw [FE,if_pos rfl]; exact one_ne_zero) (e _) t
+  have second : tail C (B.b 1) + B.v ∈ U := by
+    have p := f (site m 3) (apart m (by decide))
+    have t := grow_move p h B.iso B.fix_E0
+    rw [B.eval,B.fst.stable f₂ first] at t
+    exact read_extra B.snd (e _) (by rw [EF,if_pos rfl]; exact neg_ne_zero.mpr (eta_ne O)) p t
+  have extra : B.u ∈ U ∧ B.v ∈ U := by
+    rcases B.branch with ⟨j,r,a,b⟩|⟨a,b,_⟩
+    · rw [a,b]
+      exact ⟨f _ (low_away _ r),e _⟩
+    rw [a,b]
+    exact ⟨U.zero_mem,U.zero_mem⟩
   apply B.span
   intro i
   fin_cases i
-  · exact first
-  exact second
+  · exact (U.add_mem_iff_left extra.1).mp first
+  exact (U.add_mem_iff_left extra.2).mp second
 
 end Packet
+
 end QIso.Supplement.PolarPair

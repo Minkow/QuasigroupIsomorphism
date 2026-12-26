@@ -30,16 +30,16 @@ theorem shifted (h : i.val + s < n) : ((finRotate n ^ s) i).val = i.val + s := b
       rw [t]
       exact congrArg Nat.succ e
 
-theorem position (m : 5 ≤ n) {a b : Fin 5} (d : a.val + s = b.val) :
+theorem position (m : 4 ≤ n) {a b : Fin 4} (d : a.val + s = b.val) :
     (finRotate n ^ s) (site m a) = site m b := by
   apply Fin.ext
   exact (shifted (by change a.val + s < n; omega)).trans d
 
-theorem successor (m : 5 ≤ n) {a b : Fin 5} (d : a.val + 1 = b.val) :
+theorem successor (m : 4 ≤ n) {a b : Fin 4} (d : a.val + 1 = b.val) :
     finRotate n (site m a) = site m b := by
   simpa only [pow_one] using position m d
 
-theorem away (m : 5 ≤ n) (i : Fin n) : i ≠ finRotate n i := by
+theorem away (m : 4 ≤ n) (i : Fin n) : i ≠ finRotate n i := by
   have t : (↑(Finset.univ : Finset (Fin n)) : Set (Fin n)).Nontrivial :=
     ⟨site m 0,Finset.mem_univ _,site m 1,Finset.mem_univ _,apart m (by decide)⟩
   exact ((cyclic (by omega)).apply_ne t (Finset.mem_univ i)).symm
