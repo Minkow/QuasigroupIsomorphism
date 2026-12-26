@@ -22,6 +22,13 @@ example (size : Factors.PrimitiveSize.{v}) (two : Factors.PairGeneration.{v})
 example (size : Factors.PrimitiveSize.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
     (rest : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p) :
     Inputs.{v} := ⟨size,two,out,rest⟩
+example {N : Type} [Fintype N] [DecidableEq N] {K : Type v} [Field K] [Finite K]
+    (h : 5 ≤ Fintype.card N) :
+    ∃ x y : Matrix.SpecialLinearGroup N K, Subgroup.closure {x,y} = ⊤ := LinearPair.pair h
+example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    (h : 9 ≤ Module.finrank K V) :
+    ∃ x y : Projectivization (⊤ : Subgroup (V ≃ₗ[K] V)), Subgroup.closure {x,y} = ⊤ :=
+  (LinearImage.model h).pair
 example (a : PairInput.{v}) : Factors.PairGeneration.{v} := a.full
 example (a : SchreierInput.{v}) : Factors.Schreier.{v} := a.full
 example {I : Type u} [Fintype I] [DecidableEq I] (h : 5 ≤ Fintype.card I) :
@@ -152,6 +159,12 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.projective_law true projective (retired ++ external)
   let pairs := [`QIso.Supplement.AltAction.shift, `QIso.Supplement.AltAction.follow,
     `QIso.Supplement.AltAction.generate, `QIso.Supplement.AltAction.two_swaps]
+  let linearPairs := [`QIso.Supplement.LinearPair.lift, `QIso.Supplement.LinearPair.separate,
+    `QIso.Supplement.LinearPair.nonzero, `QIso.Supplement.LinearPair.close,
+    `QIso.Supplement.LinearPair.scale, `QIso.Supplement.LinearPair.full]
+  inspect `QIso.Supplement.LinearPair.pair true linearPairs (retired ++ external)
+  inspect `QIso.Supplement.LinearImage.model true [`QIso.Supplement.special_range,
+    `QIso.Supplement.special_derived] (retired ++ external)
   let altOut := [`QIso.Supplement.AltAction.series, `QIso.Supplement.AltAction.series_short,
     `QIso.Supplement.AltAction.squares, `QIso.Supplement.AltAction.alternatives,
     `QIso.Supplement.AltAction.compare_two, `QIso.Supplement.AltAction.compare_large,
@@ -165,7 +178,9 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.AltAction.pair true pairs (retired ++ external)
   inspect `QIso.Supplement.AltAction.solvable true altOut (retired ++ external)
   inspect `QIso.Supplement.Outer.classical_solvable true classicalOut (retired ++ external)
-  let reduced := pairs ++ altOut ++ classicalOut ++ [`QIso.Supplement.PairInput.full,
+  let reduced := pairs ++ linearPairs ++ altOut ++ classicalOut ++ [
+    `QIso.Supplement.LinearImage.pair, `QIso.Supplement.LinearPair.pair, `QIso.Supplement.pair_image,
+    `QIso.Supplement.PairInput.full,
     `QIso.Supplement.SchreierInput.full, `QIso.Supplement.Outer.transport,
     `QIso.Supplement.pair_transport, `QIso.Supplement.AltAction.pair,
     `QIso.Supplement.AltAction.solvable, `QIso.Supplement.Outer.classical_solvable]
@@ -265,7 +280,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS alternating, generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS alternating, linear generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -300,6 +315,8 @@ run_cmd do
   IO.println s!"AXIOMS PASS {modules} modules, {all.size} declarations including generated names"
   IO.println s!"Axioms {(audit.axioms.qsort fun a b => a.toString < b.toString).toList}"
 
+#print axioms QIso.Supplement.LinearPair.pair
+#print axioms QIso.Supplement.LinearImage.model
 #print axioms QIso.Supplement.AltAction.pair
 #print axioms QIso.Supplement.AltAction.solvable
 #print axioms QIso.Supplement.Outer.classical_series

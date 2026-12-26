@@ -18,8 +18,10 @@ universe v
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   [Finite K] [Finite V]
 
-theorem special_perfect (high : 9 ≤ finrank K V) :
-    Perfect (LinearEquiv.det.ker : Subgroup (V ≃ₗ[K] V)) := by
+theorem special_range (K V : Type v) [Field K] [AddCommGroup V] [Module K V]
+    [Finite K] [Finite V] :
+    ∃ f : Matrix.SpecialLinearGroup (Fin (finrank K V)) K →* (V ≃ₗ[K] V),
+      f.range = LinearEquiv.det.ker := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   let n := finrank K V
   let W := (Fin n → K) × (Fin 0 → K)
@@ -34,9 +36,14 @@ theorem special_perfect (high : 9 ≤ finrank K V) :
     · intro y
       rw [show (0,y) = (0 : W) from Prod.ext rfl (Subsingleton.elim _ _),map_zero,map_zero]
     exact fun _ => Subsingleton.elim _ _
+  exact ⟨Trim.diag e,eq⟩
+
+theorem special_perfect (high : 9 ≤ finrank K V) :
+    Perfect (LinearEquiv.det.ker : Subgroup (V ≃ₗ[K] V)) := by
+  obtain ⟨f,eq⟩ := special_range K V
   have h := Ordinary.perfect_sl
-    (show 9 ≤ Fintype.card (Fin n) by rw [Fintype.card_fin]; exact high) K
-  have r := h.image (Trim.diag e)
+    (show 9 ≤ Fintype.card (Fin (finrank K V)) by rw [Fintype.card_fin]; exact high) K
+  have r := h.image f
   rwa [←MonoidHom.range_eq_map,eq] at r
 
 theorem special_derived (high : 9 ≤ finrank K V) :

@@ -1,6 +1,7 @@
 import Supplement.AlternatingGroup.Pair
 import Supplement.AlternatingGroup.Outer
 import Supplement.Outer.Classical
+import Supplement.LinearPair.Quotients
 
 /-!
 # The remaining two-generation and outer-group assumptions
@@ -23,25 +24,24 @@ def LargeClassical (G : Type v) [Group G] : Prop :=
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ∃ x y : G, Subgroup.closure {x,y} = ⊤
+    (∀ n, ¬ Factors.Alternating G n) → ¬ LinearImage G → ∃ x y : G, Subgroup.closure {x,y} = ⊤
 
 def SchreierInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
     (∀ n, ¬ Factors.Alternating G n) → ¬ LargeClassical G → IsSolvable (Factors.Out G)
 
 theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃* H)
-    (t : ∃ x y : G, Subgroup.closure {x,y} = ⊤) : ∃ x y : H, Subgroup.closure {x,y} = ⊤ := by
-  obtain ⟨x,y,w⟩ := t
-  have m := MonoidHom.map_closure e.toMonoidHom {x,y}
-  rw [w,Subgroup.map_top_of_surjective _ e.surjective,Set.image_pair] at m
-  exact ⟨e x,e y,m.symm⟩
+    (t : ∃ x y : G, Subgroup.closure {x,y} = ⊤) : ∃ x y : H, Subgroup.closure {x,y} = ⊤ :=
+  pair_image e.toMonoidHom e.surjective t
 
 theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   intro G _ _ _ na
   by_cases h : ∃ n, Factors.Alternating G n
   · obtain ⟨n,k,⟨e⟩⟩ := h
     exact pair_transport e.symm (AltAction.pair (I := Fin n) (by rwa [Fintype.card_fin]))
-  exact a G na (fun n w => h ⟨n,w⟩)
+  by_cases c : LinearImage G
+  · exact c.pair
+  exact a G na (fun n w => h ⟨n,w⟩) c
 
 theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   intro G _ _ _ na
@@ -54,7 +54,7 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   exact a G na (fun n w => h ⟨n,w⟩) c
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
-  fun G _ _ _ na _ => a G na
+  fun G _ _ _ na _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
   fun G _ _ _ na _ _ => a G na
