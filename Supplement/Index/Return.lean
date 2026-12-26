@@ -6,7 +6,8 @@ import Supplement.Index.TwoRows
 At most one tuple has every label off the pivot trivial. For all
 other tuples a shear back to the pivot gives a further field factor
 without changing those labels. The active coordinate may depend
-on the first tuple.
+on the first tuple. Keep the exceptional tuple as well, with
+its original nonzero label at the pivot.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -19,10 +20,10 @@ variable {K : Type k} {I : Type i} {W : Type j} {Z : Type l}
 theorem Columns.return_pivot (h : Columns A) (add : ∀ w i, AdditiveLabel (A w i))
     (s : Active A) :
     ∃ (L : Type (max i k)) (_ : Finite L) (f : L → W),
-      Nat.card L = (Nat.card K ^ (Nat.card I - 1) - 1) * Nat.card K ∧
+      Nat.card L = (Nat.card K ^ (Nat.card I - 1) - 1) * Nat.card K + 1 ∧
       Function.Injective (A ∘ f) ∧ ∀ l, ∃ i t, A (f l) i t ≠ 1 := by
   obtain ⟨w,i,t,p⟩ := s
-  obtain ⟨e,_,_,k⟩ := (h.vary i).encode _ _ _ w (add w i) ⟨t,p⟩
+  obtain ⟨e,pivot,_,k⟩ := (h.vary i).encode _ _ _ w (add w i) ⟨t,p⟩
   let F := ExceptAt i → K
   have omit_one : ∃ v : F, ∀ u : F, u ≠ v → ∃ j : ExceptAt i, ∃ x, A (e u) j.val x ≠ 1 := by
     by_cases z : ∃ v : F, ∀ j : ExceptAt i, ∀ x, A (e v) j.val x = 1
@@ -37,21 +38,35 @@ theorem Columns.return_pivot (h : Columns A) (add : ∀ w i, AdditiveLabel (A w 
   choose j x nz using fun b : ExceptAt v => u b.val b.property
   choose f move fix using fun (b : ExceptAt v) (a : K) =>
     h (e b.val) (j b).val i (j b).property a
-  refine ⟨ExceptAt v × K,inferInstance,fun l => f l.1 l.2,?_,?_,?_⟩
-  · rw [Nat.card_prod,except_card]
+  let g : (ExceptAt v × K) ⊕ Unit → W := Sum.elim (fun l => f l.1 l.2) (fun _ => e v)
+  have out (b : ExceptAt v) (r : K) : A (f b r) ≠ A (e v) := by
+    intro h
+    exact b.property (k (funext fun l =>
+      (fix b r l.val l.property).symm.trans (congrFun h l.val)))
+  refine ⟨(ExceptAt v × K) ⊕ Unit,inferInstance,g,?_,?_,?_⟩
+  · rw [Nat.card_sum,Nat.card_prod,except_card,Nat.card_unique (α := Unit)]
     unfold F
     rw [Nat.card_fun,except_card]
-  · rintro ⟨b,r⟩ ⟨c,s⟩ eq
+  · rintro (⟨b,r⟩|⟨⟩) (⟨c,s⟩|⟨⟩) eq
+    case inl.inr => exact False.elim (out b r eq)
+    case inr.inl => exact False.elim (out c s eq.symm)
+    case inr.inr => rfl
     change A (f b r) = A (f c s) at eq
     have same : b = c := Subtype.ext (k (funext fun l =>
       (fix b r l.val l.property).symm.trans ((congrFun eq l.val).trans (fix c s l.val l.property))))
     subst c
+    apply congrArg Sum.inl
     refine Prod.ext rfl (separates (add (e b.val) (j b).val) ⟨x b,nz b⟩ ?_)
     intro y
     have t := congrFun (congrFun eq i) y
     rw [move,move] at t
     exact mul_left_cancel t
-  rintro ⟨b,r⟩
+  rintro (⟨b,r⟩|⟨⟩)
+  case inr =>
+    refine ⟨i,t,?_⟩
+    change A (e v) i t ≠ 1
+    rw [show A (e v) i = A w i from pivot v]
+    exact p
   refine ⟨(j b).val,x b,?_⟩
   change A (f b r) (j b).val (x b) ≠ 1
   rw [fix _ _ _ (j b).property]
@@ -69,7 +84,7 @@ theorem Cross.lift_row (c : Cross A B) (add : ∀ w i, AdditiveLabel (A w i)) (w
 
 theorem double_bound [Finite W] (h : Columns A) (c : Cross A B)
     (add : ∀ w i, AdditiveLabel (A w i)) (s : Active A) :
-    (Nat.card K ^ (Nat.card I - 1) - 1) * Nat.card K * Nat.card K ^ (Nat.card I - 1)
+    ((Nat.card K ^ (Nat.card I - 1) - 1) * Nat.card K + 1) * Nat.card K ^ (Nat.card I - 1)
       ≤ Nat.card W := by
   obtain ⟨L,_,f,l,i,a⟩ := h.return_pivot add s
   let F := Fin (Nat.card K ^ (Nat.card I-1))

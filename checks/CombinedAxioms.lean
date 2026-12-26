@@ -55,7 +55,12 @@ example {T X : Type v} [Group T] [Finite X] (c : LargeClassical T)
     (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ Factors.bits (MulAut T) ≤ Primitive.budget (Nat.card X) :=
   c.order ρ k
-example {T X : Type v} [Group T] [Finite X] (c : ClassicalFrom 11 T)
+example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    {O : Polar.Model K V} (hi : 9 ≤ Module.finrank K V) {X : Type u} [Finite X]
+    (ρ : Projectivization (fullGroup O) →* Equiv.Perm X) (k : Function.Injective ρ) :
+    15 * Nat.card K ^ (Module.finrank K V - 3) ≤ 16 * Nat.card X :=
+  FullDegree.gain hi ρ k
+example {T X : Type v} [Group T] [Finite X] (c : ClassicalFrom 9 T)
     (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ Factors.bits (MulAut T) ≤ Primitive.budget (Nat.card X) :=
   c.order ρ k
@@ -102,7 +107,7 @@ example (a : SchreierInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G →
     ¬ ClassicalFrom 9 G → IsSolvable (Factors.Out G) := a G
 example (a : OrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
-    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 11 T →
+    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 9 T →
       ∀ (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J) (B : Subgroup J), IsCoatom B →
         ¬ (Primitive.inside h).range ≤ B → Primitive.ComponentCost B.index (Factors.bits J) := a T
 example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
@@ -535,14 +540,15 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.FullDegree.central_commutator, `QIso.Supplement.FullDegree.dual,
     `QIso.Supplement.FullDegree.reach, `QIso.Supplement.FullDegree.class_two,
     `QIso.Supplement.FullDegree.exists_param, `QIso.Supplement.Index.Isometric.count_chart,
-    `QIso.Supplement.Index.Isometric.lower,
-    `QIso.Supplement.Index.Isometric.count, `QIso.Supplement.PolarIndex.null,
-    `QIso.Supplement.PolarIndex.pair, `QIso.Supplement.PolarIndex.chart,
+    `QIso.Supplement.FullDegree.binary_shell, `QIso.Supplement.Recognition.mimic_steps,
+    `QIso.Supplement.PolarIndex.pair,
     `QIso.Supplement.Index.Columns.return_pivot, `QIso.Supplement.Index.Cross.lift_row, `QIso.Supplement.Index.Isometric.Axes.paired,
     `QIso.Supplement.Index.Isometric.Axes.central, `QIso.Supplement.Index.double_bound,
     `QIso.Supplement.Index.form_order, `QIso.Supplement.Index.triangular,
     `QIso.Supplement.Index.similitudes, `QIso.Supplement.Index.graph_cost,
-    `QIso.Supplement.Index.field_cost,
+    `QIso.Supplement.Index.field_units, `QIso.Supplement.Index.polar_units,
+    `QIso.Supplement.Index.ten_log, `QIso.Supplement.Index.ten_order,
+    `QIso.Supplement.Index.last_plane, `QIso.Supplement.Index.triangular_until,
     `QIso.Supplement.Index.model_bound, `QIso.Supplement.Outer.realizations,
     `QIso.Supplement.Outer.Implements.multiplier]
   inspect `QIso.Supplement.ClassicalFrom.order true sizes (retired ++ external)
@@ -581,7 +587,9 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.PolarIndex.order, `QIso.Supplement.PolarIndex.margin,
     `QIso.Supplement.PolarIndex.aut_margin, `QIso.Supplement.Index.polar_order,
     `QIso.Supplement.Index.least, `QIso.Supplement.PolarIndex.minimum,
-    `QIso.Supplement.Index.Isometric.count, `QIso.Supplement.Threshold.Square.test]
+    `QIso.Supplement.Index.Isometric.lower, `QIso.Supplement.PolarIndex.null,
+    `QIso.Supplement.PolarIndex.chart, `QIso.Supplement.Index.Isometric.count,
+    `QIso.Supplement.Threshold.Square.test]
   inspect `QIso.Supplement.ClassicalFrom.reduce true polarOrders
     (retired ++ [`QIso.Supplement.AutOrderInput, `QIso.Supplement.LinearOrderInput,
       `QIso.Supplement.SimpleOrderInput, `QIso.Supplement.RepresentationInput,
@@ -721,7 +729,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS polar actions and generation from dimension 11, outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS polar actions and outer groups from dimension 9, generation from dimension 11 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do

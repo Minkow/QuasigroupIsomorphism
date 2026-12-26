@@ -20,7 +20,9 @@ def Step (g : fullGroup O) := ∃ u : V, ∀ z, g.val z - z ∈ (K ∙ u : Submo
 
 def steps := Subgroup.closure {g : fullGroup O | Step O g}
 
-theorem match_steps {W : Submodule K V} (hd : 2 * finrank K W + 7 ≤ finrank K V) {x y : V}
+omit [Finite K] in
+theorem match_spare {W : Submodule K V} (hd : ∀ U : Submodule K V,
+    W ≤ U → finrank K U ≤ finrank K W + 2 → ∃ P : Pair O, P.u ∈ perp O.B U ∧ P.v ∈ perp O.B U) {x y : V}
     (nx : x ∉ W) (ny : y ∉ W)
     (b : O.B y y = O.B x x) (q : O.q y = O.q x) (k : ∀ w ∈ W, O.B y w = O.B x w) :
     ∃ g : fullGroup O, g ∈ steps O ∧ (∀ w ∈ W, g.val w = w) ∧ g.val x = y := by
@@ -30,7 +32,7 @@ theorem match_steps {W : Submodule K V} (hd : 2 * finrank K W + 7 ≤ finrank K 
   have ld : finrank K L ≤ finrank K W + 1 := grow W y
   obtain ⟨f,fw,fx⟩ := LinearMap.exists_extend_of_notMem ((O.B.right x).comp W.subtype)
     nx (O.B x x + 1)
-  obtain ⟨r,away,rb,rq,fr⟩ := realize_in O (L ⊔ K ∙ x) (by have := grow L x; omega) x f
+  obtain ⟨r,away,rb,rq,fr⟩ := realize_with O (L ⊔ K ∙ x) (hd _ (lw.trans le_sup_left) (by have := grow L x; omega)) x f
   have rx : O.B r x ≠ O.B x x := by
     rw [fr x (Submodule.mem_sup_right (mem_span_singleton_self _)),fx]
     simp
@@ -41,7 +43,7 @@ theorem match_steps {W : Submodule K V} (hd : 2 * finrank K W + 7 ≤ finrank K 
   have nr : r ∉ L := fun h => away (Submodule.mem_sup_left h)
   obtain ⟨u,hl,hr⟩ := LinearMap.exists_extend_of_notMem (l.comp L.subtype)
     nr (O.B r r + 1)
-  obtain ⟨s,_,sb,sq,fs⟩ := realize_in O (L ⊔ K ∙ r) (by have := grow L r; omega) y u
+  obtain ⟨s,_,sb,sq,fs⟩ := realize_with O (L ⊔ K ∙ r) (hd _ (lw.trans le_sup_left) (by have := grow L r; omega)) y u
   have sl (z : V) (m : z ∈ L) : O.B s z = l z :=
     (fs z (Submodule.mem_sup_left m)).trans (DFunLike.congr_fun hl ⟨z,m⟩)
   have sr : O.B s r ≠ O.B r r := by
@@ -64,12 +66,11 @@ theorem match_steps {W : Submodule K V} (hd : 2 * finrank K W + 7 ≤ finrank K 
   change d.symm (c (a x)) = y
   rw [ax,cr,d.symm_apply_eq,dy]
 
-theorem match_subspace (room : 11 ≤ finrank K V) {W : Submodule K V} (hd : finrank K W ≤ 2) {x y : V}
+theorem match_steps {W : Submodule K V} (hd : 2 * finrank K W + 7 ≤ finrank K V) {x y : V}
     (nx : x ∉ W) (ny : y ∉ W)
     (b : O.B y y = O.B x x) (q : O.q y = O.q x) (k : ∀ w ∈ W, O.B y w = O.B x w) :
-    ∃ g : fullGroup O, (∀ w ∈ W, g.val w = w) ∧ g.val x = y := by
-  obtain ⟨g,_,p,t⟩ := match_steps O (W := W) (by omega) nx ny b q k
-  exact ⟨g,p,t⟩
+    ∃ g : fullGroup O, g ∈ steps O ∧ (∀ w ∈ W, g.val w = w) ∧ g.val x = y := by
+  exact match_spare O (fun U _ d => spare O U (by omega)) nx ny b q k
 
 include hi in
 theorem match_fixed {w x y : V}

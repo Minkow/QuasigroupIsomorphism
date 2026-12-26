@@ -61,7 +61,7 @@ theorem scalar_formula {x y z : V} {c d t a : K} {g j : V ≃ₗ[K] V}
 
 variable (P : Pair O)
 local notation "R" => P.part.rest
-variable [Finite V] [Finite K] (hi : 11 ≤ finrank K V)
+variable [Finite V] [Finite K] (hi : 9 ≤ finrank K V)
 include hi
 
 theorem central_commutator (h : ¬ Flat O) {t : K} (m : Admits O t) :

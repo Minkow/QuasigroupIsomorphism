@@ -14,16 +14,24 @@ namespace QIso.Supplement.Index
 open Primitive
 variable {a d n q : ℕ}
 
-theorem degree_large {m : ℕ} (s : 5 ≤ m) (p : 2 ≤ q) (u : q^m ≤ d) : 25 ≤ d := by
-  exact (show 25 ≤ 2^5 by decide).trans ((Nat.pow_le_pow_right (by decide) s).trans
-    ((Nat.pow_le_pow_left p m).trans u))
+theorem ten_log (e : 120 ≤ d) (c : a ≤ 3 * 2^53) (v : 0 < a) :
+    lg a ≤ budget d := by
+  have r := monotone v c
+  have s := monotone (a := 3^32) (b := 2^51) (by decide) (by decide)
+  have t := floor_bits (n := 120^32) (k := 221) (by decide)
+  have u := monotone (by decide) e
+  rw [lg_mul (by decide) (by positivity),lg_pow,show lg 2 = 1 by simp [lg]] at r
+  rw [lg_pow,lg_pow,show lg 2 = 1 by simp [lg]] at s
+  rw [lg_pow] at t
+  push_cast at r s t
+  have l : (221:ℝ) ≤ 32*lg d := by linarith
+  unfold budget
+  linarith [mul_self_le_mul_self (by norm_num) l]
 
-theorem polar_log (h : 11 ≤ n) (p : 2 ≤ q) (u : 15*q^(n-3) ≤ 16*d)
+theorem polar_log (h : 9 ≤ n) (p : 2 ≤ q) (room : 11 ≤ n ∨ 3 ≤ q) (u : 15*q^(n-3) ≤ 16*d)
     (c : a^2 ≤ q^(n*(n+1)+4)) (v : 0 < a) : lg a ≤ budget d := by
   have z := one_bit p
-  have b : (11:ℝ) ≤ n := by exact_mod_cast h
-  have s : 32*((n:ℝ)*(n+1)+4) ≤ (8*n-25)*(8*n-17) := by
-    nlinarith [mul_nonneg (sub_nonneg.mpr b) (show 0 ≤ 2*(n:ℝ)-1 by linarith)]
+  have b : (9:ℝ) ≤ n := by exact_mod_cast h
   have r := monotone (pow_pos v _) c
   rw [lg_pow,lg_pow,Nat.cast_add,Nat.cast_mul,Nat.cast_add] at r
   push_cast at r
@@ -41,8 +49,23 @@ theorem polar_log (h : 11 ≤ n) (p : 2 ≤ q) (u : 15*q^(n-3) ≤ 16*d)
   push_cast at t k
   have lo : (8*(n:ℝ)-25)*lg q ≤ 8*lg d := by linarith
   have x := mul_le_mul_of_nonneg_left z (show 0 ≤ 8*(n:ℝ)-25 by linarith)
-  have w := mul_le_mul lo (show 8*(n:ℝ)-17 ≤ 8*(1+lg d) by linarith)
-    (by linarith) (by linarith)
+  have w := mul_le_mul lo (le_refl (8*(1+lg d))) (by linarith) (by linarith)
+  have s : 32*((n:ℝ)*(n+1)+4) ≤ (8*n-25)*(8*(1+lg d)) := by
+    apply le_trans _ (mul_le_mul_of_nonneg_left (show 8+(8*(n:ℝ)-25)*lg q ≤ 8*(1+lg d)
+      by linarith) (show 0 ≤ 8*(n:ℝ)-25 by linarith))
+    rcases room with hi|q3
+    · have l : (11:ℝ) ≤ n := by exact_mod_cast hi
+      apply le_trans (b := (8*(n:ℝ)-25)*(8*n-17))
+      · nlinarith [mul_nonneg (sub_nonneg.mpr l) (show 0 ≤ 2*(n:ℝ)-1 by linarith)]
+      exact mul_le_mul_of_nonneg_left (by linarith) (by linarith)
+    have t3 := floor_bits (n := q^2) (k := 3)
+      ((show 2^3 ≤ 3^2 by decide).trans (Nat.pow_le_pow_left q3 _))
+    rw [lg_pow] at t3
+    push_cast at t3
+    have y := mul_le_mul_of_nonneg_left t3 (show 0 ≤ 8*(n:ℝ)-25 by linarith)
+    apply le_trans (b := (8*(n:ℝ)-25)*(12*n-30))
+    · nlinarith [mul_nonneg (sub_nonneg.mpr b) (show 0 ≤ (n:ℝ) by linarith)]
+    exact mul_le_mul_of_nonneg_left (by linarith) (by linarith)
   unfold budget
   linarith [mul_le_mul_of_nonneg_right s (by linarith : 0 ≤ lg q)]
 

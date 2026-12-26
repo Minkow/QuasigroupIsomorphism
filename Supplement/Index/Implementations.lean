@@ -59,9 +59,6 @@ theorem field_units : Nat.card (Straight T) ≤ Nat.card Kˣ * Nat.card (Matrice
     exact ⟨g,mem_top _,v.inv.mul u⟩
   exact difference_count Subtype.val Subtype.val_injective l (By T ⊤) ratio
 
-theorem field_cost : Nat.card (Straight T) ≤ Nat.card K * Nat.card (Matrices T) :=
-  (field_units T).trans (Nat.mul_le_mul_right _ (by rw [Nat.card_units]; omega))
-
 omit [Finite T] [Finite K] in
 theorem unique_action {a b : MulAut (T ⧸ center T)} {f : V ≃+ V}
     (s : Implements a f) (r : Implements b f) : a = b := by

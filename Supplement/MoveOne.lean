@@ -62,10 +62,10 @@ theorem move {x y : V} (b : O.B y y = O.B x x) (q : O.q y = O.q x)
 
 /-- Project the representative away from the spare plane. The plane is
 chosen only against the constraints, before the representative is known. -/
-theorem realize_in [Finite K] (U : Submodule K V)
-    (dim : 2 * finrank K U + 3 ≤ finrank K V) (x : V) (f : Dual K V) :
+theorem realize_with (U : Submodule K V)
+    (pair : ∃ P : Pair O, P.u ∈ perp O.B U ∧ P.v ∈ perp O.B U) (x : V) (f : Dual K V) :
     ∃ y ∉ U, O.B y y = O.B x x ∧ O.q y = O.q x ∧ ∀ t ∈ U, O.B y t = f t := by
-  obtain ⟨P,hu,hv⟩ := spare O U dim
+  obtain ⟨P,hu,hv⟩ := pair
   obtain ⟨w,rfl⟩ := represents O.B f
   let z := (P.project w).val
   have r := (P.part.orth _).mp (P.project w).property
@@ -93,6 +93,11 @@ theorem realize_in [Finite K] (U : Submodule K V)
   nth_rw 1 [←e]
   rw [O.B.add_left,O.B.add_left,O.B.scale_left,O.B.scale_left,hu t ht,hv t ht,
     mul_zero,mul_zero,add_zero,zero_add]
+
+theorem realize_in [Finite K] (U : Submodule K V)
+    (dim : 2 * finrank K U + 3 ≤ finrank K V) (x : V) (f : Dual K V) :
+    ∃ y ∉ U, O.B y y = O.B x x ∧ O.q y = O.q x ∧ ∀ t ∈ U, O.B y t = f t := by
+  exact realize_with O U (spare O U dim) x f
 
 theorem realize [Finite K] (hi : 9 ≤ finrank K V) (U : Submodule K V)
     (dim : finrank K U ≤ 3) (x : V) (f : Dual K V) :

@@ -44,7 +44,7 @@ theorem ordinary_bound (hi : 4 < finrank K V)
     (show 25 ≤ 3^4 by decide).trans (Nat.pow_le_pow_right (by decide) (by omega))
   exact ⟨lo.trans ((Nat.pow_le_pow_left t _).trans d),linear_log hi t d c Nat.card_pos⟩
 
-theorem model_bound (r : Classical K V J) (hi : 11 ≤ finrank K V)
+theorem model_bound (r : Classical K V J) (hi : 9 ≤ finrank K V)
     (ρ : Projectivization J →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ bits (MulAut (Projectivization J)) ≤ budget (Nat.card X) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
@@ -55,9 +55,18 @@ theorem model_bound (r : Classical K V J) (hi : 11 ≤ finrank K V)
   · subst J
     exact ordinary_bound (by omega : 4 < finrank K V) ρ k
   subst J
-  have d := Isometric.lower (by omega) ρ k
-  exact ⟨degree_large (by omega : 5 ≤ max 2 (finrank K V - 6)) q d,
-    polar_log hi q (FullDegree.gain hi ρ k) (polar_order O (by omega) r) Nat.card_pos⟩
+  have d := FullDegree.gain hi ρ k
+  have lower : 64 ≤ Nat.card K ^ (finrank K V - 3) := (show 64 ≤ 2^6 by decide).trans
+    ((Nat.pow_le_pow_left q 6).trans (Nat.pow_le_pow_right Nat.card_pos (by omega)))
+  refine ⟨by omega,?_⟩
+  by_cases a : 11 ≤ finrank K V ∨ 3 ≤ Nat.card K
+  · exact polar_log hi q a d (polar_order O hi r) Nat.card_pos
+  push Not at a
+  have two : Nat.card K = 2 := by omega
+  obtain ⟨l,h⟩ := FullDegree.binary_even O two
+  have t : finrank K V = 10 := by omega
+  rw [t,two] at d
+  exact ten_log (by omega) (ten_order O r t two) Nat.card_pos
 
 end QIso.Supplement.Index
 
@@ -76,7 +85,7 @@ theorem LinearImage.order {T X : Type u} [Group T] [IsSimpleGroup T] [Finite X]
   rw [Nat.card_congr (MulAut.congr e).toEquiv]
   exact b
 
-theorem ClassicalFrom.order {T X : Type u} [Group T] [Finite X] (h : ClassicalFrom 11 T)
+theorem ClassicalFrom.order {T X : Type u} [Group T] [Finite X] (h : ClassicalFrom 9 T)
     (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ bits (MulAut T) ≤ budget (Nat.card X) := by
   obtain ⟨K,V,_,_,_,_,_,J,r,m,⟨e⟩⟩ := h

@@ -62,14 +62,17 @@ theorem cancel_line (g : fullGroup O) {U : Submodule K V} (d : finrank K U ≤ 3
   rw [map_zero]
   exact Submodule.zero_mem _
 
-theorem mimic_tuple {k : ℕ} (d : 2*k+5 ≤ finrank K V) (g : fullGroup O) (x : Fin k → V) :
+omit [Finite K] [Finite V] hi in
+theorem mimic_closure {k : ℕ} (S : Set (fullGroup O))
+    (l : ∀ g ∈ S, ∀ U : Submodule K V, finrank K U ≤ k →
+      ∃ t : Derived O, ∀ x ∈ U, t.val x = g.val x)
+    {g : fullGroup O} (m : g ∈ Subgroup.closure S) (x : Fin k → V) :
     ∃ t : Derived O, ∀ i, t.val (x i) = g.val (x i) := by
-  have m : g ∈ Subgroup.closure (smallSet O) := by rw [generates]; trivial
   induction m using Subgroup.closure_induction generalizing x with
   | mem g h =>
     let U := Submodule.span K (Set.range x)
     have a : finrank K U ≤ k := (finrank_range_le_card (R := K) x).trans_eq (Fintype.card_fin k)
-    obtain ⟨t,l⟩ := cancel_copy O hi g h (U := U) (by omega)
+    obtain ⟨t,l⟩ := l g h U a
     exact ⟨t,fun i => l _ (Submodule.subset_span ⟨i,rfl⟩)⟩
   | one => exact ⟨1,fun i => rfl⟩
   | mul a b _ _ ha hb =>
@@ -81,15 +84,29 @@ theorem mimic_tuple {k : ℕ} (d : 2*k+5 ≤ finrank K V) (g : fullGroup O) (x :
     refine ⟨t⁻¹,fun i => t.val.symm_apply_eq.mpr ?_⟩
     exact ((p i).trans (a.val.apply_symm_apply _)).symm
 
+theorem mimic_tuple {k : ℕ} (d : 2*k+5 ≤ finrank K V) (g : fullGroup O) (x : Fin k → V) :
+    ∃ t : Derived O, ∀ i, t.val (x i) = g.val (x i) := by
+  exact mimic_closure O (smallSet O) (fun g h U a => cancel_copy O hi g h (U := U) (by omega))
+    (g := g) (by rw [generates]; trivial) x
+
 theorem mimic_two (g : fullGroup O) (x y : V) :
     ∃ t : Derived O, t.val x = g.val x ∧ t.val y = g.val y := by
   obtain ⟨t,e⟩ := mimic_tuple O hi (k := 2) (by omega) g ![x,y]
   exact ⟨t,e 0,e 1⟩
 
-omit hi in
-theorem mimic (room : 11 ≤ finrank K V) (g : fullGroup O) (x y z : V) :
+theorem mimic_steps {g : fullGroup O} (m : g ∈ steps O) (x y z : V) :
     ∃ t : Derived O, t.val x = g.val x ∧ t.val y = g.val y ∧ t.val z = g.val z := by
-  obtain ⟨t,e⟩ := mimic_tuple O (by omega) (k := 3) (by omega) g ![x,y,z]
+  have l (a : fullGroup O) (s : Step O a) (U : Submodule K V) (d : finrank K U ≤ 3) :
+      ∃ t : Derived O, ∀ x ∈ U, t.val x = a.val x := by
+    obtain ⟨u,f⟩ := s
+    by_cases h : u = 0
+    · subst u
+      refine ⟨1,fun w _ => ?_⟩
+      have t := f w
+      rw [span_zero_singleton,mem_bot,sub_eq_zero] at t
+      exact t.symm
+    exact cancel_line O hi a d h f
+  obtain ⟨t,e⟩ := mimic_closure O {a | Step O a} (k := 3) l m ![x,y,z]
   exact ⟨t,e 0,e 1,e 2⟩
 
 end QIso.Supplement.Recognition

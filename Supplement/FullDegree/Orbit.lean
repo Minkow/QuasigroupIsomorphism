@@ -1,11 +1,13 @@
 import Supplement.FullDegree.Fixing
+import Supplement.FullDegree.Binary
 import Supplement.Index.Generators
 
 /-!
 # The character orbit in an arbitrary permutation action
 
 Distinct vectors on the same level give distinct characters trivial
-on some point stabilizer. Counting these characters bounds the
+on some point stabilizer. The zero vector, if present,
+corresponds to the trivial character. Counting these characters bounds the
 degree, independently of primitivity or transitivity.
 -/
 noncomputable section
@@ -24,14 +26,21 @@ variable [Finite V] [Finite K] {X : Type w} [MulAction (Derived O) X]
   {Z : Type u} [CommGroup Z]
 open Index
 
-theorem orbit (hi : 11 ≤ finrank K V) (h : ¬ Flat O) [Finite Z] [Finite X]
+theorem orbit (hi : 9 ≤ finrank K V) (h : ¬ Flat O) [Finite Z] [Finite X]
     (c : PrimeLine Z) (χ : Support (group P) X Z) (n : χ.val ≠ 1) :
     15 * Nat.card K ^ (finrank K V - 3) ≤ 16 * Nat.card X := by
   obtain ⟨f,l,m,y,nz,r⟩ := vector P hi h χ.val c n
-  have move (z : Level P.residual y) :
+  have move (z : Shell P.residual y) :
       ∃ ψ : Support (group P) X Z, ∀ (j : group P) (v : R), Param P j.val v →
         ψ.val j = f (O.B z.val.val v.val) := by
-    obtain ⟨g,a,b,e⟩ := reach P hi nz z
+    by_cases u : z.val = 0
+    · obtain ⟨x,_⟩ := χ.property
+      refine ⟨⟨1,x,fun _ _ => rfl⟩,fun _ v _ => ?_⟩
+      have l0 : f 0 = 1 := mul_left_cancel
+        (show f 0 * f 0 = f 0 * 1 by rw [←l,zero_add,mul_one])
+      rw [u,Submodule.coe_zero,O.B.zero_left,l0]
+      rfl
+    obtain ⟨g,a,b,e⟩ := reach P hi nz ⟨z.val,u,z.property⟩
     have norm (k : Derived O) (hk : k ∈ group P) : g*k*g⁻¹ ∈ group P := by
       obtain ⟨u,s⟩ := data P ⟨k,hk⟩
       exact ⟨_,conjugate P a b s⟩

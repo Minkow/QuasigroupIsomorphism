@@ -48,7 +48,7 @@ theorem Paired.cross (h : Paired R) (b : Bool) :
 attribute [local instance] finiteHom
 theorem degree [Finite K] [Finite G] [Finite X] [Nontrivial I] [Finite I]
     (l : Laws R) (z : Central R) (p : Paired R) (m : Moves R X) :
-    (Nat.card K ^ (Nat.card I-1) - 1) * Nat.card K * Nat.card K ^ (Nat.card I-1) ≤ Nat.card X := by
+    ((Nat.card K ^ (Nat.card I-1) - 1) * Nat.card K + 1) * Nat.card K ^ (Nat.card I-1) ≤ Nat.card X := by
   obtain ⟨Z,_,_,c,b,s⟩ := supported R z m
   have a : Active (label R false (X := X) (Z := Z)) := by
     cases b with

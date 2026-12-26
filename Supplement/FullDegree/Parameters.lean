@@ -21,11 +21,11 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 variable (P : Pair O)
 local notation "R" => P.part.rest
 
-variable [Finite K] [Finite V] (hi : 11 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 9 ≤ finrank K V)
 include hi
 
 omit [Finite K] in
-theorem rest_dim : 9 ≤ finrank K P.part.rest := by
+theorem rest_dim : 7 ≤ finrank K P.part.rest := by
   rw [P.rank] at hi
   omega
 

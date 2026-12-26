@@ -98,18 +98,16 @@ theorem cover [Finite V] [Finite K] (s : Totally O U) (x : V) :
   exact slice s x le_top {y | y ≠ 0 ∧ O.B y y = O.B x x ∧ O.q y = O.q x}
     (fun _ _ n b q => ⟨fun e => n (e ▸ Submodule.zero_mem _),b,q⟩)
 
-theorem lower [Finite V] [Finite K] (O : Model K V) (d : 9 ≤ finrank K V) (x : V) :
+theorem wide [Finite V] [Finite K] (s : Totally O U) (w : 16 ≤ Nat.card K ^ finrank K U)
+    (d : 1 ≤ finrank K V) (x : V) :
     15 * Nat.card K ^ (finrank K V - 1) ≤ 16 * Nat.card (Level O x) := by
-  obtain ⟨U,r,t,q⟩ := room O 4 (by omega)
   letI : FiniteDimensional K V := Module.Finite.of_finite
-  have h := cover (O := O) (U := U) ⟨t,q⟩ x
+  have h := cover s x
   have e := codimension O.B U
   have m : 16 * Nat.card (perp O.B U) ≤ Nat.card V := by
     rw [Module.natCard_eq_pow_finrank (K := K) (V := perp O.B U),
       Module.natCard_eq_pow_finrank (K := K) (V := V),← e,pow_add]
-    have b : 16 ≤ Nat.card K ^ finrank K U := (show 16 ≤ 2^4 by decide).trans
-      ((Nat.pow_le_pow_left Finite.one_lt_card 4).trans (Nat.pow_le_pow_right Nat.card_pos r))
-    exact Nat.mul_le_mul_right _ b
+    exact Nat.mul_le_mul_right _ w
   have b : 15 * Nat.card V ≤ 16 * (Nat.card (Level O x) * Nat.card K) := by omega
   rw [Module.natCard_eq_pow_finrank (K := K) (V := V),
     show finrank K V = finrank K V - 1 + 1 by omega,pow_succ,←mul_assoc,←mul_assoc] at b

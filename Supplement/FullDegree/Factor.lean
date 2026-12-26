@@ -20,7 +20,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 
 variable (P : Pair O)
 local notation "R" => P.part.rest
-variable [Finite V] [Finite K] (hi : 11 ≤ finrank K V) (h : ¬ Flat O)
+variable [Finite V] [Finite K] (hi : 9 ≤ finrank K V) (h : ¬ Flat O)
   {Z : Type u} [CommGroup Z] (χ : group P →* Z)
 include hi h
 

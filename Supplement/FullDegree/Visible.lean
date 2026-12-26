@@ -21,7 +21,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 
 variable (P : Pair O)
 local notation "R" => P.part.rest
-variable [Finite V] [Finite K] (hi : 11 ≤ finrank K V)
+variable [Finite V] [Finite K] (hi : 9 ≤ finrank K V)
 include hi
 
 theorem visible : ∃ g : group P, g.val ∉ Subgroup.center (Recognition.Derived O) := by
@@ -30,7 +30,7 @@ theorem visible : ∃ g : group P, g.val ∉ Subgroup.center (Recognition.Derive
   obtain ⟨v,n⟩ := exists_ne (0 : R)
   obtain ⟨g,c,s⟩ := exists_param P hi v
   refine ⟨g,fun z => n ?_⟩
-  obtain ⟨a,e⟩ := ((separated O (by omega)).center_iff_scalar g.val).mp z
+  obtain ⟨a,e⟩ := ((separated O hi).center_iff_scalar g.val).mp z
   have p := s.fixes P.uu (O.B.flip_zero (left P v))
   have u : a = 1 := smul_left_injective K (nz_u P)
     ((e P.u).symm.trans (p.trans (one_smul K _).symm))

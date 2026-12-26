@@ -43,7 +43,7 @@ theorem count_chart {n : ℕ} (m : 3 ≤ n) (C : Chart O n) {X : Type w} [Finite
     (ρ : Projectivization (fullGroup O) →* Equiv.Perm X) (k : Function.Injective ρ) :
     let l := n-2
     let q := Nat.card K
-    (q^l-1)*q*q^l ≤ Nat.card X := by
+    ((q^l-1)*q+1)*q^l ≤ Nat.card X := by
   letI := Implementer.finiteLinear K V
   let a : Fin n := ⟨0,by omega⟩
   have d : Nat.card (ExceptAt a) = n-1 := by rw [except_card,Nat.card_fin]
@@ -69,7 +69,7 @@ theorem count {X : Type w} [Finite X]
     let q := Nat.card K
     (q^l-1)*q*q^l ≤ Nat.card X := by
   obtain ⟨C⟩ := PolarIndex.chart O ((finrank K V-1)/2) (by omega)
-  exact count_chart hi (by omega) C ρ k
+  exact (Nat.mul_le_mul_right _ (Nat.le_succ _)).trans (count_chart hi (by omega) C ρ k)
 
 theorem lower {X : Type w} [Finite X]
     (ρ : Projectivization (fullGroup O) →* Equiv.Perm X) (k : Function.Injective ρ) :
