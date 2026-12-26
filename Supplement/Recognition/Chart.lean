@@ -45,11 +45,11 @@ theorem chart_extends (P : Pair O) {U : Submodule K V}
     ((perp O.B U).add_mem k ((perp O.B U).smul_mem a h))⟩
   exact fun n => one_ne_zero ((chart_unit P r a).symm.trans (O.B.flip_zero (h _ n)))
 
-theorem many_extensions [Finite K] [Finite V] (O : Model K V) (hi : 17 ≤ finrank K V)
-    (U : Submodule K V) (d : ℕ) (hd : finrank K U ≤ d) (small : d ≤ 2) :
-    ∃ f : Fin (Nat.card K ^ (finrank K V - (d+2))) ↪ V, ∀ i, Extends O U (f i) := by
+theorem chart_family [Finite K] [Finite V] {U : Submodule K V} (d : ℕ)
+    (hd : finrank K U ≤ d) (P : Pair O) (h : P.u ∈ perp O.B U) (k : P.v ∈ perp O.B U) :
+    ∃ f : Fin (Nat.card K ^ (finrank K V - (d+2))) ↪ V,
+      ∀ i, Extends O U (f i) ∧ O.B (f i) P.u = 1 := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
-  obtain ⟨P,h,k⟩ := spare O U (by omega)
   let L := U ⊔ plane K P.u P.v
   let W := perp O.B L
   have a (z : W) : O.B z.val P.u = 0 :=
@@ -70,8 +70,15 @@ theorem many_extensions [Finite K] [Finite V] (O : Model K V) (hi : 17 ≤ finra
     rw [Fintype.card_fin,←Nat.card_eq_fintype_card,Module.natCard_eq_pow_finrank (K := K) (V := W)]
     exact Nat.pow_le_pow_right Nat.card_pos bound
   obtain ⟨l⟩ := Function.Embedding.nonempty_of_card_le card
-  refine ⟨l.trans ⟨j,i⟩,fun v => ?_⟩
+  refine ⟨l.trans ⟨j,i⟩,fun v => ⟨?_,chart_unit P (a (l v)) _⟩⟩
   exact chart_extends P h k (fun _ m => (l v).property _ (Submodule.mem_sup_left m))
     (a (l v)) (s (l v))
+
+theorem many_extensions [Finite K] [Finite V] (O : Model K V) (hi : 11 ≤ finrank K V)
+    (U : Submodule K V) (d : ℕ) (hd : finrank K U ≤ d) (small : d ≤ 2) :
+    ∃ f : Fin (Nat.card K ^ (finrank K V - (d+2))) ↪ V, ∀ i, Extends O U (f i) := by
+  obtain ⟨P,h,k⟩ := spare O U (by omega)
+  obtain ⟨f,r⟩ := chart_family d hd P h k
+  exact ⟨f,fun i => (r i).1⟩
 
 end QIso.Supplement.Recognition

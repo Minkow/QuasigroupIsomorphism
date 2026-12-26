@@ -17,7 +17,7 @@ namespace QIso.Supplement.Outer
 open Module Submodule Subgroup Polar Isometry
 universe v
 variable {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
-  (O : Model K V) (hi : 17 ≤ finrank K V)
+  (O : Model K V) (hi : 11 ≤ finrank K V)
 include hi
 
 theorem invariant_zero (δ : V →+ K)

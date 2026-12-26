@@ -20,7 +20,7 @@ open Polar
 
 variable [Finite V] [Finite K] {J : Subgroup (V ≃ₗ[K] V)}
 
-theorem all_realized (r : Classical K V J) (hi : 17 ≤ finrank K V) :
+theorem all_realized (r : Classical K V J) (hi : 11 ≤ finrank K V) :
     ∀ a, Realizes (⁅J,J⁆ : Subgroup _).subtype a := by
   obtain ⟨p,hp⟩ := CharP.exists K
   letI := hp
@@ -44,7 +44,7 @@ theorem linear_order [Nontrivial V] (T : Subgroup (V ≃ₗ[K] V)) (h : ∀ a, R
   letI := Implementer.finiteLinear K V
   exact (graph_cost _ h).trans (Nat.mul_le_mul_left _ ((field_units T).trans (matrix_order T)))
 
-variable (O : Model K V) (hi : 17 ≤ finrank K V)
+variable (O : Model K V) (hi : 11 ≤ finrank K V)
 include hi
 
 theorem similitudes :

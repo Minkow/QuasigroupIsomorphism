@@ -1,4 +1,4 @@
-import Supplement.Normalizer.Transport
+import Supplement.IsometryPerfect
 
 /-!
 # A common support for small isometries

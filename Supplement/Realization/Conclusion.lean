@@ -19,7 +19,7 @@ variable {K V W : Type v} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup W] [Module K W]
 open Subgroup
 variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p]
-  (hi : 17 ≤ finrank K V)
+  (hi : 11 ≤ finrank K V)
 include p hi
 
 theorem polar_case (O : Model K V) (s : Family)

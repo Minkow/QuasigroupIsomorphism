@@ -42,8 +42,8 @@ theorem Collineation.symm {f : PolarPoint O ≃ PolarPoint D} (h : Collineation 
   rw [h,f.apply_symm_apply,f.apply_symm_apply]
 
 variable {C : Cover (Derived O) G} {E : Cover (Derived D) G} {f : PolarPoint O ≃ PolarPoint D}
-  [Finite K] [Finite V] (hi : 17 ≤ finrank K V)
-  [Finite L] [Finite W] (hj : 17 ≤ finrank L W)
+  [Finite K] [Finite V] (hi : 11 ≤ finrank K V)
+  [Finite L] [Finite W] (hj : 11 ≤ finrank L W)
 
 include hi hj in
 theorem orth_forward (m : Matches (polarAction C) (polarAction E) f)

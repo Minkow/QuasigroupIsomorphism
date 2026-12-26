@@ -120,7 +120,7 @@ theorem opposite_formula [Finite V] [Finite K] (X : PolarPoint O) :
     Module.natCard_eq_pow_finrank (K := K) (V := Rest P),rest_rank]
 
 theorem Collineation.dim {L W : Type w} [Field L] [AddCommGroup W] [Module L W] {D : Model L W}
-    [Finite K] [Finite V] [Finite L] [Finite W] (hi : 17 ≤ finrank K V) (hj : 17 ≤ finrank L W)
+    [Finite K] [Finite V] [Finite L] [Finite W] (hi : 11 ≤ finrank K V) (hj : 11 ≤ finrank L W)
     {f : PolarPoint O ≃ PolarPoint D} (h : Collineation f) : finrank K V = finrank L W := by
   obtain ⟨X⟩ := has_points hi O
   have e : Nat.card (Opposite X) = Nat.card (Opposite (f X)) :=

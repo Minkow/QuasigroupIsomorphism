@@ -1,6 +1,7 @@
 import Supplement.SparePlane
 import Supplement.ClassicalForms
 import Quasigroup.RankOne
+import Quasigroup.WittRestrict
 
 /-!
 # Vectors with prescribed pairings and rank-one transport
@@ -59,25 +60,38 @@ theorem move {x y : V} (b : O.B y y = O.B x x) (q : O.q y = O.q x)
   change z - c • (x-y) - z ∈ _
   exact mem_span_singleton.mpr ⟨-c,by rw [neg_smul]; abel⟩
 
-theorem realize [Finite K] (hi : 17 ≤ finrank K V) (U : Submodule K V)
-    (dim : finrank K U ≤ 6) (x : V) (f : Dual K V) :
+/-- Project the representative away from the spare plane. The plane is
+chosen only against the constraints, before the representative is known. -/
+theorem realize [Finite K] (hi : 11 ≤ finrank K V) (U : Submodule K V)
+    (dim : finrank K U ≤ 4) (x : V) (f : Dual K V) :
     ∃ y ∉ U, O.B y y = O.B x x ∧ O.q y = O.q x ∧ ∀ t ∈ U, O.B y t = f t := by
+  obtain ⟨P,hu,hv⟩ := spare O U (by omega)
   obtain ⟨w,rfl⟩ := represents O.B f
-  let L := U ⊔ K ∙ w
-  obtain ⟨P,hu,hv⟩ := spare O L (by
-    have h : finrank K L ≤ finrank K U + 1 := grow U w
-    omega)
-  have hw : w ∈ L := Submodule.mem_sup_right (mem_span_singleton_self w)
-  obtain ⟨c,b,q⟩ := correct_norm O P w (hu w hw) (hv w hw) x
-  refine ⟨w + (P.v + c • P.u),?_,b,q,?_⟩
+  let z := (P.project w).val
+  have r := (P.part.orth _).mp (P.project w).property
+  have a : O.B P.u z = 0 := by
+    have e := r (1,0)
+    change O.B ((1 : K) • P.u + (0 : K) • P.v) z = 0 at e
+    rwa [one_smul,zero_smul,add_zero] at e
+  have d : O.B P.v z = 0 := by
+    have e := r (0,1)
+    change O.B ((0 : K) • P.u + (1 : K) • P.v) z = 0 at e
+    rwa [one_smul,zero_smul,zero_add] at e
+  obtain ⟨c,b,q⟩ := correct_norm O P z a d x
+  refine ⟨z + (P.v + c • P.u),?_,b,q,?_⟩
   · intro m
-    have t := O.B.flip_zero (hu _ (Submodule.mem_sup_left m))
-    rw [O.B.add_left,O.B.flip_zero (hu w hw),O.B.add_left,P.vu,O.B.scale_left,P.uu,
+    have t := O.B.flip_zero (hu _ m)
+    rw [O.B.add_left,O.B.flip_zero a,O.B.add_left,P.vu,O.B.scale_left,P.uu,
       mul_zero,add_zero,zero_add] at t
     exact one_ne_zero t
   intro t ht
-  have m : t ∈ L := Submodule.mem_sup_left ht
-  rw [O.B.add_left,O.B.add_left,hv t m,O.B.scale_left,hu t m,mul_zero,add_zero,add_zero]
-  rfl
+  rw [O.B.add_left,O.B.add_left,hv t ht,O.B.scale_left,hu t ht,mul_zero,add_zero,add_zero]
+  have e := P.recover w
+  rw [P.part.apply] at e
+  change (P.read w).1 • P.u + (P.read w).2 • P.v + z = w at e
+  change O.B z t = O.B w t
+  nth_rw 1 [←e]
+  rw [O.B.add_left,O.B.add_left,O.B.scale_left,O.B.scale_left,hu t ht,hv t ht,
+    mul_zero,mul_zero,add_zero,zero_add]
 
 end QIso.Supplement.Isometry

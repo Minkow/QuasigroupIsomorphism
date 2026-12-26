@@ -13,10 +13,10 @@ namespace QIso.Supplement.Recognition
 open Module Submodule Polar Isometry
 universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
-  [Finite K] [Finite V] (hi : 17 ≤ finrank K V) {O : Model K V}
+  [Finite K] [Finite V] (hi : 11 ≤ finrank K V) {O : Model K V}
   {x z : V}
 include hi in
-theorem extend_singular (O : Model K V) (U : Submodule K V) (d : finrank K U ≤ 6) :
+theorem extend_singular (O : Model K V) (U : Submodule K V) (d : finrank K U ≤ 4) :
     ∃ z, Extends O U z := by
   obtain ⟨z,n,b,q,t⟩ := realize O hi U d 0 0
   exact ⟨z,n,⟨b.trans (origin O).1,q.trans (origin O).2⟩,t⟩

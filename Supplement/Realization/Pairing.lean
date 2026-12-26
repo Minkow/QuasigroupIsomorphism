@@ -16,10 +16,10 @@ open Module Submodule Polar Isometry Recognition
 universe u v
 variable {K V W : Type v} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup W] [Module K W]
-  [Finite V] [Finite K] {O : Model K V} {hi : 17 ≤ finrank K V}
+  [Finite V] [Finite K] {O : Model K V} {hi : 11 ≤ finrank K V}
   {f : JoinMap (polar O hi) (polar O hi)} {x y : V}
 
-theorem polar_join {e : PolarPoint O ≃ PolarPoint O} (hi : 17 ≤ finrank K V)
+theorem polar_join {e : PolarPoint O ≃ PolarPoint O} (hi : 11 ≤ finrank K V)
     (h : Collineation e) (X Y Z : PolarPoint O) : Joined X Y Z ↔ Joined (e X) (e Y) (e Z) :=
   Joined.vector.trans ((h.between hi hi X Y Z).trans Joined.vector.symm)
 

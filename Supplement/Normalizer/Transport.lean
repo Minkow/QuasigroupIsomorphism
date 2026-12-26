@@ -1,4 +1,4 @@
-import Supplement.IsometryPerfect
+import Supplement.MoveOne
 
 /-!
 # Matching one vector while fixing a small subspace
@@ -13,17 +13,22 @@ namespace QIso.Supplement.Isometry
 open Module Submodule Polar
 universe v
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
-  [Finite K] [Finite V] (O : Model K V) (hi : 17 ≤ finrank K V)
+  [Finite K] [Finite V] (O : Model K V) (hi : 11 ≤ finrank K V)
+
+/-- A single displacement has image in one line. -/
+def Step (g : fullGroup O) := ∃ u : V, ∀ z, g.val z - z ∈ (K ∙ u : Submodule K V)
+
+def steps := Subgroup.closure {g : fullGroup O | Step O g}
 
 include hi in
-theorem match_subspace {W : Submodule K V} (hd : finrank K W ≤ 3) {x y : V}
+theorem match_steps {W : Submodule K V} (hd : finrank K W ≤ 2) {x y : V}
     (nx : x ∉ W) (ny : y ∉ W)
     (b : O.B y y = O.B x x) (q : O.q y = O.q x) (k : ∀ w ∈ W, O.B y w = O.B x w) :
-    ∃ g : fullGroup O, (∀ w ∈ W, g.val w = w) ∧ g.val x = y := by
+    ∃ g : fullGroup O, g ∈ steps O ∧ (∀ w ∈ W, g.val w = w) ∧ g.val x = y := by
   let L := W ⊔ K ∙ y
   have lw : W ≤ L := le_sup_left
   have ly : y ∈ L := Submodule.mem_sup_right (mem_span_singleton_self y)
-  have ld : finrank K L ≤ 4 := (grow W y).trans (by omega)
+  have ld : finrank K L ≤ 3 := (grow W y).trans (by omega)
   obtain ⟨f,fw,fx⟩ := LinearMap.exists_extend_of_notMem ((O.B.right x).comp W.subtype)
     nx (O.B x x + 1)
   obtain ⟨r,away,rb,rq,fr⟩ := realize O hi (L ⊔ K ∙ x) (by have := grow L x; omega) x f
@@ -46,16 +51,27 @@ theorem match_subspace {W : Submodule K V} (hd : finrank K W ≤ 3) {x y : V}
   have sy : O.B s y ≠ O.B y y := by rw [sl y ly,hy]; simp
   have sw (w : V) (mw : w ∈ W) : O.B s w = O.B y w :=
     (sl _ (lw mw)).trans (DFunLike.congr_fun hw ⟨_,mw⟩)
-  obtain ⟨a,ha,ax,aw,_⟩ := move O rb rq rx
-  obtain ⟨c,hc,cr,cw,_⟩ := move O ((sb.trans b).trans rb.symm) ((sq.trans q).trans rq.symm) sr
-  obtain ⟨d,hd,dy,dw,_⟩ := move O sb sq sy
-  refine ⟨(⟨d,hd⟩ : fullGroup O)⁻¹ * ⟨c,hc⟩ * ⟨a,ha⟩,?_,?_⟩
+  obtain ⟨a,ha,ax,aw,sa⟩ := move O rb rq rx
+  obtain ⟨c,hc,cr,cw,sc⟩ := move O ((sb.trans b).trans rb.symm) ((sq.trans q).trans rq.symm) sr
+  obtain ⟨d,hd,dy,dw,sd⟩ := move O sb sq sy
+  refine ⟨(⟨d,hd⟩ : fullGroup O)⁻¹ * ⟨c,hc⟩ * ⟨a,ha⟩,?_,?_,?_⟩
+  · have m (g : fullGroup O) (h : Step O g) : g ∈ steps O := Subgroup.subset_closure h
+    exact (steps O).mul_mem ((steps O).mul_mem ((steps O).inv_mem (m _ ⟨_,sd⟩))
+      (m _ ⟨_,sc⟩)) (m _ ⟨_,sa⟩)
   · intro w m
     change d.symm (c (a w)) = w
     rw [aw _ (rw' w m),cw _ (((sw w m).trans (k w m)).trans (rw' w m).symm),
       d.symm_apply_eq,dw _ (sw w m)]
   change d.symm (c (a x)) = y
   rw [ax,cr,d.symm_apply_eq,dy]
+
+include hi in
+theorem match_subspace {W : Submodule K V} (hd : finrank K W ≤ 2) {x y : V}
+    (nx : x ∉ W) (ny : y ∉ W)
+    (b : O.B y y = O.B x x) (q : O.q y = O.q x) (k : ∀ w ∈ W, O.B y w = O.B x w) :
+    ∃ g : fullGroup O, (∀ w ∈ W, g.val w = w) ∧ g.val x = y := by
+  obtain ⟨g,_,p,t⟩ := match_steps O hi hd nx ny b q k
+  exact ⟨g,p,t⟩
 
 include hi in
 theorem match_fixed {w x y : V}

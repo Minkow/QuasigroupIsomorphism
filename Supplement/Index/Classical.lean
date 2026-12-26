@@ -57,7 +57,7 @@ theorem model_bound (r : Classical K V J) (hi : 17 ≤ finrank K V)
   subst J
   have d := Isometric.lower (by omega) ρ k
   have a : finrank K V ≤ max 18 (finrank K V) := le_max_right _ _
-  have b := (polar_order O hi r).trans (Nat.pow_le_pow_right Nat.card_pos
+  have b := (polar_order O (by omega) r).trans (Nat.pow_le_pow_right Nat.card_pos
     (Nat.add_le_add_right (Nat.mul_le_mul a (Nat.add_le_add_right a 1)) 4))
   exact ⟨degree_large (by omega : 5 ≤ max 2 (finrank K V - 6)) q d,
     polar_log (le_max_left _ _) q (Isometric.gain hi ρ k) b Nat.card_pos⟩
