@@ -43,7 +43,7 @@ def ordinary (K V : Type v) [Field K] [AddCommGroup V] [Module K V] [Finite V]
     obtain ⟨x,n⟩ := outside (U := U) (by omega)
     exact Or.inl ⟨x,n,trivial,le_top⟩
 
-def polar [Finite K] [Finite V] (O : Model K V) (hi : 35 < finrank K V) : Cone K V where
+def polar [Finite K] [Finite V] (O : Model K V) (hi : 17 ≤ finrank K V) : Cone K V where
   P := Singular O
   near x := LinearMap.ker (O.B.right x)
   zero := origin O

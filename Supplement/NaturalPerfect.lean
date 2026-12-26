@@ -64,7 +64,7 @@ theorem special_derived (high : 2 < finrank K V) :
   special_derived_of (Or.inl high)
 
 theorem Natural.perfect {T : Subgroup (V ≃ₗ[K] V)} (h : Natural T)
-    (high : 35 < finrank K V) : Perfect (⊤ : Subgroup T) := by
+    (high : 17 ≤ finrank K V) : Perfect (⊤ : Subgroup T) := by
   rcases h with lin|⟨O,t⟩
   · rw [lin]
     exact perfect_subgroup (special_perfect (by omega))

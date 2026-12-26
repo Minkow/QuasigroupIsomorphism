@@ -21,11 +21,11 @@ theorem inside (O : Model K V) : Derived O ≤ fullGroup O :=
     (fullGroup O).mul_mem ((fullGroup O).mul_mem ((fullGroup O).mul_mem a b)
       ((fullGroup O).inv_mem a)) ((fullGroup O).inv_mem b)
 
-variable [Finite K] [Finite V] (O : Model K V) (hi : 35 < finrank K V)
+variable [Finite K] [Finite V] (O : Model K V) (hi : 17 ≤ finrank K V)
 include hi
 
 theorem cancel_copy (g : fullGroup O) (m : Small g.val) {U : Submodule K V}
-    (d : finrank K U ≤ 12) : ∃ t : Derived O, ∀ x ∈ U, t.val x = g.val x := by
+    (d : finrank K U ≤ 4) : ∃ t : Derived O, ∀ x ∈ U, t.val x = g.val x := by
   obtain ⟨u,v,s⟩ := m
   obtain ⟨e,he,hu,hv⟩ := relocate_two O hi d u v
   let a : fullGroup O := ⟨e,he⟩
@@ -48,7 +48,7 @@ theorem mimic (g : fullGroup O) (x y z : V) :
   induction m using Subgroup.closure_induction generalizing x y z with
   | mem g h =>
     let W := plane K x y
-    have d : finrank K (W ⊔ K ∙ z : Submodule K V) ≤ 12 :=
+    have d : finrank K (W ⊔ K ∙ z : Submodule K V) ≤ 4 :=
       (grow W z).trans (by have : finrank K W ≤ 2 := plane_size K x y; omega)
     obtain ⟨t,k⟩ := cancel_copy O hi g h d
     exact ⟨t,k _ (Submodule.mem_sup_left (Submodule.mem_sup_left (mem_span_singleton_self _))),

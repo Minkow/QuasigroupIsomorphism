@@ -23,9 +23,9 @@ def Separates (T : Subgroup (V ≃ₗ[K] V)) : Prop :=
 namespace Isometry
 
 theorem two_dim [Finite V] (K : Type v) [Field K] [Module K V] (x y : V) :
-    finrank K (plane K x y) ≤ 12 := (plane_size K x y).trans (by decide)
+    finrank K (plane K x y) ≤ 4 := (plane_size K x y).trans (by decide)
 
-theorem separated [Finite V] [Finite K] (O : Model K V) (high : 35 < finrank K V) :
+theorem separated [Finite V] [Finite K] (O : Model K V) (high : 17 ≤ finrank K V) :
     Separates (⁅fullGroup O,fullGroup O⁆ : Subgroup _) := by
   intro x _ y ne
   let U := plane K x y

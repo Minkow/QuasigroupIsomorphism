@@ -69,23 +69,4 @@ theorem Columns.bound (h : Columns A) (add : ∀ w i, AdditiveLabel (A w i)) (s 
   rw [←except_card i,←Nat.card_fun]
   exact Nat.card_le_card_of_injective _ inj
 
-theorem double_bound (h : Columns A) (c : Cross A B) (add : ∀ w i, AdditiveLabel (A w i))
-    (s : Active A) : Nat.card K ^ ((Nat.card I - 1)*2) ≤ Nat.card W := by
-  obtain ⟨w,i,t,p⟩ := s
-  obtain ⟨e,l,_,k⟩ := (h.vary i).encode _ _ _ w (add w i) ⟨t,p⟩
-  let F := ExceptAt i → K
-  have a (v : F) : A (e v) i t ≠ 1 := by rw [show A (e v) i = A w i from l v]; exact p
-  choose f _ g q using fun v : F => (c.vary i).encode _ _ _ (e v) (add (e v) i) ⟨t,a v⟩
-  let z : F × F → W := fun u => f u.1 u.2
-  have inj : Function.Injective z := by
-    rintro ⟨u,x⟩ ⟨v,y⟩ eq
-    change f u x = f v y at eq
-    have b := (g u x).symm.trans ((congrArg A eq).trans (g v y))
-    have r : u = v := k (by dsimp; rw [b])
-    subst v
-    have d : x = y := q u (by dsimp; rw [eq])
-    rw [d]
-  rw [←except_card i,pow_mul,sq,←Nat.card_fun,←Nat.card_prod]
-  exact Nat.card_le_card_of_injective _ inj
-
 end QIso.Supplement.Index

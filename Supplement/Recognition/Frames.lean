@@ -56,7 +56,7 @@ theorem Extends.image (h : Extends O (plane K x y) z) (g : fullGroup O)
   rw [g.property.1]
   exact h.orth y (Submodule.mem_sup_right (mem_span_singleton_self _))
 
-variable [Finite K] [Finite V] (hi : 35 < finrank K V)
+variable [Finite K] [Finite V] (hi : 17 ≤ finrank K V)
 include hi
 
 theorem sing_one (n : x ≠ 0) (m : a ≠ 0) (s : Singular O x) (t : Singular O a) :

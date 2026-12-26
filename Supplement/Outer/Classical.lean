@@ -17,7 +17,7 @@ namespace QIso.Supplement.Outer
 open Module Subgroup Polar
 universe v
 variable {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
-  {J : Subgroup (V ≃ₗ[K] V)} (r : Classical K V J) (hi : 35 < finrank K V)
+  {J : Subgroup (V ≃ₗ[K] V)} (r : Classical K V J) (hi : 17 ≤ finrank K V)
 include r hi
 
 theorem realizations (p : ℕ) [Fact p.Prime] [CharP K p] :

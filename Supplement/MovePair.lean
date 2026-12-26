@@ -23,7 +23,7 @@ theorem boundary_value {w : V} (h : w = 0 ∨ w ∉ U) (z : V) :
   obtain ⟨f,a,b⟩ := LinearMap.exists_extend_of_notMem (0 : U →ₗ[K] K) e (O.B z w)
   exact ⟨f,fun t m => DFunLike.congr_fun a ⟨t,m⟩,b⟩
 
-variable [Finite V] [Finite K] (hi : 35 < finrank K V) (cap : finrank K U ≤ 12)
+variable [Finite V] [Finite K] (hi : 17 ≤ finrank K V) (cap : finrank K U ≤ 4)
 include hi cap
 
 theorem relocate {w x : V} (hw : w = 0 ∨ w ∉ U) (ne : x ∉ (K ∙ w : Submodule K V)) :

@@ -60,7 +60,7 @@ theorem sub (e : Column r R y v x t) (f : Column r R y v w l) : Column r R y v (
   abel
 
 theorem exists_value (v : V) (w : W) : ∃ t, Column r R y v w t := by
-  obtain ⟨a,b,c,i,j,k,rfl⟩ := Realization.polar_spans O r.high w
+  obtain ⟨a,b,c,i,j,k,rfl⟩ := Realization.polar_spans O (by have := r.high; omega) w
   exact ⟨_,sub u s (start u s v i) (add u s (start u s v j) (start u s v k))⟩
 
 theorem extend (h : Detects r R) (v : V) : ∃ F : W →+ V, ∀ w, Column r R y v w (F w) := by

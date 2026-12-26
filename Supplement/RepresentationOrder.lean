@@ -37,7 +37,7 @@ theorem ExtendedNatural.classical_quotient
         ((derived_inclusion e).trans (commutator_le_self _))
     have t : T ≤ quadraticGroup K O.q := by rw [same,k]; exact commutator_le_self _
     exact (O.reducible (by omega) t (extension_irreducible a b d sub)).elim
-  have perf := (real.natural hi).perfect hi
+  have perf := (real.natural (by omega)).perfect (by omega)
   rw [←same] at perf
   obtain ⟨f,t,k⟩ := compare_images α β q.perfect perf e (extension_injective b)
   have i : Function.Injective f := by

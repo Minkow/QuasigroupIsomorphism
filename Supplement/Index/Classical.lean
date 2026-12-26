@@ -44,7 +44,7 @@ theorem ordinary_bound (hi : 4 < finrank K V)
     (show 25 ≤ 3^4 by decide).trans (Nat.pow_le_pow_right (by decide) (by omega))
   exact ⟨lo.trans ((Nat.pow_le_pow_left t _).trans d),linear_log hi t d c Nat.card_pos⟩
 
-theorem model_bound (r : Classical K V J) (hi : 35 < finrank K V)
+theorem model_bound (r : Classical K V J) (hi : 17 ≤ finrank K V)
     (ρ : Projectivization J →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ bits (MulAut (Projectivization J)) ≤ budget (Nat.card X) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
@@ -55,9 +55,12 @@ theorem model_bound (r : Classical K V J) (hi : 35 < finrank K V)
   · subst J
     exact ordinary_bound (by omega : 4 < finrank K V) ρ k
   subst J
-  have d := Isometric.degree hi ρ k
-  exact ⟨degree_large (by omega : 5 ≤ finrank K V - 8) q d,
-    polar_log hi q d (polar_order O hi r) Nat.card_pos⟩
+  have d := Isometric.lower (by omega) ρ k
+  have a : finrank K V ≤ max 18 (finrank K V) := le_max_right _ _
+  have b := (polar_order O hi r).trans (Nat.pow_le_pow_right Nat.card_pos
+    (Nat.add_le_add_right (Nat.mul_le_mul a (Nat.add_le_add_right a 1)) 4))
+  exact ⟨degree_large (by omega : 5 ≤ max 2 (finrank K V - 6)) q d,
+    polar_log (le_max_left _ _) q (Isometric.gain hi ρ k) b Nat.card_pos⟩
 
 end QIso.Supplement.Index
 
@@ -76,7 +79,7 @@ theorem LinearImage.order {T X : Type u} [Group T] [IsSimpleGroup T] [Finite X]
   rw [Nat.card_congr (MulAut.congr e).toEquiv]
   exact b
 
-theorem LargeClassical.order {T X : Type u} [Group T] [Finite X] (h : LargeClassical T)
+theorem ClassicalFrom.order {T X : Type u} [Group T] [Finite X] (h : ClassicalFrom 17 T)
     (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ bits (MulAut T) ≤ budget (Nat.card X) := by
   obtain ⟨K,V,_,_,_,_,_,J,r,m,⟨e⟩⟩ := h
@@ -84,5 +87,10 @@ theorem LargeClassical.order {T X : Type u} [Group T] [Finite X] (h : LargeClass
   unfold bits
   rw [Nat.card_congr (MulAut.congr e).toEquiv]
   exact b
+
+theorem LargeClassical.order {T X : Type u} [Group T] [Finite X] (h : LargeClassical T)
+    (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
+    25 ≤ Nat.card X ∧ bits (MulAut T) ≤ budget (Nat.card X) :=
+  ClassicalFrom.order (h.weaken (by decide)) ρ k
 
 end QIso.Supplement

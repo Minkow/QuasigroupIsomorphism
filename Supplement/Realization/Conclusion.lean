@@ -19,7 +19,7 @@ variable {K V W : Type v} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup W] [Module K W]
 open Subgroup
 variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p]
-  (hi : 35 < finrank K V)
+  (hi : 17 ≤ finrank K V)
 include p hi
 
 theorem polar_case (O : Model K V) (s : Family)
@@ -51,7 +51,7 @@ universe u v w
 
 theorem matrix_automorphisms (p : ℕ) [Fact p.Prime] : MatrixAutomorphismInput.{v} p := by
   intro K V _ _ _ _ _ _ J s hi r _
-  exact Realization.generators p hi r
+  exact Realization.generators p (by omega) r
 
 theorem projective_law (p : ℕ) [Fact p.Prime] : Tensor.Problem.NaturalAction.ProjectiveLaw.{u,v,w} p :=
   projective_of_rows p (recognize_rows p) (automorphisms_of_generators p (matrix_automorphisms p))

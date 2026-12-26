@@ -79,7 +79,7 @@ theorem roots [Finite K] [Finite W] [CharP K p] (c : Cover π p) (hi : 35 < finr
     Nonempty (Roots π p) := by
   have h (x y : W) : ∃ g, Arrow O x y → Above π p x y g := by
     by_cases b : Arrow O x y
-    · obtain ⟨r,e⟩ := derived_root hi b.fst b.snd b.orth
+    · obtain ⟨r,e⟩ := derived_root (by omega) b.fst b.snd b.orth
       obtain ⟨g,u,v⟩ := c.lift (project O r) (by rw [←map_pow,power p b (s := r) e,map_one])
       exact ⟨g,fun _ => ⟨v,r,u,e⟩⟩
     exact ⟨1,fun a => (b a).elim⟩

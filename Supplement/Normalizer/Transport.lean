@@ -13,7 +13,7 @@ namespace QIso.Supplement.Isometry
 open Module Submodule Polar
 universe v
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
-  [Finite K] [Finite V] (O : Model K V) (hi : 35 < finrank K V)
+  [Finite K] [Finite V] (O : Model K V) (hi : 17 ≤ finrank K V)
 
 include hi in
 theorem match_subspace {W : Submodule K V} (hd : finrank K W ≤ 3) {x y : V}

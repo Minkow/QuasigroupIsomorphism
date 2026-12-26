@@ -17,7 +17,7 @@ universe u
 
 def OrderInput : Prop :=
   ∀ (T : Type u) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ LargeClassical T →
+    (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 17 T →
       ∀ (J : Subgroup (MulAut T)) (h : ContainsInner J) (B : Subgroup J), IsCoatom B →
         ¬ (Primitive.inside h).range ≤ B → ComponentCost B.index (bits J)
 
@@ -28,7 +28,7 @@ theorem OrderInput.components (a : OrderInput.{u}) : ComponentInput.{u} := by
   by_cases l : SLImage T
   · rw [B.index_eq_card]
     exact l.order na J h f inj
-  by_cases c : LargeClassical T
+  by_cases c : ClassicalFrom 17 T
   · have b := c.order (f.comp (Primitive.inside h)) (inj.comp (inside_injective h na))
     rw [←B.index_eq_card] at b
     exact ⟨fun _ => (monotone Nat.card_pos J.card_le_card_group).trans b.2,

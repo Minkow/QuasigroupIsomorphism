@@ -35,8 +35,8 @@ theorem automorphisms_of_generators (p : ℕ) (generates : MatrixAutomorphismInp
     Automorphisms.{v} p := by
   intro K V _ _ _ _ _ _ J high kind simple
   obtain ⟨f,row⟩ := kind.row
-  have pe := (kind.natural high).perfect high
-  have s := kind.separates high
+  have pe := (kind.natural (by omega)).perfect (by omega)
+  have s := kind.separates (by omega)
   have all := realizes_of_generators (T := ⁅J,J⁆) (generates K V J f high row simple) (by
     intro β h
     rcases h with ⟨_,h⟩|⟨_,_,h⟩

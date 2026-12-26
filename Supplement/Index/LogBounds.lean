@@ -18,19 +18,31 @@ theorem degree_large {m : ℕ} (s : 5 ≤ m) (p : 2 ≤ q) (u : q^m ≤ d) : 25 
   exact (show 25 ≤ 2^5 by decide).trans ((Nat.pow_le_pow_right (by decide) s).trans
     ((Nat.pow_le_pow_left p m).trans u))
 
-theorem polar_log (h : 35 < n) (p : 2 ≤ q) (u : q^(n-8) ≤ d)
+theorem polar_log (h : 18 ≤ n) (p : 2 ≤ q) (u : 7*q^(n-5) ≤ 8*d)
     (c : a^2 ≤ q^(n*(n+1)+4)) (v : 0 < a) : lg a ≤ budget d := by
   have z := one_bit p
-  have t := power_cost (by omega) u
-  rw [Nat.cast_sub (by omega : 8 ≤ n),Nat.cast_ofNat] at t
+  have b : (18:ℝ) ≤ n := by exact_mod_cast h
+  have s : 8*((n:ℝ)*(n+1)+4) ≤ (4*n-21)*(4*n-17) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr b) (show 0 ≤ (n:ℝ)-2 by linarith)]
   have r := monotone (pow_pos v _) c
   rw [lg_pow,lg_pow,Nat.cast_add,Nat.cast_mul,Nat.cast_add] at r
   push_cast at r
-  have b : (36:ℝ) ≤ n := by exact_mod_cast h
-  have s : (n:ℝ)*(n+1)+4 ≤ 2*(n-8)*(n-7) := by nlinarith
-  have k := mul_le_mul_of_nonneg_left z (show 0 ≤ (n:ℝ)-8 by linarith)
-  have w := mul_le_mul t (show (n:ℝ)-7 ≤ 1+lg d by linarith)
-    (by linarith) (by nlinarith)
+  have k := floor_bits (n := 7^4) (k := 11) (by decide)
+  rw [lg_pow] at k
+  have pos : 0 < 7*q^(n-5) := by positivity
+  have dp : 0 < d := by omega
+  have t := monotone pos u
+  rw [lg_mul (by decide) (by positivity),lg_mul (by decide) dp,lg_pow,
+    Nat.cast_sub (by omega : 5 ≤ n)] at t
+  have scale : lg 8 = 3 := by
+    rw [show (8:ℕ) = 2^3 by decide,lg_pow,show lg 2 = 1 by simp [lg]]
+    norm_num
+  rw [scale] at t
+  push_cast at t k
+  have lo : (4*(n:ℝ)-21)*lg q ≤ 4*lg d := by linarith
+  have x := mul_le_mul_of_nonneg_left z (show 0 ≤ 4*(n:ℝ)-21 by linarith)
+  have w := mul_le_mul lo (show 4*(n:ℝ)-17 ≤ 4*(1+lg d) by linarith)
+    (by linarith) (by linarith)
   unfold budget
   linarith [mul_le_mul_of_nonneg_right s (by linarith : 0 ≤ lg q)]
 

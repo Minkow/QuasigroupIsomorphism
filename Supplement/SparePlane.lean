@@ -1,4 +1,5 @@
 import Supplement.Perpendicular
+import Supplement.PolarIndex.Plane
 import Quasigroup.WittDifference
 
 /-!
@@ -34,11 +35,10 @@ def restriction (W : Submodule K V) (r : Regular O.B W) : Model K W where
     obtain ⟨s,p,q⟩ := O.extra m
     exact ⟨s,fun a x => p a x.val,fun x y => q x.val y.val⟩
 
-theorem spare [Finite V] [Finite K] (U : Submodule K V) (d : 2 * finrank K U + 5 ≤ finrank K V) :
+theorem spare [Finite V] [Finite K] (U : Submodule K V) (d : 2 * finrank K U + 3 ≤ finrank K V) :
     ∃ P : Pair O, P.u ∈ perp O.B U ∧ P.v ∈ perp O.B U := by
   obtain ⟨W,le,r,b⟩ := regular_part O.B U
-  letI : FiniteDimensional K W := Module.Finite.of_finite
-  obtain ⟨t⟩ := (restriction O W r).pair (by omega)
+  obtain ⟨t⟩ := PolarIndex.pair (restriction O W r) (by omega)
   exact ⟨⟨t.u.val,t.v.val,t.uu,t.vv,t.vu,t.qu,t.qv⟩,le t.u.property,le t.v.property⟩
 
 theorem size_line (K : Type v) [Field K] [Module K V] (x : V) :

@@ -84,7 +84,7 @@ theorem unitary_width [Finite K] (m : O.marked = false)
 
 theorem Collineation.family_eq {L W : Type w} [Field L] [AddCommGroup W] [Module L W]
     {D : Model L W} [Finite K] [Finite V] [Finite L] [Finite W]
-    (hi : 35 < finrank K V) (hj : 35 < finrank L W)
+    (hi : 17 ≤ finrank K V) (hj : 17 ≤ finrank L W)
     {f : PolarPoint O ≃ PolarPoint D} (h : Collineation f) : family O = family D := by
   have k : Half O ↔ Half D := ⟨h.half hi hj,h.symm.half hj hi⟩
   unfold family

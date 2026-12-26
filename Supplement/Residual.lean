@@ -17,10 +17,17 @@ namespace QIso.Supplement
 open Subgroup Module
 universe u v
 
-def LargeClassical (G : Type v) [Group G] : Prop :=
+def ClassicalFrom (r : ℕ) (G : Type v) [Group G] : Prop :=
   ∃ (K V : Type v) (_ : Field K) (_ : Finite K) (_ : AddCommGroup V)
     (_ : Module K V) (_ : Finite V) (J : Subgroup (V ≃ₗ[K] V)),
-    Classical K V J ∧ 35 < finrank K V ∧ Nonempty (G ≃* Projectivization J)
+    Classical K V J ∧ r ≤ finrank K V ∧ Nonempty (G ≃* Projectivization J)
+
+def LargeClassical (G : Type v) [Group G] : Prop := ClassicalFrom 36 G
+
+theorem ClassicalFrom.weaken {G : Type v} [Group G] {r s : ℕ}
+    (c : ClassicalFrom r G) (h : s ≤ r) : ClassicalFrom s G := by
+  obtain ⟨K,V,_,_,_,_,_,J,k,t,e⟩ := c
+  exact ⟨K,V,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,J,k,h.trans t,e⟩
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
@@ -29,7 +36,7 @@ def PairInput : Prop :=
 
 def SchreierInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ LargeClassical G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ ClassicalFrom 17 G →
       IsSolvable (Factors.Out G)
 
 theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃* H)
@@ -60,6 +67,11 @@ theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   · exact r.pair
   exact a G na (fun n w => h ⟨n,w⟩) c r
 
+theorem ClassicalFrom.solvable {G : Type v} [Group G] (c : ClassicalFrom 17 G) :
+    IsSolvable (Factors.Out G) := by
+  obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
+  exact Outer.transport e.symm (Outer.classical_solvable r hi)
+
 theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   intro G _ _ _ na
   by_cases h : ∃ n, Factors.Alternating G n
@@ -67,9 +79,8 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
     exact Outer.transport e.symm (AltAction.solvable (I := Fin n) (by rwa [Fintype.card_fin]))
   by_cases sl : SLImage G
   · exact sl.solvable na
-  by_cases c : LargeClassical G
-  · obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
-    exact Outer.transport e.symm (Outer.classical_solvable r hi)
+  by_cases c : ClassicalFrom 17 G
+  · exact c.solvable
   exact a G na (fun n w => h ⟨n,w⟩) sl c
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=

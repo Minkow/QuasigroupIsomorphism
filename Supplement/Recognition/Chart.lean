@@ -45,7 +45,7 @@ theorem chart_extends (P : Pair O) {U : Submodule K V}
     ((perp O.B U).add_mem k ((perp O.B U).smul_mem a h))⟩
   exact fun n => one_ne_zero ((chart_unit P r a).symm.trans (O.B.flip_zero (h _ n)))
 
-theorem many_extensions [Finite K] [Finite V] (O : Model K V) (hi : 35 < finrank K V)
+theorem many_extensions [Finite K] [Finite V] (O : Model K V) (hi : 17 ≤ finrank K V)
     (U : Submodule K V) (d : ℕ) (hd : finrank K U ≤ d) (small : d ≤ 2) :
     ∃ f : Fin (Nat.card K ^ (finrank K V - (d+2))) ↪ V, ∀ i, Extends O U (f i) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite

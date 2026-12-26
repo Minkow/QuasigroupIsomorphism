@@ -68,11 +68,11 @@ theorem kernel_all [Finite K] [Finite W] (e : F w = 0) (k : Singular O a) (t : O
 theorem inj [Finite K] [Finite W] (n : ∃ w, F w ≠ 0) : Function.Injective F := by
   apply (injective_iff_map_eq_zero _).mpr
   intro w e
-  apply Realization.separates_vectors (O := O) r.high
+  apply Realization.separates_vectors (O := O) (by have := r.high; omega)
   intro a s
   by_contra t
   obtain ⟨z,m⟩ := n
-  obtain ⟨x,y,b,c,d,i,rfl⟩ := Realization.polar_spans O r.high z
+  obtain ⟨x,y,b,c,d,i,rfl⟩ := Realization.polar_spans O (by have := r.high; omega) z
   apply m
   rw [map_sub,map_add,f.kernel_all e s.good t c,f.kernel_all e s.good t d,
     f.kernel_all e s.good t i,zero_add,sub_zero]

@@ -16,7 +16,7 @@ namespace QIso.Supplement.Recognition
 open Module Submodule Polar Isometry
 universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
-  [Finite K] [Finite V] (hi : 35 < finrank K V) {O : Model K V}
+  [Finite K] [Finite V] (hi : 17 ≤ finrank K V) {O : Model K V}
   {U : Submodule K V} {A : Subgroup (Derived O)} {x y z : V}
 
 omit [Finite K] [Finite V] in

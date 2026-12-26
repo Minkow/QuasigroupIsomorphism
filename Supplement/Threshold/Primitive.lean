@@ -42,7 +42,7 @@ theorem primitive_of_automorphisms (p : ℕ) [Fact p.Prime]
       (Nat.pow_le_pow_left (h.trans (Nat.pow_le_pow_left size 19)) 2))
     rw [←pow_mul,←pow_add] at l
     exact price.not_ge l
-  have a := Threshold.choice p input q faith lin d dim order strict
+  have a := Threshold.choice p two input q faith lin d dim order strict
   have index : R.index ≤ p^(5*Q.a) := by
     rw [←card]
     apply Nat.le_of_mul_le_mul_right _ (Nat.card_pos (α := R))

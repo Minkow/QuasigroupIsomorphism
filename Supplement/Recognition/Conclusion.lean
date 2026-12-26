@@ -18,7 +18,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {L W : Type w} [Field L] [AddCommGroup W] [Module L W]
   [Finite K] [Finite V] [Finite L] [Finite W]
   (p : ℕ) [Fact p.Prime] [CharP K p] [CharP L p]
-  (hi : 35 < finrank K V) (hj : 35 < finrank L W)
+  (hi : 17 ≤ finrank K V) (hj : 17 ≤ finrank L W)
 include p hi hj
 
 theorem polar_equivalence {O : Model K V} {D : Model L W}
@@ -68,6 +68,6 @@ universe v w
 
 theorem recognize_rows (p : ℕ) [Fact p.Prime] : RowIdentification.{v,w} p := by
   intro K V _ _ _ _ _ _ J f L W _ _ _ _ _ _ A g hi hj r s _ _ e
-  exact Recognition.identify p hi hj r s e.some
+  exact Recognition.identify p (by omega) (by omega) r s e.some
 
 end QIso.Supplement

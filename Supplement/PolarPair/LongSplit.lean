@@ -51,7 +51,7 @@ theorem extract_long [Finite V] (a : Long O x d g)
 theorem short_derived [Finite V] [Finite K] (hi : 35 < finrank K V)
     (s : Singular O x) (u : Singular O y) (v : O.B x y = 0) :
     HasShort (Recognition.Derived O) O x y := by
-  obtain ⟨g,a⟩ := derived_root hi s u v
+  obtain ⟨g,a⟩ := derived_root (by omega) s u v
   exact ⟨g,g.property,a⟩
 
 theorem long_derived [Finite V] [Finite K] (hi : 35 < finrank K V)

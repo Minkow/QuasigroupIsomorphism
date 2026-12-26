@@ -25,7 +25,7 @@ theorem first_vector (P : Pair O) {x : V} (n : x ≠ 0) :
     unfold y
     rw [zero_add,O.B.add_left,P.vu,O.B.scale_left,P.uu,mul_zero,add_zero]
   have ny : y ≠ 0 := fun t => zero_ne_one ((O.B.zero_left _).symm.trans (t ▸ e))
-  obtain ⟨g,_,gy⟩ := match_fixed O hi (w := 0) (x := x) (y := y)
+  obtain ⟨g,_,gy⟩ := match_fixed O (by omega) (w := 0) (x := x) (y := y)
     (by rwa [span_zero_singleton,mem_bot]) (by rwa [span_zero_singleton,mem_bot]) b q (by simp)
   refine ⟨g,?_,gy.symm ▸ e⟩
   rw [gy,show y = c • P.u + (1 : K) • P.v by simp [y,add_comm]]
@@ -85,7 +85,7 @@ theorem universal_support :
   · obtain ⟨c,e⟩ := mem_span_singleton.mp d
     exact ⟨g,gx,e ▸ U.smul_mem c gx⟩
   obtain ⟨z,hz,nz,c,q,h⟩ := second_vector O P Q a b _ (g.val y) t k
-  obtain ⟨r,fix,hit⟩ := match_fixed O hi d nz c q h
+  obtain ⟨r,fix,hit⟩ := match_fixed O (by omega) d nz c q h
   exact ⟨r*g,show r.val (g.val x) ∈ U from fix.symm ▸ gx,
     show r.val (g.val y) ∈ U from hit.symm ▸ hz⟩
 

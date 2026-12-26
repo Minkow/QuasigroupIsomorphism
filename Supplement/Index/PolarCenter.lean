@@ -17,7 +17,7 @@ universe u w
 variable {K V : Type u} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z : V} {I : Type} {b c d : Bool} {i j k : I}
 namespace Axes
-variable (D : Axes O I) [Finite K] [Finite V] (hi : 35 < finrank K V)
+variable (D : Axes O I) [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
 
 omit [Finite K] [Finite V] in
 theorem perp (b : Bool) (i : I) (t : K) : O.B D.x (t • D.v b i) = 0 := by

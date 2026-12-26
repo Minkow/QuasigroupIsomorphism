@@ -88,7 +88,7 @@ theorem natural [Finite K] [Finite W] [Nontrivial V] [Nontrivial G]
   obtain ⟨f,m,a⟩ := match_group k h i
   have full : Function.Surjective f := by
     apply MonoidHom.range_eq_top.mp
-    apply Corners.whole (π := project O) _ (Isometry.perfect O r.high)
+    apply Corners.whole (π := project O) _ (Isometry.perfect O (by have := r.high; omega))
     · intro z _
       obtain ⟨g,rfl⟩ := r.cover.onto z
       exact ⟨_,⟨g,rfl⟩,(m g).symm⟩

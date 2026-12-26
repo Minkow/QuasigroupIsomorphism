@@ -1,4 +1,5 @@
 import Supplement.Index.Labels
+import Supplement.Index.Return
 
 /-!
 # Degree bound for paired coordinates
@@ -45,9 +46,9 @@ theorem Paired.cross (h : Paired R) (b : Bool) :
   exact funext fun k => funext fun s => t.single (p _ _ (Or.inl d) (Or.inl d) s)
 
 attribute [local instance] finiteHom
-theorem degree [Finite G] [Finite X] [Nontrivial I] [Finite I]
+theorem degree [Finite K] [Finite G] [Finite X] [Nontrivial I] [Finite I]
     (l : Laws R) (z : Central R) (p : Paired R) (m : Moves R X) :
-    Nat.card K ^ ((Nat.card I-1)*2) ≤ Nat.card X := by
+    (Nat.card K ^ (Nat.card I-1) - 1) * Nat.card K * Nat.card K ^ (Nat.card I-1) ≤ Nat.card X := by
   obtain ⟨Z,_,_,c,b,s⟩ := supported R z m
   have a : Active (label R false (X := X) (Z := Z)) := by
     cases b with

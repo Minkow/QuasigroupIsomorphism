@@ -59,8 +59,8 @@ theorem move {x y : V} (b : O.B y y = O.B x x) (q : O.q y = O.q x)
   change z - c • (x-y) - z ∈ _
   exact mem_span_singleton.mpr ⟨-c,by rw [neg_smul]; abel⟩
 
-theorem realize [Finite K] (hi : 35 < finrank K V) (U : Submodule K V)
-    (dim : finrank K U ≤ 14) (x : V) (f : Dual K V) :
+theorem realize [Finite K] (hi : 17 ≤ finrank K V) (U : Submodule K V)
+    (dim : finrank K U ≤ 6) (x : V) (f : Dual K V) :
     ∃ y ∉ U, O.B y y = O.B x x ∧ O.q y = O.q x ∧ ∀ t ∈ U, O.B y t = f t := by
   obtain ⟨w,rfl⟩ := represents O.B f
   let L := U ⊔ K ∙ w

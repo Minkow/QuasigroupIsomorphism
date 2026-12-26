@@ -75,13 +75,13 @@ theorem ExtendedNatural.descend {p : ℕ} [Fact p.Prime] {ρ : G →* AddAut V}
   have nat : Natural T := by
     rcases kind with kind|⟨O,odd⟩
     · rw [same]
-      exact kind.natural big
+      exact kind.natural (by omega)
     have sub : α.range ≤ β.range :=
       (perfect_range α q.perfect).symm.le.trans
         ((derived_inclusion e).trans (commutator_le_self _))
     have t : T ≤ quadraticGroup K O.q := by rw [same,odd]; exact commutator_le_self _
     exact (O.reducible (by omega) t (extension_irreducible a b d sub)).elim
-  obtain ⟨φ,u,onto,hit⟩ := scalar_descent a b d lin (nat.unit p (by omega)) q.perfect (nat.perfect big) e
+  obtain ⟨φ,u,onto,hit⟩ := scalar_descent a b d lin (nat.unit p (by omega)) q.perfect (nat.perfect (by omega)) e
   exact ⟨K,W,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,
     inferInstance,T,φ,u,nat,B.dimension.trans A.dimension.symm,onto,hit⟩
 

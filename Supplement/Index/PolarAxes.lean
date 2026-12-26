@@ -43,14 +43,14 @@ theorem axes {n : ℕ} (C : Chart O n) (a : Fin n) : Nonempty (Axes O (ExceptAt 
     cases b <;> cases c <;> simp [v,FE,EF,FF,EE,eta_ne] at s ⊢ <;> exact s
 
 namespace Axes
-variable (D : Axes O I) [Finite K] [Finite V] (hi : 35 < finrank K V)
+variable (D : Axes O I) [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
 
 include hi in
 theorem exists_root (b : Bool) (i : I) (t : K) :
     ∃ g : Recognition.Derived O, Short O D.x (t • D.v b i) g.val :=
   derived_root hi D.sing ((D.good b i).scale t) (by rw [O.B.scale,D.orth,mul_zero])
 
-def root (hi : 35 < finrank K V) (b : Bool) (i : I) (t : K) : Recognition.Derived O :=
+def root (hi : 7 ≤ finrank K V) (b : Bool) (i : I) (t : K) : Recognition.Derived O :=
   (D.exists_root hi b i t).choose
 
 theorem short (b : Bool) (i : I) (t : K) :

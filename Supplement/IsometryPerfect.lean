@@ -43,7 +43,7 @@ theorem conjugate_small (m : Small g.val) (a : fullGroup O) : Small (a*g*a⁻¹)
 
 variable [Finite K] [Finite V]
 
-theorem displace (high : 35 < finrank K V) (m : Small g.val)
+theorem displace (high : 17 ≤ finrank K V) (m : Small g.val)
     (h k : fullGroup O) (n : Small h.val) (r : Small k.val) :
     ∃ b : fullGroup O, Commute (b*g*b⁻¹) h ∧ Commute (b*g*b⁻¹) k := by
   obtain ⟨u,v,s⟩ := m
@@ -51,7 +51,7 @@ theorem displace (high : 35 < finrank K V) (m : Small g.val)
   obtain ⟨z,w,d⟩ := r
   letI : FiniteDimensional K V := Module.Finite.of_finite
   let U := plane K x y ⊔ plane K z w
-  have bound : finrank K U ≤ 12 := by
+  have bound : finrank K U ≤ 4 := by
     have l := (finrank_add_le_finrank_add_finrank (plane K x y) (plane K z w)).trans
       (Nat.add_le_add (plane_size K x y) (plane_size K z w))
     exact l.trans (by decide)
@@ -61,7 +61,7 @@ theorem displace (high : 35 < finrank K V) (m : Small g.val)
   exact ⟨b,commute _ _ (fun l i => p l _ (Submodule.mem_sup_left (t i))),
     commute _ _ (fun l i => p l _ (Submodule.mem_sup_right (d i)))⟩
 
-theorem perfect (O : Model K V) (high : 35 < finrank K V) :
+theorem perfect (O : Model K V) (high : 17 ≤ finrank K V) :
     Perfect (⊤ : Subgroup (⁅fullGroup O,fullGroup O⁆ : Subgroup _)) := by
   apply perfect_derived_subgroup
   apply perfect_derived (generates O)

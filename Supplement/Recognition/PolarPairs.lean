@@ -62,7 +62,7 @@ theorem opposite (X : PolarPoint O) : ∃ Y, ¬ Orth X Y := by
   refine ⟨Y,fun h => one_ne_zero (e.symm.trans ?_)⟩
   exact (orth_rep n X.nz (Point.ofVec_mem K n (show Singular O _ from ⟨t,q⟩)) X.mem).mp h.flip
 
-variable [Finite K] [Finite V] (hi : 35 < finrank K V) {G : Type u} [Group G]
+variable [Finite K] [Finite V] (hi : 17 ≤ finrank K V) {G : Type u} [Group G]
   (C : Cover (Derived O) G)
 include hi
 

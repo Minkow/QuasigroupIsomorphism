@@ -23,13 +23,13 @@ def AutOrderInput (p : ℕ) : Prop :=
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] (ρ : G →* AddAut V)
     (q : Quasi G), Function.Injective ρ → (∀ g (c : D) x, ρ g (c • x) = c • ρ g x) →
     Dense ρ D → 40 ≤ finrank D V → (∀ l, ¬ Factors.Alternating (G ⧸ center G) l) →
-    ¬ SLImage (G ⧸ center G) → ¬ LargeClassical (G ⧸ center G) →
+    ¬ SLImage (G ⧸ center G) → ¬ ClassicalFrom 7 (G ⧸ center G) →
     (letI := q.simple; ¬ Threshold.Test (G ⧸ center G)) →
     Nat.card (MulAut (G ⧸ center G)) * Nat.card Dˣ ≤ Nat.card V ^ 40
 
 def SimpleOrderInput : Prop :=
   ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ n, ¬ Factors.Alternating T n) → ¬ SLImage T → ¬ LargeClassical T → Threshold.Test T
+    (∀ n, ¬ Factors.Alternating T n) → ¬ SLImage T → ¬ ClassicalFrom 7 T → Threshold.Test T
 
 theorem SimpleOrderInput.bound (a : SimpleOrderInput.{v}) (p : ℕ) : AutOrderInput.{v} p := by
   intro G D V _ _ _ _ _ _ _ _ _ ρ q _ _ _ _ alt sl cl t
@@ -43,7 +43,9 @@ theorem LinearOrderInput.aut {p : ℕ} (a : LinearOrderInput.{v} p) (two : Facto
   have na := Factors.PrimeBridge.nonabelian q
   have old : ¬ OrderTest (G ⧸ center G) :=
     fun e => t ((Threshold.square_of_order e).test two na)
-  have b := a G D V ρ q inj lin d (by omega) alt sl cl old
+  have big : ¬ LargeClassical (G ⧸ center G) :=
+    fun c => cl (ClassicalFrom.weaken c (by decide))
+  have b := a G D V ρ q inj lin d (by omega) alt sl big old
   have c := (Index.aut_two two na).trans (Nat.pow_le_pow_left
     ((Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective (center G))).trans b) 2)
   obtain ⟨x,n⟩ := exists_ne (0 : V)
