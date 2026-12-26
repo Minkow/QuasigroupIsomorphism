@@ -18,30 +18,30 @@ theorem degree_large {m : ℕ} (s : 5 ≤ m) (p : 2 ≤ q) (u : q^m ≤ d) : 25 
   exact (show 25 ≤ 2^5 by decide).trans ((Nat.pow_le_pow_right (by decide) s).trans
     ((Nat.pow_le_pow_left p m).trans u))
 
-theorem polar_log (h : 18 ≤ n) (p : 2 ≤ q) (u : 7*q^(n-5) ≤ 8*d)
+theorem polar_log (h : 11 ≤ n) (p : 2 ≤ q) (u : 15*q^(n-3) ≤ 16*d)
     (c : a^2 ≤ q^(n*(n+1)+4)) (v : 0 < a) : lg a ≤ budget d := by
   have z := one_bit p
-  have b : (18:ℝ) ≤ n := by exact_mod_cast h
-  have s : 8*((n:ℝ)*(n+1)+4) ≤ (4*n-21)*(4*n-17) := by
-    nlinarith [mul_nonneg (sub_nonneg.mpr b) (show 0 ≤ (n:ℝ)-2 by linarith)]
+  have b : (11:ℝ) ≤ n := by exact_mod_cast h
+  have s : 32*((n:ℝ)*(n+1)+4) ≤ (8*n-25)*(8*n-17) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr b) (show 0 ≤ 2*(n:ℝ)-1 by linarith)]
   have r := monotone (pow_pos v _) c
   rw [lg_pow,lg_pow,Nat.cast_add,Nat.cast_mul,Nat.cast_add] at r
   push_cast at r
-  have k := floor_bits (n := 7^4) (k := 11) (by decide)
+  have k := floor_bits (n := 15^8) (k := 31) (by decide)
   rw [lg_pow] at k
-  have pos : 0 < 7*q^(n-5) := by positivity
+  have pos : 0 < 15*q^(n-3) := by positivity
   have dp : 0 < d := by omega
   have t := monotone pos u
   rw [lg_mul (by decide) (by positivity),lg_mul (by decide) dp,lg_pow,
-    Nat.cast_sub (by omega : 5 ≤ n)] at t
-  have scale : lg 8 = 3 := by
-    rw [show (8:ℕ) = 2^3 by decide,lg_pow,show lg 2 = 1 by simp [lg]]
+    Nat.cast_sub (by omega : 3 ≤ n)] at t
+  have scale : lg 16 = 4 := by
+    rw [show (16:ℕ) = 2^4 by decide,lg_pow,show lg 2 = 1 by simp [lg]]
     norm_num
   rw [scale] at t
   push_cast at t k
-  have lo : (4*(n:ℝ)-21)*lg q ≤ 4*lg d := by linarith
-  have x := mul_le_mul_of_nonneg_left z (show 0 ≤ 4*(n:ℝ)-21 by linarith)
-  have w := mul_le_mul lo (show 4*(n:ℝ)-17 ≤ 4*(1+lg d) by linarith)
+  have lo : (8*(n:ℝ)-25)*lg q ≤ 8*lg d := by linarith
+  have x := mul_le_mul_of_nonneg_left z (show 0 ≤ 8*(n:ℝ)-25 by linarith)
+  have w := mul_le_mul lo (show 8*(n:ℝ)-17 ≤ 8*(1+lg d) by linarith)
     (by linarith) (by linarith)
   unfold budget
   linarith [mul_le_mul_of_nonneg_right s (by linarith : 0 ≤ lg q)]

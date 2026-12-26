@@ -76,18 +76,25 @@ theorem detects (χ : closure S →* Z) (nz : χ ≠ 1) :
   subst v
   exact m
 
-theorem transport (g : G) (d : ∀ a ∈ S, g * a * g⁻¹ ∈ closure S)
-    (χ : Support (closure S) X Z) :
-    ∃ ψ : Support (closure S) X Z, ∀ (a b : closure S), g * a.val * g⁻¹ = b.val →
+theorem pull {H : Subgroup G} (g : G) (d : ∀ a ∈ H, g * a * g⁻¹ ∈ H)
+    (χ : Support H X Z) :
+    ∃ ψ : Support H X Z, ∀ (a b : H), g * a.val * g⁻¹ = b.val →
       ψ.val a = χ.val b := by
   let c := (MulAut.conj g).toMonoidHom
-  have l : closure S ≤ (closure S).comap c := (closure_le _).mpr fun a e => d a e
-  let f := (c.comp (closure S).subtype).codRestrict (closure S) (fun a => l a.property)
+  let f := (c.comp H.subtype).codRestrict H (fun a => d _ a.property)
   obtain ⟨x,h⟩ := χ.property
   refine ⟨⟨χ.val.comp f,g⁻¹ • x,?_⟩,fun a b z => congrArg χ.val (show f a = b from Subtype.ext z)⟩
   intro a m
   apply h (x := f a)
   change (g * a.val * g⁻¹) • x = x
   rw [mul_smul,mul_smul,show a.val • g⁻¹ • x = g⁻¹ • x from m,smul_inv_smul]
+
+theorem transport (g : G) (d : ∀ a ∈ S, g * a * g⁻¹ ∈ closure S)
+    (χ : Support (closure S) X Z) :
+    ∃ ψ : Support (closure S) X Z, ∀ (a b : closure S), g * a.val * g⁻¹ = b.val →
+      ψ.val a = χ.val b := by
+  have l : closure S ≤ (closure S).comap (MulAut.conj g).toMonoidHom :=
+    (closure_le _).mpr fun a e => d a e
+  exact pull (H := closure S) g (fun _ e => l e) χ
 
 end QIso.Supplement.Index

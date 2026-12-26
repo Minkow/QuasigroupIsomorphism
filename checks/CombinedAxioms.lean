@@ -55,7 +55,7 @@ example {T X : Type v} [Group T] [Finite X] (c : LargeClassical T)
     (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ Factors.bits (MulAut T) ≤ Primitive.budget (Nat.card X) :=
   c.order ρ k
-example {T X : Type v} [Group T] [Finite X] (c : ClassicalFrom 17 T)
+example {T X : Type v} [Group T] [Finite X] (c : ClassicalFrom 11 T)
     (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ Factors.bits (MulAut T) ≤ Primitive.budget (Nat.card X) :=
   c.order ρ k
@@ -102,7 +102,7 @@ example (a : SchreierInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G →
     ¬ ClassicalFrom 11 G → IsSolvable (Factors.Out G) := a G
 example (a : OrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
-    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 17 T →
+    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 11 T →
       ∀ (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J) (B : Subgroup J), IsCoatom B →
         ¬ (Primitive.inside h).range ≤ B → Primitive.ComponentCost B.index (Factors.bits J) := a T
 example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
@@ -525,7 +525,14 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     (linQuot ++ ordinary ++ shortCosts ++ projectiveLine) (retired ++ external)
   let sizes := ordinary ++ [`QIso.Supplement.Index.support_bound, `QIso.Supplement.Index.character_count,
     `QIso.Supplement.Index.find, `QIso.Supplement.Index.two_of_set, `QIso.Supplement.Index.transport,
-    `QIso.Supplement.Index.Isometric.gain, `QIso.Supplement.Index.Isometric.lower,
+    `QIso.Supplement.FullDegree.gain, `QIso.Supplement.FullDegree.split,
+    `QIso.Supplement.FullDegree.nonflat, `QIso.Supplement.FullDegree.visible,
+    `QIso.Supplement.FullDegree.orbit, `QIso.Supplement.FullDegree.lower,
+    `QIso.Supplement.FullDegree.cover, `QIso.Supplement.FullDegree.coefficient,
+    `QIso.Supplement.FullDegree.central_commutator, `QIso.Supplement.FullDegree.dual,
+    `QIso.Supplement.FullDegree.reach, `QIso.Supplement.FullDegree.class_two,
+    `QIso.Supplement.FullDegree.exists_param, `QIso.Supplement.Index.Isometric.count_chart,
+    `QIso.Supplement.Index.Isometric.lower,
     `QIso.Supplement.Index.Isometric.count, `QIso.Supplement.PolarIndex.null,
     `QIso.Supplement.PolarIndex.pair, `QIso.Supplement.PolarIndex.chart,
     `QIso.Supplement.Index.Columns.return_pivot, `QIso.Supplement.Index.Cross.lift_row, `QIso.Supplement.Index.Isometric.Axes.paired,
@@ -711,7 +718,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS polar outer groups from dimension 11, generation and actions from dimension 17 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS polar actions and outer groups from dimension 11, generation from dimension 17 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
