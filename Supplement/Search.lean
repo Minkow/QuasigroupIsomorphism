@@ -1,15 +1,13 @@
 import Quasigroup.RebuiltConclusion
 import Supplement.SmallIndexProof
-import Supplement.Recognition.Conclusion
-import Supplement.AutomorphismGenerators
+import Supplement.Realization.Conclusion
 
 /-!
 # From finite group inputs to the frozen search specification
 
-The hypotheses are explicit parameters. In particular, a proof of the
-two representation laws from this list does not prove the classification
-inputs themselves. The conclusion is exactly the operation count and
-correctness assertion of the original search.
+The projective law is proved without external parameters. The primitive
+law uses the small-base alternatives and two-generation. The search also
+uses the primitive permutation bound and the Schreier hypothesis.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -21,14 +19,12 @@ structure Inputs : Prop where
   pair : Factors.PairGeneration.{v}
   schreier : Factors.Schreier.{v}
   smallBase : ∀ p : ℕ, [Fact p.Prime] → SmallBaseInput.{v} p
-  automorphisms : ∀ p : ℕ, [Fact p.Prime] → MatrixAutomorphismInput.{v} p
 
 namespace Inputs
 
 theorem representations (h : Inputs.{v}) : Tensor.Problem.ClassicalFacts.{v,v,v} 40 where
   primitive p _ := primitive_of_classification p h.pair (h.smallBase p)
-  graphs p _ := projective_of_rows p (recognize_rows p)
-    (automorphisms_of_generators p (h.automorphisms p))
+  graphs p _ := projective_law p
 
 theorem laws (h : Inputs.{v}) : KnownBoard.Laws.{v} 40 :=
   ⟨h.representations,h.permutation,h.pair,h.schreier⟩

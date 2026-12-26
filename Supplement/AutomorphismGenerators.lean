@@ -2,12 +2,11 @@ import Supplement.FormDual
 import Supplement.ProjectiveLaw
 
 /-!
-# The remaining external input for automorphisms
+# A matrix generator criterion for automorphisms
 
-This is the matrix generator consequence of the classical automorphism
-theorem. The input concerns one nonabelian simple quotient, in a
-specified row, and contains no equivalence of additive or prime-field
-representations. Inverse transpose is expressed in dual coordinates.
+We use a condition on a single quotient in a specified row. It is
+proved in Realization.Conclusion. Inverse transpose is expressed in
+dual coordinates before passage to the prime field.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -24,21 +23,21 @@ def matrixGenerators {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
     (f = .linear ∧ ∃ b : Dual K V ≃ₗ[K] V,
       Induces (contragredient (⁅J,J⁆ : Subgroup _).subtype) (Coordinates.ofLinear b) β)}
 
-/-- An external classification input. The bound on dimension excludes
-both the exceptional symplectic graph action and triality. -/
+/-- The generator statement for the rows used by the reduction. The
+bound on dimension excludes the exceptional graph actions in low rank. -/
 def MatrixAutomorphismInput (p : ℕ) : Prop :=
   ∀ (K V : Type v) [Field K] [Finite K] [CharP K p] [AddCommGroup V] [Finite V]
     [Module K V] (J : Subgroup (V ≃ₗ[K] V)) (f : Family),
     35 < finrank K V → Row K V J f → SimpleImage J →
     Subgroup.closure (matrixGenerators J f) = ⊤
 
-theorem automorphisms_of_generators (p : ℕ) (external : MatrixAutomorphismInput.{v} p) :
+theorem automorphisms_of_generators (p : ℕ) (generates : MatrixAutomorphismInput.{v} p) :
     Automorphisms.{v} p := by
   intro K V _ _ _ _ _ _ J high kind simple
   obtain ⟨f,row⟩ := kind.row
   have pe := (kind.natural high).perfect high
   have s := kind.separates high
-  have all := realizes_of_generators (T := ⁅J,J⁆) (external K V J f high row simple) (by
+  have all := realizes_of_generators (T := ⁅J,J⁆) (generates K V J f high row simple) (by
     intro β h
     rcases h with ⟨_,h⟩|⟨_,_,h⟩
     · exact Or.inl (h.lift pe)

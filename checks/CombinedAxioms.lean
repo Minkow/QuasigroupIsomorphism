@@ -8,15 +8,17 @@ generated names. Hypotheses of a theorem do not count as axioms.
 -/
 open Lean Elab Command
 
-/- Check the types of the five fields independently of the proof traversal. -/
+/- Check the types of the four fields independently of the proof traversal. -/
 section
 open QIso QIso.Supplement
-universe v w
+universe u v w
+example (p : ℕ) [Fact p.Prime] : Tensor.Problem.NaturalAction.ProjectiveLaw.{u,v,w} p :=
+  projective_law p
+example (p : ℕ) [Fact p.Prime] : MatrixAutomorphismInput.{v} p := matrix_automorphisms p
 example (p : ℕ) [Fact p.Prime] : RowIdentification.{v,w} p := recognize_rows p
 example (size : Factors.PrimitiveSize.{v}) (two : Factors.PairGeneration.{v})
-    (out : Factors.Schreier.{v}) (base : ∀ p : ℕ, [Fact p.Prime] → SmallBaseInput.{v} p)
-    (aut : ∀ p : ℕ, [Fact p.Prime] → MatrixAutomorphismInput.{v} p) : Inputs.{v} :=
-  ⟨size,two,out,base,aut⟩
+    (out : Factors.Schreier.{v}) (base : ∀ p : ℕ, [Fact p.Prime] → SmallBaseInput.{v} p) :
+    Inputs.{v} := ⟨size,two,out,base⟩
 example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (base : SmallBaseInput.{v} p) :
     SmallIndexBound.{v} p := small_index p two base
 end
@@ -80,11 +82,26 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Recognition.Collineation.dim, `QIso.Supplement.Recognition.Collineation.half,
     `QIso.Supplement.Recognition.marked_half, `QIso.Supplement.Recognition.unitary_width,
     `QIso.Supplement.Recognition.alternating_width, `QIso.Supplement.Recognition.Collineation.family_eq]
-  let external := [`QIso.Supplement.SmallBaseInput, `QIso.Supplement.MatrixAutomorphismInput,
+  let external := [`QIso.Supplement.SmallBaseInput,
     `QIso.Factors.PrimitiveSize, `QIso.Factors.PairGeneration, `QIso.Factors.Schreier]
-  inspect `QIso.Supplement.recognize_rows true recognition (retired ++ external)
+  inspect `QIso.Supplement.recognize_rows true recognition (retired ++ external ++
+    [`QIso.Supplement.MatrixAutomorphismInput])
   inspect `QIso.Supplement.Recognition.identify true [`QIso.Supplement.Recognition.common_quotient]
     (external ++ [`QIso.Supplement.SimpleImage, `QIso.Supplement.RowIdentification])
+  let realization := [`QIso.Supplement.Realization.linear_case,
+    `QIso.Supplement.Realization.ordinary_joins, `QIso.Supplement.Realization.polar_case,
+    `QIso.Supplement.Realization.transpose_generator, `QIso.Supplement.Realization.dual_generated,
+    `QIso.Supplement.Realization.Lift.triangle, `QIso.Supplement.Realization.compare_choices,
+    `QIso.Supplement.Realization.compatible_sum, `QIso.Supplement.Realization.Lifted.on_line,
+    `QIso.Supplement.Realization.Lifted.field, `QIso.Supplement.Realization.level_connected,
+    `QIso.Supplement.Realization.pairing_rule, `QIso.Supplement.Realization.extend_lift,
+    `QIso.Supplement.Realization.Implements.induces]
+  inspect `QIso.Supplement.Realization.generators true realization
+    (external ++ [`QIso.Supplement.MatrixAutomorphismInput, `QIso.Supplement.SimpleImage])
+  let projective := recognition ++ realization ++ [`QIso.Supplement.recognize_rows,
+    `QIso.Supplement.matrix_automorphisms, `QIso.Supplement.Realization.generators,
+    `QIso.Supplement.projective_of_rows, `QIso.Supplement.automorphisms_of_generators]
+  inspect `QIso.Supplement.projective_law true projective (retired ++ external)
   let route := [`QIso.SourcePlan.plan, `QIso.Rebuilt.program, `QIso.FibreWindow.run]
   let colors := [`QIso.Supplement.Colors.rank, `QIso.Supplement.Colors.filterLeaf,
     `QIso.Supplement.Colors.access, `QIso.WideBoard.prepared]
@@ -98,8 +115,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Inputs.certified true (route ++ [
     `QIso.Supplement.Inputs.colored, `QIso.Supplement.Inputs.representations,
     `QIso.Supplement.small_index, `QIso.Supplement.primitive_of_classification,
-    `QIso.Supplement.projective_of_rows, `QIso.Supplement.recognize_rows,
-    `QIso.Supplement.automorphisms_of_generators,
+    `QIso.Supplement.projective_law, `QIso.Supplement.recognize_rows,
+    `QIso.Supplement.matrix_automorphisms,
     `QIso.Supplement.Colors.ordinary_correct, `QIso.Supplement.Colors.latin_correct,
     `QIso.Supplement.Trace.replay_reads, `QIso.Supplement.Trace.all_close,
     `QIso.Supplement.Trace.length_formula, `QIso.Supplement.Trace.menu_iff]) []
@@ -169,23 +186,24 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Colors.Tagged.answer, `QIso.Supplement.Colors.Tagged.aggregate]) omitRanks
   inspect `QIso.Supplement.Ranking.readTable false (active ++ filtered) (hidden ++ omitRanks)
   inspect `QIso.Supplement.Ranking.readSquare false (active ++ filtered) (hidden ++ omitRanks)
-  inspect `QIso.Supplement.Inputs.finiteColors true (normalizer ++ recognition ++ compiled ++ arrays ++ labels ++ [
+  inspect `QIso.Supplement.Inputs.finiteColors true (normalizer ++ projective ++ compiled ++ arrays ++
+    labels ++ [
     `QIso.Supplement.small_index, `QIso.Supplement.primitive_of_classification,
-    `QIso.Supplement.projective_of_rows, `QIso.Supplement.recognize_rows,
-    `QIso.Supplement.automorphisms_of_generators,
+    `QIso.Supplement.projective_law, `QIso.Supplement.recognize_rows,
+    `QIso.Supplement.matrix_automorphisms,
     `QIso.Supplement.Inputs.grids, `QIso.Supplement.Paper.bound_eq,
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) retired
-  IO.println "PATHS PASS normalizer and recognition proofs, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS normalizer, recognition and realization proofs, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
   let fields := getStructureFields env `QIso.Supplement.Inputs
-  unless fields == #[`permutation, `pair, `schreier, `smallBase, `automorphisms] do
+  unless fields == #[`permutation, `pair, `schreier, `smallBase] do
     throwError "Unexpected Inputs fields {fields}"
-  IO.println "INPUTS PASS permutation pair schreier smallBase automorphisms"
+  IO.println "INPUTS PASS permutation pair schreier smallBase"
   let mut items : Std.HashMap Name ConstantInfo := {}
   let mut all : Array Name := #[]
   let mut modules := 0
@@ -219,6 +237,9 @@ run_cmd do
 #print axioms QIso.Supplement.automorphisms_of_generators
 #print axioms QIso.Supplement.Recognition.identify
 #print axioms QIso.Supplement.recognize_rows
+#print axioms QIso.Supplement.Realization.generators
+#print axioms QIso.Supplement.matrix_automorphisms
+#print axioms QIso.Supplement.projective_law
 #print axioms QIso.Supplement.projective_of_rows
 #print axioms QIso.Supplement.Inputs.representations
 #print axioms QIso.Supplement.Inputs.concrete
