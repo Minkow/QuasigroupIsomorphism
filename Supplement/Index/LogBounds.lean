@@ -5,7 +5,7 @@ import Supplement.Primitive.Estimates
 
 For dimension at least five the binary estimate gives
 log₂ d ≥ n - 1/4. This pays for the graph automorphism even
-after counting field and linear actions separately.
+in the case of the smallest field.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -35,7 +35,7 @@ theorem polar_log (h : 35 < n) (p : 2 ≤ q) (u : q^(n-8) ≤ d)
   linarith [mul_le_mul_of_nonneg_right s (by linarith : 0 ≤ lg q)]
 
 theorem linear_log (h : 4 < n) (p : 3 ≤ q) (u : q^(n-1) ≤ d)
-    (c : a ≤ 2*q^(n^2+1)) (v : 0 < a) : lg a ≤ budget d := by
+    (c : a ≤ 2*q^(n^2)) (v : 0 < a) : lg a ≤ budget d := by
   have b : (5:ℝ) ≤ n := by exact_mod_cast h
   have z : 3 ≤ 2*lg q := by
     have t := floor_bits (n := q^2) (k := 3)
@@ -68,7 +68,7 @@ theorem binary_margin (h : 4 < n) (u : 2*(2^(n-1)-1) ≤ d) :
   linarith
 
 theorem binary_log (h : 4 < n) (u : 2*(2^(n-1)-1) ≤ d)
-    (c : a ≤ 2*2^(n^2+1)) (v : 0 < a) : lg a ≤ budget d := by
+    (c : a ≤ 2*2^(n^2)) (v : 0 < a) : lg a ≤ budget d := by
   have b : (5:ℝ) ≤ n := by exact_mod_cast h
   have r := monotone v c
   rw [lg_mul (by decide) (by positivity),lg_pow,show lg 2 = 1 by simp [lg]] at r

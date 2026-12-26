@@ -29,7 +29,7 @@ def PairInput : Prop :=
 
 def SchreierInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ LinearImage G → ¬ LargeClassical G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ LargeClassical G →
       IsSolvable (Factors.Out G)
 
 theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃* H)
@@ -65,7 +65,7 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   by_cases h : ∃ n, Factors.Alternating G n
   · obtain ⟨n,k,⟨e⟩⟩ := h
     exact Outer.transport e.symm (AltAction.solvable (I := Fin n) (by rwa [Fintype.card_fin]))
-  by_cases sl : LinearImage G
+  by_cases sl : SLImage G
   · exact sl.solvable na
   by_cases c : LargeClassical G
   · obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c

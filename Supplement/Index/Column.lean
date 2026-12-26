@@ -87,7 +87,7 @@ theorem room {U : Submodule K V} (d : finrank K U < finrank K (LinearMap.ker f))
     ((Submodule.finrank_mono inf_le_right).trans_lt d)
   exact ⟨v,a,fun h => b ⟨a,h⟩⟩
 
-variable [Finite K] (hi : 4 < finrank K V)
+variable [Finite K] (hi : 2 < finrank K V)
 
 include hi in
 theorem shear_inside (z : f u = 0) : shear u f z ∈ Special K V := by

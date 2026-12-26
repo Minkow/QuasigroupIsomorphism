@@ -4,8 +4,9 @@ import Supplement.Realization.Combinations
 # A common domain for ordinary and singular points
 
 A line is usable when its two generating vectors are related. In
-the polar case this means perpendicularity. The only dimension
-requirement here is the availability of auxiliary directions.
+the polar case this means perpendicularity. The ordinary case allows
+all joins. Thus independent triples can be used directly if no
+auxiliary direction outside their span is available.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -24,10 +25,11 @@ structure Cone (K V : Type v) [Field K] [AddCommGroup V] [Module K V] where
   add : ∀ {x y}, P x → P y → y ∈ near x → P (x+y)
   self : ∀ {x}, P x → x ∈ near x
   flip : ∀ {x y}, y ∈ near x → x ∈ near y
-  fresh : ∀ U : Submodule K V, finrank K U ≤ 4 → ∃ z ∉ U, P z ∧ U ≤ near z
+  fresh : ∀ U : Submodule K V, finrank K U ≤ 4 →
+    (∃ z ∉ U, P z ∧ U ≤ near z) ∨ (2 < finrank K U ∧ ∀ x y, y ∈ near x)
 
 def ordinary (K V : Type v) [Field K] [AddCommGroup V] [Module K V] [Finite V]
-    (hi : 4 < finrank K V) : Cone K V where
+    (hi : 2 < finrank K V) : Cone K V where
   P _ := True
   near _ := ⊤
   zero := trivial
@@ -36,8 +38,10 @@ def ordinary (K V : Type v) [Field K] [AddCommGroup V] [Module K V] [Finite V]
   self _ := trivial
   flip _ := trivial
   fresh U d := by
+    by_cases h : 2 < finrank K U
+    · exact Or.inr ⟨h,fun _ _ => trivial⟩
     obtain ⟨x,n⟩ := outside (U := U) (by omega)
-    exact ⟨x,n,trivial,le_top⟩
+    exact Or.inl ⟨x,n,trivial,le_top⟩
 
 def polar [Finite K] [Finite V] (O : Model K V) (hi : 35 < finrank K V) : Cone K V where
   P := Singular O
@@ -49,7 +53,7 @@ def polar [Finite K] [Finite V] (O : Model K V) (hi : 35 < finrank K V) : Cone K
   flip m := O.B.flip_zero m
   fresh U d := by
     obtain ⟨x,h⟩ := extend_singular hi O U (by omega)
-    exact ⟨x,h.out,h.good,fun _ m => h.orth _ m⟩
+    exact Or.inl ⟨x,h.out,h.good,fun _ m => h.orth _ m⟩
 
 abbrev Lines (S : Cone K V) := Point K S.P
 
@@ -88,7 +92,8 @@ theorem Fresh.edge {U : Submodule K V} (h : Fresh S U z) (v : Vertex S x) (m : x
     Edge S x z :=
   ⟨v,h.vertex,S.flip (h.2.2 m),fun e => h.1 (((span_singleton_le_iff_mem x U).mpr m) e)⟩
 
-theorem Cone.aux (S : Cone K V) (U : Submodule K V) (d : finrank K U ≤ 4) :
-    ∃ z, Fresh S U z := S.fresh U d
+theorem Cone.aux (S : Cone K V) (U : Submodule K V) (d : finrank K U ≤ 2) :
+    ∃ z, Fresh S U z :=
+  (S.fresh U (by omega)).resolve_right fun h => h.1.not_ge d
 
 end QIso.Supplement.Realization

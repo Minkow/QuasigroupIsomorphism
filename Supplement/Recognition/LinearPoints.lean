@@ -32,7 +32,7 @@ theorem line_size (X : OrdinaryPoint K V) : finrank K X.line = 1 := by
 
 abbrev lineGroup (X : OrdinaryPoint K V) := flagGroup (Special K V) (show X.line ≤ ⊤ from le_top)
 
-variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p] (hi : 4 < finrank K V)
+variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p] (hi : 2 < finrank K V)
 include hi
 
 omit [Finite K] in
@@ -43,32 +43,32 @@ theorem ordinary_nonempty : Nonempty (OrdinaryPoint K V) := by
 include p
 variable (C : Cover (Special K V) G)
 
-theorem ordinary_move (X Y : OrdinaryPoint K V) :
-    ∃ g : Special K V, g.val X.vec = Y.vec := by
-  obtain ⟨g,_,s⟩ := linear_match p hi (U := ⊥) (x := X.vec) (y := Y.vec)
-    (by rw [finrank_bot]; omega) (by rw [mem_bot]; exact X.nz) (by rw [mem_bot]; exact Y.nz)
-  exact ⟨g,s⟩
-
-theorem ordinary_transitive : Transitive (ordinaryAction C) := by
+omit hi in
+theorem ordinary_transitive (size : 2 < finrank K V ∨ 3 < Nat.card K) :
+    Transitive (ordinaryAction C) := by
   intro X Y
-  obtain ⟨g,e⟩ := ordinary_move p hi X Y
-  exact ⟨_,C.hit _ g X.nz X.mem (by rw [e]; exact Y.mem)⟩
+  obtain ⟨g,_,c,_,s⟩ := linear_match p size (U := ⊥) (x := X.vec) (y := Y.vec)
+    (by rw [mem_bot]; exact X.nz) (by rw [mem_bot]; exact Y.nz)
+  exact ⟨_,C.hit _ g X.nz X.mem (by rw [s]; exact Y.line.smul_mem c Y.mem)⟩
 
 theorem ordinary_doubly : Doubly (ordinaryAction C) := by
   intro X Y Z W h k
-  obtain ⟨g,gx⟩ := ordinary_move p hi X Z
+  obtain ⟨g,_,c,_,gx⟩ := linear_match p (Or.inl hi) (U := ⊥) (x := X.vec) (y := Z.vec)
+    (by rw [mem_bot]; exact X.nz) (by rw [mem_bot]; exact Z.nz)
+  have z : g.val X.vec ∈ Z.line := by rw [gx]; exact Z.line.smul_mem c Z.mem
   have n : g.val Y.vec ∉ Z.line := by
     intro m
     have a := C.hit (ordinary_admits K V) g Y.nz Y.mem m
-    have b := C.hit (ordinary_admits K V) g X.nz X.mem (Y := Z) (by rw [gx]; exact Z.mem)
+    have b := C.hit (ordinary_admits K V) g X.nz X.mem z
     exact h ((C.act _ _).injective (b.trans a.symm))
-  obtain ⟨r,fix,move⟩ := linear_match p hi ((line_size Z).le.trans (by decide)) n
-    (Point.distinct k.symm)
+  obtain ⟨r,fix,d,_,move⟩ := linear_match p (Or.inl hi) n (Point.distinct k.symm)
   refine ⟨_,C.hit _ (r*g) X.nz X.mem ?_,C.hit _ (r*g) Y.nz Y.mem ?_⟩
   · change r.val (g.val X.vec) ∈ Z.line
-    rw [gx,fix _ Z.mem]
-    exact Z.mem
-  exact move.symm ▸ W.mem
+    rw [fix _ z]
+    exact z
+  change r.val (g.val Y.vec) ∈ W.line
+  rw [move]
+  exact W.line.smul_mem d W.mem
 
 theorem line_witness (X : OrdinaryPoint K V) {U : Submodule K V} (l : X.line ≤ U)
     {y : V} (n : y ∉ U) : ∃ g : lineGroup X, g.val.val y ≠ y ∧ ∀ z ∈ U, g.val.val z = z := by

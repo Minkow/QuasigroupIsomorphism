@@ -24,7 +24,7 @@ variable {X : Type w} (ρ : Special K V →* Equiv.Perm X) (two : Nat.card K = 2
   [Finite X] (short : Nat.card X < 2*(2^(finrank K V - 1)-1))
 
 include short two in
-theorem impossible {a : LinearMap.ker f} (na : a ≠ 0) {x : X} (m : ρ (step hi a) x ≠ x) :
+theorem impossible {a : LinearMap.ker f} (na : a ≠ 0) {x : X} (m : ρ (step (weaken hi) a) x ≠ x) :
     False := by
   have lo := kernel_size f
   have k : a.val ≠ 0 := fun e => na (Subtype.ext e)
@@ -40,20 +40,32 @@ theorem impossible {a : LinearMap.ker f} (na : a ≠ 0) {x : X} (m : ρ (step hi
   let y : LinearMap.ker f := (-c) • (⟨v,hv⟩ : LinearMap.ker f)
   have fix : h.onKernel y + b = y := by
     apply Subtype.ext
-    change (step hi w).val ((-c) • v) + b.val = (-c) • v
+    change (step (weaken hi) w).val ((-c) • v) + b.val = (-c) • v
     rw [step_apply,map_smul,r,smul_eq_mul,mul_one,neg_smul c w.val,←s]
     change (-c) • v + -(c • a.val) + c • a.val = (-c) • v
     abel
-  have moves : ρ (step hi a) (ρ (step hi y) x) ≠ ρ (step hi y) x := by
+  have moves : ρ (step (weaken hi) a) (ρ (step (weaken hi) y) x) ≠ ρ (step (weaken hi) y) x := by
     intro z
     apply m
-    apply (ρ (step hi y)).injective
-    have comm : Commute (step hi y) (step hi a) := by
-      change step hi y * step hi a = step hi a * step hi y
+    apply (ρ (step (weaken hi) y)).injective
+    have comm : Commute (step (weaken hi) y) (step (weaken hi) a) := by
+      change step (weaken hi) y * step (weaken hi) a = step (weaken hi) a * step (weaken hi) y
       rw [←step_add,←step_add,add_comm]
     exact (DFunLike.congr_fun (comm.map ρ).eq x).trans z
   have u := common_axis hi ρ two short nl a.property t moves
   exact u ((affine hi ρ h e y).trans (by rw [fix]))
+
+theorem projective_lower (dim : 2 < finrank K V)
+    (π : Realization.LinearQuotient K V →* Equiv.Perm X) (faith : Function.Injective π) :
+    Nat.card K ^ (finrank K V - 1) ≤ Nat.card X := by
+  obtain ⟨v,n⟩ := outside (U := (⊥ : Submodule K V)) (by rw [finrank_bot]; omega)
+  obtain ⟨f,_,e⟩ := functional n
+  have nf : f ≠ 0 := by intro z; rw [z,LinearMap.zero_apply] at e; exact zero_ne_one e
+  let l := QuotientGroup.mk' (Subgroup.center (Special K V))
+  apply degree dim (π.comp l) _ nf
+  intro g h
+  have t : π (l g) = 1 := MonoidHom.mem_ker.mp h
+  exact (QuotientGroup.eq_one_iff g).mp (faith (t.trans (map_one _).symm))
 
 include hi in
 theorem bounds (faith : ρ.ker ≤ Subgroup.center (Special K V)) :
@@ -62,12 +74,12 @@ theorem bounds (faith : ρ.ker ≤ Subgroup.center (Special K V)) :
   obtain ⟨v,n⟩ := outside (U := (⊥ : Submodule K V)) (by rw [finrank_bot]; omega)
   obtain ⟨f,_,e⟩ := functional n
   have nf : f ≠ 0 := by intro z; rw [z,LinearMap.zero_apply] at e; exact zero_ne_one e
-  refine ⟨degree hi ρ faith nf,fun z => le_of_not_gt fun s => ?_⟩
+  refine ⟨degree (weaken hi) ρ faith nf,fun z => le_of_not_gt fun s => ?_⟩
   letI : FiniteDimensional K (LinearMap.ker f) := Module.Finite.of_finite
   have lo := kernel_size f
   letI : Nontrivial (LinearMap.ker f) := finrank_pos_iff.mp (by omega : 0 < finrank K (LinearMap.ker f))
   obtain ⟨a,na⟩ := exists_ne (0 : LinearMap.ker f)
-  obtain ⟨x,m⟩ := visible hi ρ faith nf na
+  obtain ⟨x,m⟩ := visible (weaken hi) ρ faith nf na
   exact impossible hi ρ z s na m
 
 include hi in

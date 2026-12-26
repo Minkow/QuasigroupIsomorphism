@@ -68,7 +68,7 @@ theorem transpose_matrix (g : Special K V) :
     (transposeLift b g).val = (Coordinates.ofLinear b).move (contragredient (Special K V).subtype g) :=
   rfl
 
-theorem transpose_generator (hi : 4 < finrank K V) : inverseTranspose b ∈ linearGenerators K V := by
+theorem transpose_generator (hi : 2 < finrank K V) : inverseTranspose b ∈ linearGenerators K V := by
   refine Or.inr ⟨rfl,b,?_⟩
   intro g h e
   rw [←transpose_matrix]
@@ -86,7 +86,7 @@ theorem split_move (C : Coordinates K (Dual K V) K V) (g : Special K V) :
   change (transposeLift b g).val (b x) = b _ at t
   rw [←e,L.move_apply,t,e,e,C.move_apply]
 
-theorem dual_generated (hi : 4 < finrank K V) (β : LinearAut K V)
+theorem dual_generated (hi : 2 < finrank K V) (β : LinearAut K V)
     (C : Coordinates K (Dual K V) K V) (ind : Induces (contragredient (Special K V).subtype) C β) :
     β ∈ Subgroup.closure (linearGenerators K V) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite

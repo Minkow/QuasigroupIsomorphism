@@ -4,7 +4,8 @@ import Supplement.Index.Implementations
 # Order bounds for automorphisms of classical quotients
 
 Linear transformations implementing a quotient automorphism are
-counted as matrices. In the polar case they are similitudes. Equality
+counted with all their nonzero scalar multiples. This absorbs the
+cost of the field twist. In the polar case they are similitudes. Equality
 of the multipliers forces the ratio to preserve the original pairing,
 also for a marked form in characteristic two.
 -/
@@ -28,23 +29,20 @@ theorem all_realized (r : Classical K V J) (hi : 35 < finrank K V) :
   letI : Fact p.Prime := ⟨prime⟩
   exact realizations r hi p
 
-theorem matrix_order (T : Subgroup (V ≃ₗ[K] V)) :
-    Nat.card (Matrices T) ≤ Nat.card K ^ (finrank K V ^ 2) := by
+theorem matrix_order [Nontrivial V] (T : Subgroup (V ≃ₗ[K] V)) :
+    Nat.card Kˣ * Nat.card (Matrices T) ≤ Nat.card K ^ (finrank K V ^ 2) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Finite (V →ₗ[K] V) := Module.finite_of_finite K
   choose f _ s using fun a : Matrices T => a.property
   have d := Nat.card_le_card_of_injective _
-    (LinearEquiv.toLinearMap_injective.comp (matrices_inj T f s))
-  rwa [Module.natCard_eq_pow_finrank (K := K) (V := V →ₗ[K] V),finrank_linearMap K K,←sq] at d
+    (projective_matrices T f s)
+  rwa [Nat.card_prod,Module.natCard_eq_pow_finrank (K := K) (V := V →ₗ[K] V),finrank_linearMap K K,←sq] at d
 
-theorem linear_order (T : Subgroup (V ≃ₗ[K] V)) (h : ∀ a, Realizes T.subtype a) :
-    Nat.card (MulAut (T ⧸ center T)) ≤ 2 * Nat.card K ^ (finrank K V ^ 2 + 1) := by
+theorem linear_order [Nontrivial V] (T : Subgroup (V ≃ₗ[K] V)) (h : ∀ a, Realizes T.subtype a) :
+    Nat.card (MulAut (T ⧸ center T)) ≤ 2 * Nat.card K ^ (finrank K V ^ 2) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI := Implementer.finiteLinear K V
-  rw [pow_succ',←mul_assoc]
-  exact (graph_cost _ h).trans (by
-    rw [mul_assoc]
-    exact Nat.mul_le_mul_left _ ((field_cost _).trans (Nat.mul_le_mul_left _ (matrix_order _))))
+  exact (graph_cost _ h).trans (Nat.mul_le_mul_left _ ((field_units T).trans (matrix_order T)))
 
 variable (O : Model K V) (hi : 35 < finrank K V)
 include hi

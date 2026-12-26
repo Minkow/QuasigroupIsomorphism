@@ -40,8 +40,8 @@ theorem common_quotient {J : Subgroup (V ≃ₗ[K] V)} {A : Subgroup (W ≃ₗ[L
   letI : Nontrivial W := finrank_pos_iff.mp (show 0 < finrank L W by omega)
   rcases present r with ⟨rfl,rfl⟩|⟨O,rfl,rfl⟩ <;>
     rcases present q with ⟨rfl,rfl⟩|⟨D,rfl,rfl⟩
-  · have i : 4 < finrank K V := by omega
-    have j : 4 < finrank L W := by omega
+  · have i : 2 < finrank K V := by omega
+    have j : 2 < finrank L W := by omega
     letI := ordinary_nonempty i
     letI := ordinary_nonempty j
     have a := ordinary_least C p i

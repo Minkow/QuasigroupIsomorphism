@@ -20,7 +20,7 @@ def Spanning (S : Cone K V) :=
   ∀ v : V, ∃ x y z, S.P x ∧ S.P y ∧ S.P z ∧ v = x - (y+z)
 
 theorem ordinary_spans (K V : Type v) [Field K] [AddCommGroup V] [Module K V]
-    [Finite V] (hi : 4 < finrank K V) : Spanning (ordinary K V hi) :=
+    [Finite V] (hi : 2 < finrank K V) : Spanning (ordinary K V hi) :=
   fun v => ⟨v,0,0,trivial,trivial,trivial,by simp⟩
 
 theorem polar_spans [Finite K] [Finite V] (O : Model K V) (hi : 35 < finrank K V) :

@@ -1,3 +1,4 @@
+import Supplement.LinearPair.Derived
 import Supplement.IsometryPerfect
 import Supplement.MatrixUnits
 import Quasigroup.SpecialCentral
@@ -38,21 +39,29 @@ theorem special_range (K V : Type v) [Field K] [AddCommGroup V] [Module K V]
     exact fun _ => Subsingleton.elim _ _
   exact ⟨Trim.diag e,eq⟩
 
-theorem special_perfect (high : 5 ≤ finrank K V) :
+theorem special_perfect_of (high : 2 < finrank K V ∨ 3 < Nat.card K) :
     Perfect (LinearEquiv.det.ker : Subgroup (V ≃ₗ[K] V)) := by
   obtain ⟨f,eq⟩ := special_range K V
   have h : Perfect (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin (finrank K V)) K)) :=
-    Special.derived (show 5 ≤ Fintype.card (Fin (finrank K V)) by rw [Fintype.card_fin]; exact high) K
+    SL.derived (by rw [Fintype.card_fin]; exact high)
   have r := h.image f
   rwa [←MonoidHom.range_eq_map,eq] at r
 
-theorem special_derived (high : 5 ≤ finrank K V) :
+theorem special_perfect (high : 2 < finrank K V) :
+    Perfect (LinearEquiv.det.ker : Subgroup (V ≃ₗ[K] V)) :=
+  special_perfect_of (Or.inl high)
+
+theorem special_derived_of (high : 2 < finrank K V ∨ 3 < Nat.card K) :
     ⁅(⊤ : Subgroup (V ≃ₗ[K] V)),⊤⁆ = (LinearEquiv.det.ker : Subgroup (V ≃ₗ[K] V)) := by
   apply le_antisymm
   · apply commutator_le.mpr
     intro x _ y _
     rw [MonoidHom.mem_ker,map_commutatorElement,commutatorElement_eq_one_iff_mul_comm,mul_comm]
-  exact (special_perfect high).symm.le.trans (commutator_mono le_top le_top)
+  exact (special_perfect_of high).symm.le.trans (commutator_mono le_top le_top)
+
+theorem special_derived (high : 2 < finrank K V) :
+    ⁅(⊤ : Subgroup (V ≃ₗ[K] V)),⊤⁆ = (LinearEquiv.det.ker : Subgroup (V ≃ₗ[K] V)) :=
+  special_derived_of (Or.inl high)
 
 theorem Natural.perfect {T : Subgroup (V ≃ₗ[K] V)} (h : Natural T)
     (high : 35 < finrank K V) : Perfect (⊤ : Subgroup T) := by

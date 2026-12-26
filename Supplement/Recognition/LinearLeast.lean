@@ -38,7 +38,7 @@ theorem dual_preserves [Finite V] (s : Preserves (A.comap C.π) U) :
   exact (Submodule.mem_dualAnnihilator _).mp h _ (s _ t x hx)
 
 variable [Finite K] [Finite V] [Finite G] (p : ℕ) [Fact p.Prime] [CharP K p]
-  (hi : 4 < finrank K V)
+  (hi : 2 < finrank K V)
 include p hi
 
 theorem ordinary_minimal (l : Local p A) (d : A.index ≤ Nat.card (OrdinaryPoint K V)) :
@@ -58,31 +58,31 @@ theorem ordinary_minimal (l : Local p A) (d : A.index ≤ Nat.card (OrdinaryPoin
   · obtain ⟨X,h⟩ := rank_one_point r
     left
     refine ⟨X,index_rigid (C.fixed_of_preserves _ (by rwa [h])) ?_⟩
-    rwa [(ordinary_transitive p hi C).index X]
+    rwa [(ordinary_transitive p C (Or.inl hi)).index X]
   have e : finrank K W + 1 = finrank K V := by
     by_contra k
     have f := graph_large p hi t (by omega) (by omega)
     rw [A.index_comap_of_surjective C.onto] at f
-    exact f.not_ge (d.trans (Nat.card_le_card_of_injective _ Point.vec_injective))
+    exact (d.trans_lt (ordinary_lt K V)).not_ge f
   letI := dual_finite K V
   have u := Subspace.finrank_add_finrank_dualAnnihilator_eq W
   obtain ⟨Y,h⟩ := rank_one_point (U := W.dualAnnihilator) (by omega)
   right
   refine ⟨Y,index_rigid ((dualCover C).fixed_of_preserves _ (by
     rw [h]; exact dual_preserves C t)) ?_⟩
-  have z : 4 < finrank K (Dual K V) := by rw [Subspace.dual_finrank_eq]; exact hi
-  rwa [(ordinary_transitive p z (dualCover C)).index Y,dual_count]
+  have z : 2 < finrank K (Dual K V) := by rw [Subspace.dual_finrank_eq]; exact hi
+  rwa [(ordinary_transitive p (dualCover C) (Or.inl z)).index Y,dual_count]
 
 theorem ordinary_least : Least p (ordinaryAction C) where
-  moves := ordinary_transitive p hi C
+  moves := ordinary_transitive p C (Or.inl hi)
   witness := ordinary_local p hi C
   bound A l := by
     by_cases d : A.index ≤ Nat.card (OrdinaryPoint K V)
     · rcases ordinary_minimal C p hi l d with ⟨X,rfl⟩|⟨Y,rfl⟩
-      · exact ((ordinary_transitive p hi C).index X).ge
+      · exact ((ordinary_transitive p C (Or.inl hi)).index X).ge
       letI := dual_finite K V
-      have z : 4 < finrank K (Dual K V) := by rw [Subspace.dual_finrank_eq]; exact hi
-      rw [(ordinary_transitive p z (dualCover C)).index Y,dual_count]
+      have z : 2 < finrank K (Dual K V) := by rw [Subspace.dual_finrank_eq]; exact hi
+      rw [(ordinary_transitive p (dualCover C) (Or.inl z)).index Y,dual_count]
     exact (lt_of_not_ge d).le
 
 end QIso.Supplement.Recognition

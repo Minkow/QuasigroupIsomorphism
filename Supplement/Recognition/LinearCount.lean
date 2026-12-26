@@ -28,6 +28,15 @@ theorem ordinary_card (K V : Type v) [Field K] [AddCommGroup V] [Module K V] [Fi
   rw [punctured] at e
   exact (congrArg (· + 1) e.symm).trans (Nat.sub_add_cancel Nat.card_pos)
 
+theorem ordinary_lt (K V : Type v) [Field K] [AddCommGroup V] [Module K V] [Finite V] :
+    Nat.card (OrdinaryPoint K V) < Nat.card V := by
+  let j (X : OrdinaryPoint K V) : {v : V // v ≠ 0} := ⟨X.vec,X.nz⟩
+  have t := Nat.card_le_card_of_injective j (fun _ _ e => Point.vec_injective
+    (congrArg Subtype.val e))
+  rw [punctured] at t
+  have a : 0 < Nat.card V := Nat.card_pos
+  omega
+
 theorem dual_count (K V : Type v) [Field K] [AddCommGroup V] [Module K V] [Finite K] [Finite V] :
     Nat.card (OrdinaryPoint K (Dual K V)) = Nat.card (OrdinaryPoint K V) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
@@ -71,9 +80,9 @@ theorem field_of_part {N p q r : ℕ} (a : ∃ i > 0, q = p^i) (b : ∃ j > 0, r
   exact (v.2 ((Nat.pow_dvd_pow p h).trans u.1)).elim
 
 theorem ordinary_parameters (p : ℕ) [Fact p.Prime] [Finite K] [CharP K p] [Finite V]
-    (hi : 4 < finrank K V)
+    (hi : 2 < finrank K V)
     {L W : Type w} [Field L] [AddCommGroup W] [Module L W] [Finite L] [CharP L p] [Finite W]
-    (hj : 4 < finrank L W)
+    (hj : 2 < finrank L W)
     (eq : Nat.card (OrdinaryPoint K V) = Nat.card (OrdinaryPoint L W)) :
     Nat.card K = Nat.card L ∧ finrank K V = finrank L W := by
   letI := ordinary_nonempty hi

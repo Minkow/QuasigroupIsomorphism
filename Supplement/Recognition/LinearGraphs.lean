@@ -46,7 +46,7 @@ theorem distinct_graphs {A : Subgroup (Special K V)} (s : Preserves A U)
   have t := Submodule.disjoint_def.mp h.disjoint _ u (W.sub_mem (k x).property (f x).property)
   exact Subtype.ext (sub_eq_zero.mp t).symm
 
-variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p] (hi : 4 < finrank K V)
+variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p] (hi : 2 < finrank K V)
 include p hi
 
 theorem graph_bound {A : Subgroup (Special K V)} (s : Preserves A U)
@@ -72,18 +72,15 @@ theorem graph_bound {A : Subgroup (Special K V)} (s : Preserves A U)
   exact b
 
 theorem graph_large {A : Subgroup (Special K V)} (s : Preserves A U)
-    (low : 1 < finrank K U) (up : finrank K U + 1 < finrank K V) : Nat.card V < A.index := by
+    (low : 1 < finrank K U) (up : finrank K U + 1 < finrank K V) : Nat.card V ≤ A.index := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   obtain ⟨W,h⟩ := U.exists_isCompl
   have e := Submodule.finrank_add_eq_of_isCompl h
-  have l : finrank K V < finrank K U * finrank K W := by
+  have l : finrank K V ≤ finrank K U * finrank K W := by
     have a : 2 ≤ finrank K W := by omega
     have t : 2 ≤ finrank K U := low
-    have b := Nat.mul_le_mul_right (finrank K W) t
-    have v := Nat.mul_le_mul (Nat.le_refl (finrank K U - 2)) a
-    rw [Nat.sub_mul,Nat.sub_mul] at v
-    omega
+    nlinarith
   rw [Module.natCard_eq_pow_finrank (K := K) (V := V)]
-  exact (Nat.pow_lt_pow_right Finite.one_lt_card l).trans_le (graph_bound p hi s h)
+  exact (Nat.pow_le_pow_right Nat.card_pos l).trans (graph_bound p hi s h)
 
 end QIso.Supplement.Recognition

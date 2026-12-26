@@ -57,7 +57,7 @@ theorem LinearImage.special (h : 5 ≤ finrank K V) :
 theorem LinearImage.model (h : 5 ≤ finrank K V) :
     LinearImage (Projectivization (⊤ : Subgroup (V ≃ₗ[K] V))) := by
   unfold Projectivization Derived
-  rw [special_derived h]
+  rw [special_derived (by omega)]
   exact (LinearImage.special h).image
     (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
 

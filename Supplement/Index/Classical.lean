@@ -31,7 +31,8 @@ theorem ordinary_bound (hi : 4 < finrank K V)
   obtain ⟨_,prime,_⟩ := FiniteField.card K p
   letI : Fact p.Prime := ⟨prime⟩
   obtain ⟨d,e⟩ := Linear.projective_degree hi ρ k
-  have c := linear_order _ (ordinary_realizations p hi)
+  letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
+  have c := linear_order _ (ordinary_realizations p (by omega : 2 < finrank K V))
   have q : 2 ≤ Nat.card K := Finite.one_lt_card_iff_nontrivial.mpr inferInstance
   rcases q.eq_or_lt with t|t
   · rw [←t] at c

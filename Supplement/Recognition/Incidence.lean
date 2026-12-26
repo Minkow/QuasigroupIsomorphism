@@ -84,9 +84,9 @@ theorem Collineation.between (h : Collineation f) (X Y Z : PolarPoint O) :
 
 theorem ordinary_ne_polar (p : ℕ) [Fact p.Prime] [CharP K p] [CharP L p] [Finite G]
     (B : Cover (Special K V) G) (E : Cover (Derived D) G) : False := by
-  letI := ordinary_nonempty (by omega : 4 < finrank K V)
+  letI := ordinary_nonempty (by omega : 2 < finrank K V)
   letI := has_points hj D
-  obtain ⟨e,m⟩ := (ordinary_least B p (by omega : 4 < finrank K V)).compare (polar_least hj E p) (polar_sharp hj E p)
-  exact polar_not_doubly hj E ((ordinary_doubly p (by omega : 4 < finrank K V) B).map m)
+  obtain ⟨e,m⟩ := (ordinary_least B p (by omega : 2 < finrank K V)).compare (polar_least hj E p) (polar_sharp hj E p)
+  exact polar_not_doubly hj E ((ordinary_doubly p (by omega : 2 < finrank K V) B).map m)
 
 end QIso.Supplement.Recognition

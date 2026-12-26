@@ -19,32 +19,32 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V] [Finite V]
 variable [Finite K] (hi : 4 < finrank K V)
 variable {X : Type w} (ρ : Special K V →* Equiv.Perm X) (two : Nat.card K = 2)
   [Finite X] (short : Nat.card X < 2*(2^(finrank K V - 1)-1))
-variable {x : X} {a : LinearMap.ker f} (m : ρ (step hi a) x ≠ x) {g r : Special K V}
+variable {x : X} {a : LinearMap.ker f} (m : ρ (step (weaken hi) a) x ≠ x) {g r : Special K V}
 
 include m two short in
-theorem offset (h : Fixes f g) : ∃ b : LinearMap.ker f, ρ g x = ρ (step hi b) x := by
-  letI := action hi ρ f
+theorem offset (h : Fixes f g) : ∃ b : LinearMap.ker f, ρ g x = ρ (step (weaken hi) b) x := by
+  letI := action (weaken hi) ρ f
   have t : Active (LinearMap.ker f) (ρ g x) := by
-    refine ⟨h.onKernel a,fun e => m ((ρ g).injective ((h.equivariant hi ρ a x).trans e))⟩
+    refine ⟨h.onKernel a,fun e => m ((ρ g).injective ((h.equivariant (weaken hi) ρ a x).trans e))⟩
   obtain ⟨b,e⟩ := single (double hi ρ two f) (short_kernel two short f) (x := x) ⟨a,m⟩ t
   exact ⟨b,e.symm⟩
 
 omit [Finite X] in
-theorem affine (h : Fixes f g) {b : LinearMap.ker f} (e : ρ g x = ρ (step hi b) x)
+theorem affine (h : Fixes f g) {b : LinearMap.ker f} (e : ρ g x = ρ (step (weaken hi) b) x)
     (c : LinearMap.ker f) :
-    ρ g (ρ (step hi c) x) = ρ (step hi (h.onKernel c + b)) x := by
-  rw [h.equivariant hi ρ c x,e,step_add,map_mul]
+    ρ g (ρ (step (weaken hi) c) x) = ρ (step (weaken hi) (h.onKernel c + b)) x := by
+  rw [h.equivariant (weaken hi) ρ c x,e,step_add,map_mul]
   rfl
 
 include m two short in
 theorem offsets (h : Fixes f g) (k : Fixes f r) (t : Commute g r)
-    {b c : LinearMap.ker f} (e : ρ g x = ρ (step hi b) x) (j : ρ r x = ρ (step hi c) x) :
+    {b c : LinearMap.ker f} (e : ρ g x = ρ (step (weaken hi) b) x) (j : ρ r x = ρ (step (weaken hi) c) x) :
     g.val c.val - c.val = r.val b.val - b.val := by
-  letI := action hi ρ f
+  letI := action (weaken hi) ρ f
   have w : ρ g (ρ r x) = ρ r (ρ g x) := DFunLike.congr_fun (t.map ρ).eq x
   have eq : h.onKernel c + b = k.onKernel b + c := by
     apply unique (double hi ρ two f) (short_kernel two short f) (x := x) ⟨a,m⟩
-    change ρ (step hi _) x = ρ (step hi _) x
+    change ρ (step (weaken hi) _) x = ρ (step (weaken hi) _) x
     rw [←affine hi ρ h e,←affine hi ρ k j,←e,←j,w]
   have s : g.val c.val + b.val = r.val b.val + c.val := congrArg Subtype.val eq
   rw [sub_eq_sub_iff_add_eq_add]
@@ -68,7 +68,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V] [Finite V]
 variable [Finite K] (hi : 4 < finrank K V)
 variable {X : Type w} (ρ : Special K V →* Equiv.Perm X) (two : Nat.card K = 2)
   [Finite X] (short : Nat.card X < 2*(2^(finrank K V - 1)-1))
-variable {x : X} {a : LinearMap.ker f} (m : ρ (step hi a) x ≠ x) {g r : Special K V}
+variable {x : X} {a : LinearMap.ker f} (m : ρ (step (weaken hi) a) x ≠ x) {g r : Special K V}
 
 omit [Finite K] in
 include hi in
@@ -95,23 +95,23 @@ theorem spare (f l j : Dual K V) (u : V) :
   exact ⟨w,e.1,e.2.1,e.2.2,fun b => n ⟨h,b⟩⟩
 
 theorem normal_step {l : Dual K V} {v : LinearMap.ker l} (t : f v.val = 0) :
-    Fixes f (step hi v) := by
+    Fixes f (step (weaken hi) v) := by
   intro y
   rw [step_apply,map_add,map_smul,t,smul_zero,add_zero]
 
 theorem steps_commute {l j : Dual K V} {v : LinearMap.ker l} {w : LinearMap.ker j}
-    (b : l w.val = 0) (c : j v.val = 0) : Commute (step hi v) (step hi w) := by
+    (b : l w.val = 0) (c : j v.val = 0) : Commute (step (weaken hi) v) (step (weaken hi) w) := by
   apply Subtype.ext
   apply LinearEquiv.ext
   intro y
-  change (step hi v).val ((step hi w).val y) = (step hi w).val ((step hi v).val y)
+  change (step (weaken hi) v).val ((step (weaken hi) w).val y) = (step (weaken hi) w).val ((step (weaken hi) v).val y)
   rw [step_apply,step_apply,step_apply,step_apply,map_add,map_smul,b,smul_zero,add_zero,
     map_add,map_smul,c,smul_zero,add_zero]
   abel
 
 include m two short in
 theorem axis_offset {l : Dual K V} (t : l a.val = 0)
-    {b : LinearMap.ker f} (e : ρ (step hi (f := l) ⟨a.val,t⟩) x = ρ (step hi b) x) :
+    {b : LinearMap.ker f} (e : ρ (step (weaken hi) (f := l) ⟨a.val,t⟩) x = ρ (step (weaken hi) b) x) :
     b.val ∈ (K ∙ a.val : Submodule K V) := by
   by_contra n
   obtain ⟨j,q,jb⟩ := functional n

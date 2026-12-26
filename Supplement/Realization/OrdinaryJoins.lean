@@ -33,21 +33,28 @@ theorem Joined.action {G : Type u} [Group G] {H : Subgroup (V ≃ₗ[K] V)}
   exact Submodule.mem_sup.mpr ⟨_,Submodule.smul_mem _ a (C.act_mem s g X.mem),
     _,Submodule.smul_mem _ b (C.act_mem s g Y.mem),rfl⟩
 
-variable [Finite K] [Finite V] [Finite W] (hi : 4 < finrank K V)
+theorem unique_multiple {X Y : OrdinaryPoint K V} {a b : Kˣ}
+    (h : a.val • X.vec = b.val • Y.vec) : X = Y ∧ a = b := by
+  have l := X.same Y (smul_ne_zero a.ne_zero X.nz) (X.line.smul_mem a.val X.mem)
+    (h.symm ▸ Y.line.smul_mem b.val Y.mem)
+  subst Y
+  exact ⟨rfl,Units.ext (smul_left_injective K X.nz h)⟩
+
+variable [Finite K] [Finite V] [Finite W] (hi : 2 < finrank K V)
   {e : OrdinaryPoint K V ≃ OrdinaryPoint K W}
 
-theorem short_bound {q a b n : ℕ} (h : 1 < q) (u : a ≤ 2) (t : b ≤ 2) (k : 4 < n) :
-    q^a + q^b * q < q^n := by
-  have r := Nat.pow_le_pow_right (Nat.zero_lt_of_lt h) (show a ≤ 3 by omega)
-  have s : q^b * q ≤ q^3 := by
-    rw [←pow_succ]
-    exact Nat.pow_le_pow_right (Nat.zero_lt_of_lt h) (by omega)
-  calc
-    _ ≤ q^3 + q^3 := Nat.add_le_add r s
-    _ = 2 * q^3 := (two_mul _).symm
-    _ ≤ q * q^3 := Nat.mul_le_mul_right _ h
-    _ = q^4 := (pow_succ' q 3).symm
-    _ < _ := Nat.pow_lt_pow_right h (by omega)
+theorem short_bound {q a b n : ℕ} (h : 1 < q) (u : a ≤ 2) (t : b ≤ 2) (k : 2 < n) :
+    (q^a - 1) + (q^b - 1) < q^n - 1 := by
+  have r := Nat.pow_le_pow_right (Nat.zero_lt_of_lt h) u
+  have s := Nat.pow_le_pow_right (Nat.zero_lt_of_lt h) t
+  have v : q^2 + q^2 ≤ q^n := by
+    rw [←two_mul]
+    calc
+      _ ≤ q * q^2 := Nat.mul_le_mul_right _ h
+      _ = q^3 := (pow_succ' q 2).symm
+      _ ≤ q^n := Nat.pow_le_pow_right (by omega) k
+  have j : 0 < q^2 := pow_pos (by omega) _
+  omega
 
 include hi in
 theorem simultaneous_outside (e : OrdinaryPoint K V ≃ OrdinaryPoint K W)
@@ -55,28 +62,34 @@ theorem simultaneous_outside (e : OrdinaryPoint K V ≃ OrdinaryPoint K W)
     ∃ X, X.vec ∉ U ∧ (e X).vec ∉ L := by
   by_contra! h
   letI : FiniteDimensional K V := Module.Finite.of_finite
-  letI : FiniteDimensional K W := Module.Finite.of_finite
-  let j (w : L) : V := if n : w.val ≠ 0 then
-    (e.symm (Point.ofVec K (P := fun _ => True) n trivial)).vec else 0
-  let r : U ⊕ (L × K) → V := Sum.elim Subtype.val (fun a => a.2 • j a.1)
-  have s : Function.Surjective r := by
-    intro v
-    by_cases b : v ∈ U
-    · exact ⟨Sum.inl ⟨v,b⟩,rfl⟩
-    have n : v ≠ 0 := fun m => b (m.symm ▸ U.zero_mem)
-    let X : OrdinaryPoint K V := Point.ofVec K n trivial
-    obtain ⟨c,k⟩ := X.coord (Point.ofVec_mem K n trivial)
-    have a : X.vec ∉ U := fun m => b (k ▸ U.smul_mem c m)
-    let w : L := ⟨_,h X a⟩
-    refine ⟨Sum.inr (w,c),?_⟩
-    change c • j w = v
-    rw [show j w = X.vec from ?_,k]
-    have g : w.val ≠ 0 := (e X).nz
-    rw [show j w = _ from dif_pos g,Point.ofVec_eq (e X) g trivial (e X).mem,e.symm_apply_apply]
-  have d := Nat.card_le_card_of_surjective r s
-  rw [Nat.card_sum,Nat.card_prod,Module.natCard_eq_pow_finrank (K := K) (V := V),
+  letI : FiniteDimensional K U := Module.Finite.of_finite
+  letI : FiniteDimensional K L := Module.Finite.of_finite
+  let r (w : OrdinaryPoint K V × Kˣ) : {x : U // x ≠ 0} ⊕ {x : L // x ≠ 0} :=
+    if b : w.1.vec ∈ U then
+      Sum.inl ⟨⟨_,U.smul_mem w.2.val b⟩,fun k =>
+        smul_ne_zero w.2.ne_zero w.1.nz (congrArg Subtype.val k)⟩
+    else
+      Sum.inr ⟨⟨_,L.smul_mem w.2.val (h _ b)⟩,fun k =>
+        smul_ne_zero w.2.ne_zero (e w.1).nz (congrArg Subtype.val k)⟩
+  have s : Function.Injective r := by
+    rintro ⟨X,a⟩ ⟨Y,b⟩ f
+    dsimp only [r] at f
+    split at f <;> split at f
+    · have z : a.val • X.vec = b.val • Y.vec :=
+        congrArg (fun v : {x : U // x ≠ 0} => v.val.val) (Sum.inl.inj f)
+      exact Prod.ext (unique_multiple z).1 (unique_multiple z).2
+    · contradiction
+    · contradiction
+    · have z : a.val • (e X).vec = b.val • (e Y).vec :=
+        congrArg (fun v : {x : L // x ≠ 0} => v.val.val) (Sum.inr.inj f)
+      exact Prod.ext (e.injective (unique_multiple z).1) (unique_multiple z).2
+  have d := Nat.card_le_card_of_injective _ s
+  rw [Nat.card_prod,Nat.card_units,Nat.card_sum,punctured,punctured,
     Module.natCard_eq_pow_finrank (K := K) (V := U),Module.natCard_eq_pow_finrank (K := K) (V := L)] at d
-  exact (short_bound Finite.one_lt_card u t hi).not_ge d
+  have w := ordinary_formula K V
+  dsimp only at w
+  have b := short_bound (Finite.one_lt_card (α := K)) u t hi
+  omega
 
 variable {G : Type u} [Group G] {C : Cover (Special K V) G} {E : Cover (Special K W) G}
   (p : ℕ) [Fact p.Prime] [CharP K p]
@@ -87,19 +100,19 @@ theorem outside_maps (m : Matches (ordinaryAction C) (ordinaryAction E) e)
   intro b
   have d := plane_size K X.vec Y.vec
   obtain ⟨T,n,k⟩ := simultaneous_outside hi e d (plane_size K (e X).vec (e Y).vec)
-  obtain ⟨g,a,t⟩ := linear_match p hi (d.trans (by decide)) (mt Joined.vector.mpr h) n
+  obtain ⟨g,a,c,_,t⟩ := linear_match p (Or.inl hi) (mt Joined.vector.mpr h) n
   have u : ordinaryAction C (C.π g) X = X :=
     C.hit _ g X.nz X.mem (by rw [a _ (plane_L K _ _)]; exact X.mem)
   have v : ordinaryAction C (C.π g) Y = Y :=
     C.hit _ g Y.nz Y.mem (by rw [a _ (plane_R K _ _)]; exact Y.mem)
-  have w : ordinaryAction C (C.π g) Z = T := C.hit _ g Z.nz Z.mem (by rw [t]; exact T.mem)
+  have w : ordinaryAction C (C.π g) Z = T := C.hit _ g Z.nz Z.mem (by rw [t]; exact T.line.smul_mem c T.mem)
   have y := Joined.action E (ordinary_admits K W) b (C.π g)
   change Joined (ordinaryAction E _ (e X)) (ordinaryAction E _ (e Y))
     (ordinaryAction E _ (e Z)) at y
   rw [←m,←m,←m,u,v,w] at y
   exact k (Joined.vector.mp y)
 
-theorem ordinary_joins (hj : 4 < finrank K W) (m : Matches (ordinaryAction C) (ordinaryAction E) e)
+theorem ordinary_joins (hj : 2 < finrank K W) (m : Matches (ordinaryAction C) (ordinaryAction E) e)
     (X Y Z : OrdinaryPoint K V) : Joined X Y Z ↔ Joined (e X) (e Y) (e Z) := by
   refine ⟨fun a => Classical.byContradiction fun n => ?_,fun b => Classical.byContradiction fun n => outside_maps hi p m X Y Z n b⟩
   have t := outside_maps hj p m.symm _ _ _ n
