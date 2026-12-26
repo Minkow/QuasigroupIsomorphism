@@ -7,6 +7,20 @@ Check every project declaration transitively, including private and
 generated names. Hypotheses of a theorem do not count as axioms.
 -/
 open Lean Elab Command
+
+/- Check the types of the six fields independently of the proof traversal. -/
+section
+open QIso QIso.Supplement
+universe v
+example (size : Factors.PrimitiveSize.{v}) (two : Factors.PairGeneration.{v})
+    (out : Factors.Schreier.{v}) (base : ∀ p : ℕ, [Fact p.Prime] → SmallBaseInput.{v} p)
+    (rows : ∀ p : ℕ, [Fact p.Prime] → RowIdentification.{v,v} p)
+    (aut : ∀ p : ℕ, [Fact p.Prime] → MatrixAutomorphismInput.{v} p) : Inputs.{v} :=
+  ⟨size,two,out,base,rows,aut⟩
+example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (base : SmallBaseInput.{v} p) :
+    SmallIndexBound.{v} p := small_index p two base
+end
+
 /-- A dependency check on elaborated declarations. For a result we
 follow its type and proof. For a search or reader we follow references
 in values and stop at theorems, just as in the frozen axis check.
@@ -39,6 +53,20 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     for ref in ban do
       if deps.contains ref then throwError "{name} refers to {ref}"
     IO.println s!"PATH {name} {deps.toList.length}"
+  let normalizer := [`QIso.Supplement.Matrix.Frame.force_section,
+    `QIso.Supplement.Matrix.Frame.Projection.large_simple,
+    `QIso.Supplement.LargeSection.cheap, `QIso.Supplement.Implementer.restriction,
+    `QIso.Supplement.Implementer.separate, `QIso.Supplement.Implementer.before_classification,
+    `QIso.Supplement.Implementer.classified, `QIso.Supplement.Deletion.Model.cyclic,
+    `QIso.Supplement.Implementer.transported_scalar, `QIso.Supplement.Implementer.same_values,
+    `QIso.Supplement.Isometry.universal_support, `QIso.Supplement.Isometry.derived_count,
+    `QIso.Supplement.Isometry.support_bound, `QIso.Factors.PairGeneration,
+    `QIso.Supplement.SmallBaseInput]
+  let retired := [`QIso.Supplement.OuterIndexInput, `QIso.Supplement.OuterIndexInput.order,
+    `QIso.Supplement.Matrix.Frame.Projection.simple_cost]
+  inspect `QIso.Supplement.small_index true normalizer (retired ++ [
+    `QIso.Supplement.RowIdentification, `QIso.Supplement.MatrixAutomorphismInput,
+    `QIso.Factors.PrimitiveSize, `QIso.Factors.Schreier])
   let route := [`QIso.SourcePlan.plan, `QIso.Rebuilt.program, `QIso.FibreWindow.run]
   let colors := [`QIso.Supplement.Colors.rank, `QIso.Supplement.Colors.filterLeaf,
     `QIso.Supplement.Colors.access, `QIso.WideBoard.prepared]
@@ -122,16 +150,22 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Colors.Tagged.answer, `QIso.Supplement.Colors.Tagged.aggregate]) omitRanks
   inspect `QIso.Supplement.Ranking.readTable false (active ++ filtered) (hidden ++ omitRanks)
   inspect `QIso.Supplement.Ranking.readSquare false (active ++ filtered) (hidden ++ omitRanks)
-  inspect `QIso.Supplement.Inputs.finiteColors true (compiled ++ arrays ++ labels ++ [
+  inspect `QIso.Supplement.Inputs.finiteColors true (normalizer ++ compiled ++ arrays ++ labels ++ [
+    `QIso.Supplement.small_index, `QIso.Supplement.primitive_of_classification,
+    `QIso.Supplement.projective_of_rows, `QIso.Supplement.automorphisms_of_generators,
     `QIso.Supplement.Inputs.grids, `QIso.Supplement.Paper.bound_eq,
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
-    `QIso.Supplement.Ranking.Comparison.same_first]) []
-  IO.println "PATHS PASS six theorems, searches, readers, array checks and stored color ranks"
+    `QIso.Supplement.Ranking.Comparison.same_first]) retired
+  IO.println "PATHS PASS normalizer proof, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
+  let fields := getStructureFields env `QIso.Supplement.Inputs
+  unless fields == #[`permutation, `pair, `schreier, `smallBase, `rows, `automorphisms] do
+    throwError "Unexpected Inputs fields {fields}"
+  IO.println "INPUTS PASS permutation pair schreier smallBase rows automorphisms"
   let mut items : Std.HashMap Name ConstantInfo := {}
   let mut all : Array Name := #[]
   let mut modules := 0
@@ -158,6 +192,8 @@ run_cmd do
   IO.println s!"AXIOMS PASS {modules} modules, {all.size} declarations including generated names"
   IO.println s!"Axioms {(audit.axioms.qsort fun a b => a.toString < b.toString).toList}"
 
+#print axioms QIso.Supplement.Implementer.realized_bound
+#print axioms QIso.Supplement.Isometry.derived_bound
 #print axioms QIso.Supplement.small_index
 #print axioms QIso.Supplement.primitive_of_classification
 #print axioms QIso.Supplement.automorphisms_of_generators

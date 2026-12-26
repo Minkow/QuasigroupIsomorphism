@@ -1,5 +1,5 @@
 import Supplement.ComponentCount
-import Supplement.OuterIndex
+import Supplement.AbelianWidth
 
 /-!
 # Lifting the component subgroups

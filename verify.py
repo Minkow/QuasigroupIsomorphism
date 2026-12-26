@@ -113,8 +113,11 @@ def main():
     axes = logged("axis.log", *lean, "--run", "lean/checks/AxisPath.lean")
     check(axes[-len(audit["EXPECTED_AXIS"]):] == audit["EXPECTED_AXIS"], "Changed frozen path")
     axioms = logged("axioms.log", *lean, "checks/CombinedAxioms.lean")
-    check("PATHS PASS six theorems, searches, readers, array checks and stored color ranks" in axioms,
-          "Missing search or reader dependency check")
+    inputs = "INPUTS PASS permutation pair schreier smallBase rows automorphisms"
+    check(inputs in axioms, "Missing finite-group input audit")
+    print(inputs, flush=True)
+    check("PATHS PASS normalizer proof, six search results, readers, array checks and stored color ranks"
+          in axioms, "Missing normalizer, search or reader dependency check")
     seen = {line[7:] for line in axioms if line.startswith("SOURCE ")}
     check(seen == modules, "Compiled module inventory mismatch")
     count = 4754 + len(modules)

@@ -30,6 +30,11 @@ theorem surj (S : Subgroup F) : Function.Surjective (f.subgroupComap S) := by
   obtain ⟨x,h⟩ := B.onto s.val
   exact ⟨⟨x,mem_comap.mpr (h.symm ▸ s.property)⟩,Subtype.ext h⟩
 
+theorem nonscalar (nz : S ≠ ⊥) : ¬ S.comap f ≤ A.Z := by
+  intro h
+  rw [←B.kernel,←Subgroup.map_eq_bot_iff,map_comap_eq_self_of_surjective B.onto] at h
+  exact nz h
+
 theorem in_scalars {x : P} (e : f x = 1) : x ∈ A.Z := by
   rw [←B.kernel]
   exact e

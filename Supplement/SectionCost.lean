@@ -1,4 +1,4 @@
-import Supplement.ComponentDimension
+import Supplement.Normalizer.LargeSection
 
 /-!
 # The centralizer dichotomy
@@ -54,8 +54,8 @@ theorem centralizer_size (large : finrank K V < A.width (S.comap f)) :
   exact (A.group_order (N := cut A.H (S.comap f)) inf_le_left).trans
     (Nat.pow_le_pow_right Nat.card_pos t)
 
-theorem large_lift (outer : OuterIndexInput.{v}) (big : Nat.card V ^ 40 < Nat.card P)
-    (large : finrank K V < A.width (S.comap f)) : Cheap P (Nat.card V) := by
+theorem large_lift (big : Nat.card V ^ 40 < Nat.card P)
+    (large : finrank K V < A.width (S.comap f)) : LargeSection P (Nat.card V) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   have hq : 2 ≤ Nat.card K := Finite.one_lt_card
   have hd : 0 < finrank K V := finrank_pos
@@ -66,10 +66,8 @@ theorem large_lift (outer : OuterIndexInput.{v}) (big : Nat.card V ^ 40 < Nat.ca
       Nat.card (cut A.H (S.comap f))) : False := discard hq hd A.index big low t
   by_cases na : Nonabelian S
   · by_cases si : IsSimpleGroup S
-    · have c := B.simple_cost outer a.nonzero a.normal sub na
-      rw [eq] at c
-      exact lift_index na _ (a.normal.comap f) _ (B.surj S) (B.central sub)
-        (afford hq hd A.index low c)
+    · rw [←eq]
+      exact B.large_simple two a.normal sub na (by rwa [eq])
     exact (reject ((B.perfect_cut a.normal sub le_rfl (Component.perfect a na)).trans
       (Nat.mul_le_mul_right _ (B.multiple_bound irr prim a na sub si two).2))).elim
   have bound := (B.abelian_width a.normal sub na).trans (A.width_le _)

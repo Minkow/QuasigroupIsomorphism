@@ -13,28 +13,34 @@ open Subgroup Short Diagonal
 universe v w u
 variable {G : Type v} [Group G] [Finite G]
 
-theorem label_count {T : Type w} {L : Type u} [Finite L] (D : Subgroup G)
-    (p : T → G) (hi : Function.Injective p) (h : T → L)
-    (sep : ∀ x y, h x = h y → (p y)⁻¹ * p x ∈ D) :
-    Nat.card T ≤ Nat.card L * Nat.card D := by
-  choose r hr using (fun s : Set.range h => s.property)
-  let a (x : T) : Set.range h := ⟨_,x,rfl⟩
-  let j (x : T) : L × D := (h x,⟨_,sep x (r (a x)) (hr (a x)).symm⟩)
+theorem difference_count {A : Type v} {B : Type w} {C : Type u} [Group B] [Finite C]
+    (f : A → B) (inj : Function.Injective f) (label : A → C) (good : B → Prop) [Finite {b // good b}]
+    (sep : ∀ x y, label x = label y → good ((f y)⁻¹ * f x)) :
+    Nat.card A ≤ Nat.card C * Nat.card {b // good b} := by
+  choose r hr using fun s : Set.range label => s.property
+  let a (x : A) : Set.range label := ⟨_,x,rfl⟩
+  let j (x : A) : C × {b // good b} := (label x,⟨_,sep x (r (a x)) (hr (a x)).symm⟩)
   rw [←Nat.card_prod]
   apply Nat.card_le_card_of_injective j
   intro x y e
   have t : a x = a y := Subtype.ext (congrArg Prod.fst e)
-  have d : (p (r (a x)))⁻¹ * p x = (p (r (a y)))⁻¹ * p y :=
+  have d : (f (r (a x)))⁻¹ * f x = (f (r (a y)))⁻¹ * f y :=
     congrArg Subtype.val (congrArg Prod.snd e)
   rw [t] at d
-  exact hi (mul_left_cancel d)
+  exact inj (mul_left_cancel d)
 
-def finite_chars (G : Type v) [Group G] [Finite G] (K : Type w) [Field K] [Finite K] :
+theorem label_count {T : Type w} {L : Type u} [Finite L] (D : Subgroup G)
+    (p : T → G) (hi : Function.Injective p) (h : T → L)
+    (sep : ∀ x y, h x = h y → (p y)⁻¹ * p x ∈ D) :
+    Nat.card T ≤ Nat.card L * Nat.card D := by
+  exact difference_count p hi h (· ∈ D) sep
+
+def finite_chars (G : Type v) [MulOneClass G] [Finite G] (K : Type w) [Field K] [Finite K] :
     Finite (G →* K) :=
   Finite.of_injective (fun f : G →* K => (f : G → K))
     (fun _ _ e => MonoidHom.ext (congrFun e))
 
-theorem characters (G : Type v) [Group G] [Finite G] (K : Type w) [Field K] [Finite K] :
+theorem characters (G : Type v) [MulOneClass G] [Finite G] (K : Type w) [Field K] [Finite K] :
     Nat.card (G →* K) ≤ Nat.card G := by
   letI := finite_chars G K
   letI := Fintype.ofFinite G

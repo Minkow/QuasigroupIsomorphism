@@ -20,7 +20,6 @@ structure Inputs : Prop where
   permutation : Factors.PrimitiveSize.{v}
   pair : Factors.PairGeneration.{v}
   schreier : Factors.Schreier.{v}
-  outerIndex : OuterIndexInput.{v}
   smallBase : ∀ p : ℕ, [Fact p.Prime] → SmallBaseInput.{v} p
   rows : ∀ p : ℕ, [Fact p.Prime] → RowIdentification.{v,v} p
   automorphisms : ∀ p : ℕ, [Fact p.Prime] → MatrixAutomorphismInput.{v} p
@@ -28,7 +27,7 @@ structure Inputs : Prop where
 namespace Inputs
 
 theorem representations (h : Inputs.{v}) : Tensor.Problem.ClassicalFacts.{v,v,v} 40 where
-  primitive p _ := primitive_of_classification p h.pair h.outerIndex (h.smallBase p)
+  primitive p _ := primitive_of_classification p h.pair (h.smallBase p)
   graphs p _ := projective_of_rows p (h.rows p)
     (automorphisms_of_generators p (h.automorphisms p))
 

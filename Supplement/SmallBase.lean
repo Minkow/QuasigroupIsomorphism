@@ -61,7 +61,8 @@ theorem ExtendedNatural.descend {p : ℕ} [Fact p.Prime] {ρ : G →* AddAut V}
     ∃ (K W : Type v) (_ : Field K) (_ : Finite K) (_ : CharP K p)
       (_ : AddCommGroup W) (_ : Nontrivial W) (_ : Module K W)
       (T : Subgroup (W ≃ₗ[K] W)) (φ : G →* T) (e : W ≃+ V),
-      Natural T ∧ Function.Surjective φ ∧ ∀ g x, e ((φ g).val x) = ρ g (e x) := by
+      Natural T ∧ finrank K W = finrank D V ∧ Function.Surjective φ ∧
+      ∀ g x, e ((φ g).val x) = ρ g (e x) := by
   obtain ⟨K,W,_,_,_,_,_,_,T,⟨J,kind,same⟩,C,Z,_,_,_,_,_,A,B,e⟩ := h
   let α := A.extended ρ lin
   let β := B.extended (additive T.subtype) (fun g c x => map_smul g.val c x)
@@ -81,6 +82,6 @@ theorem ExtendedNatural.descend {p : ℕ} [Fact p.Prime] {ρ : G →* AddAut V}
     exact (O.reducible (by omega) t (extension_irreducible a b d sub)).elim
   obtain ⟨φ,u,onto,hit⟩ := scalar_descent a b d lin (nat.unit p (by omega)) q.perfect (nat.perfect big) e
   exact ⟨K,W,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,
-    inferInstance,T,φ,u,nat,onto,hit⟩
+    inferInstance,T,φ,u,nat,B.dimension.trans A.dimension.symm,onto,hit⟩
 
 end QIso.Supplement

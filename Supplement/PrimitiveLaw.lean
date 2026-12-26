@@ -68,7 +68,7 @@ theorem constituent (classify : SmallBaseInput.{v} p)
   · obtain ⟨F,m⟩ := s.model A.quasi mono d (high_degree A big E mono lin)
     exact ⟨E.U,E.add,E.module,E.nz,E.act,E.inc,E.inj,E.eqn,
       Or.inr (Or.inr (Deletion.alt_copy m d))⟩
-  obtain ⟨K,W,_,_,_,_,_,_,T,φ,e,n,onto,hit⟩ :=
+  obtain ⟨K,W,_,_,_,_,_,_,T,φ,e,n,_,onto,hit⟩ :=
     h.descend A.quasi d (high_degree A big E mono lin)
   letI : Finite W := Finite.of_injective e e.injective
   letI : FiniteDimensional K W := Module.Finite.of_finite

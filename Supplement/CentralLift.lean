@@ -75,15 +75,4 @@ theorem lift_simple [IsSimpleGroup S] (na : Nonabelian S) (N : Subgroup P)
   exact ((QuotientGroup.quotientMulEquivOfEq e.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective φ onto)).isSimpleGroup
 
-theorem lift_index [Finite P] [IsSimpleGroup S] (na : Nonabelian S) (N : Subgroup P)
-    (norm : N.Normal) (π : N →* S) (surj : Function.Surjective π)
-    (central : π.ker ≤ center N) {b : ℕ} (order : Nat.card P ≤ b * Nat.card S) :
-    ∃ R : Subgroup P, R.Normal ∧ Quasi R ∧ R.index ≤ b := by
-  obtain ⟨q,onto⟩ := lift_simple na N π surj central
-  let R := (⁅N,N⁆ : Subgroup P)
-  refine ⟨R,inferInstance,q,?_⟩
-  apply Nat.le_of_mul_le_mul_right _ (show 0 < Nat.card R from Nat.card_pos)
-  rw [index_mul_card]
-  exact order.trans (Nat.mul_le_mul_left _ (Nat.card_le_card_of_surjective _ onto))
-
 end QIso.Supplement

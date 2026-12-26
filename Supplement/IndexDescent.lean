@@ -64,13 +64,4 @@ theorem discard (hq : 2 ≤ q) (hd : 0 < d) (index : H.index ≤ q)
   rw [←pow_mul] at big
   exact big.not_ge (e.trans (Nat.pow_le_pow_right (by omega) (by omega)))
 
-theorem afford (hq : 2 ≤ q) (hd : 0 < d) (index : H.index ≤ q)
-    {D : Subgroup P} (small : Nat.card D ≤ q^d) {s : ℕ}
-    (cost : Nat.card H ≤ (s * q^d) * Nat.card D) : Nat.card P ≤ (q^d)^5 * s := by
-  have e := Nat.mul_le_mul index (cost.trans (Nat.mul_le_mul_left _ small))
-  rw [index_mul_card] at e
-  refine e.trans ?_
-  rw [show q * (s * q^d * q^d) = q^(d+d+1) * s by rw [pow_succ,pow_add]; ring,←pow_mul]
-  exact Nat.mul_le_mul_right s (Nat.pow_le_pow_right (by omega) (by omega))
-
 end QIso.Supplement.Index
