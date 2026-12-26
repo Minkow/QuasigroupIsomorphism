@@ -75,8 +75,29 @@ example (p : ℕ) (rest : RepresentationInput.{v} p)
     (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
     (d : Dense ρ D) (dim : 35 < Module.finrank D V) (order : Nat.card V ^ 19 < Nat.card G)
     (alt : ∀ l, ¬ Factors.Alternating (G ⧸ Subgroup.center G) l)
-    (src : ¬ LinearImage (G ⧸ Subgroup.center G)) : ExtendedNatural p D ρ lin :=
-  rest G D V ρ q faith lin d dim order alt src
+    (src : ¬ LinearImage (G ⧸ Subgroup.center G))
+    (large : ¬ LargeClassical (G ⧸ Subgroup.center G)) : ExtendedNatural p D ρ lin :=
+  rest G D V ρ q faith lin d dim order alt src large
+example (p : ℕ) [Fact p.Prime]
+    {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
+    [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
+    {K W : Type v} [Field K] [Finite K] [AddCommGroup W] [Module K W] [Finite W]
+    {O : Polar.Model K W} (q : Moving.Quasi G) (faith : Function.Injective ρ)
+    (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x) (d : Dense ρ D)
+    (hi : 35 < Module.finrank K W) (big : Nat.card V ^ 19 < Nat.card G)
+    (a : (G ⧸ Subgroup.center G) ≃* Projectivization (fullGroup O)) :
+    CharP K p ∧ ∃ (f : G ≃* Recognition.Derived O) (e : W ≃+ V) (σ : K ≃+* D),
+      (∀ g, a (QuotientGroup.mk' (Subgroup.center G) g) = PolarModel.project O (f g)) ∧
+      (∀ g x, e ((f g).val x) = ρ g (e x)) ∧ ∀ c x, e (c • x) = σ c • e x :=
+  PolarModel.large_polar p q faith lin d hi big a
+example (p : ℕ) [Fact p.Prime]
+    {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
+    [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
+    (q : Moving.Quasi G) (faith : Function.Injective ρ)
+    (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
+    (d : Dense ρ D) (dim : 35 < Module.finrank D V) (order : Nat.card V ^ 19 < Nat.card G)
+    (c : LargeClassical (G ⧸ Subgroup.center G)) : ExtendedNatural p D ρ lin :=
+  c.representation q faith lin d dim order
 example (p : ℕ) [Fact p.Prime]
     {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
@@ -188,7 +209,38 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.LinearModel.large_linear true linearCase (legacy ++ external ++ [
     `QIso.Supplement.ExtendedNatural, `QIso.Supplement.PermutationConstituent,
     `QIso.Supplement.RowIdentification, `QIso.Supplement.MatrixAutomorphismInput])
-  let classification := deleted ++ linearCase ++ [`QIso.Supplement.Alternating.large_deleted,
+  let polarCase := [`QIso.Supplement.PolarModel.center_size,
+    `QIso.Supplement.PolarModel.center_power, `QIso.Supplement.PolarModel.Cover.lift,
+    `QIso.Supplement.PolarModel.Cover.unique, `QIso.Supplement.PolarModel.levi_lift,
+    `QIso.Supplement.PolarModel.Matches.visible, `QIso.Supplement.Index.form_order,
+    `QIso.Supplement.PolarModel.order, `QIso.Supplement.LinearModel.levi_vanish,
+    `QIso.Supplement.LinearModel.rectangle, `QIso.Supplement.LinearModel.defining_of_order,
+    `QIso.Supplement.LinearModel.split_data, `QIso.Supplement.LinearModel.single_inj,
+    `QIso.Supplement.Commuting.labels, `QIso.Supplement.Toric.Cubes.independent,
+    `QIso.Supplement.Toric.Cubes.common, `QIso.Supplement.LinearModel.Levi.cubic,
+    `QIso.Supplement.LinearModel.Levi.large_field, `QIso.Supplement.LinearModel.Levi.small_field,
+    `QIso.Supplement.Recognition.derived_root, `QIso.Supplement.Recognition.step_quad,
+    `QIso.Supplement.PolarModel.Roots.bracket, `QIso.Supplement.PolarModel.Matches.root,
+    `QIso.Supplement.PolarModel.propagate, `QIso.Supplement.PolarModel.restriction,
+    `QIso.Supplement.PolarModel.Parallel.contract, `QIso.Supplement.PolarModel.Parallel.change,
+    `QIso.Supplement.PolarModel.Parallel.action, `QIso.Supplement.PolarModel.Parallel.backward,
+    `QIso.Supplement.PolarModel.Parallel.decomposition, `QIso.Supplement.PolarModel.Column.extend,
+    `QIso.Supplement.PolarModel.Intertwines.inj, `QIso.Supplement.PolarModel.match_group,
+    `QIso.Supplement.PolarModel.natural, `QIso.Supplement.Isometry.perfect,
+    `QIso.Supplement.PolarModel.rank_one, `QIso.Supplement.PolarModel.scalar_field]
+  inspect `QIso.Supplement.PolarModel.large_polar true polarCase (legacy ++ external ++ [
+    `QIso.Supplement.ExtendedNatural, `QIso.Supplement.PermutationConstituent,
+    `QIso.Supplement.LinearModel.large_linear, `QIso.Supplement.RowIdentification,
+    `QIso.Supplement.MatrixAutomorphismInput])
+  let classicalCase := polarCase ++ linearCase ++ [
+    `QIso.Supplement.PolarModel.large_polar, `QIso.Supplement.PolarModel.extended,
+    `QIso.Supplement.PolarModel.comparison, `QIso.Supplement.PolarModel.chart,
+    `QIso.Supplement.Classical.presentation, `QIso.Supplement.LinearImage.model]
+  inspect `QIso.Supplement.LargeClassical.representation true classicalCase (legacy ++ external ++ [
+    `QIso.Supplement.PermutationConstituent, `QIso.Supplement.RowIdentification,
+    `QIso.Supplement.MatrixAutomorphismInput])
+  let classification := deleted ++ classicalCase ++ [`QIso.Supplement.LargeClassical.representation,
+    `QIso.Supplement.Alternating.large_deleted,
     `QIso.Supplement.large_alternatives, `QIso.Supplement.RepresentationInput,
     `QIso.Supplement.LinearModel.large_linear, `QIso.Supplement.LinearModel.extended,
     `QIso.Supplement.Deletion.Section.model,
@@ -401,7 +453,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS classical orders, primitive reduction, alternating and linear representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -454,6 +506,10 @@ run_cmd do
 #print axioms QIso.Supplement.SchreierInput.full
 #print axioms QIso.Supplement.Implementer.realized_bound
 #print axioms QIso.Supplement.Isometry.derived_bound
+#print axioms QIso.Supplement.PolarModel.restriction
+#print axioms QIso.Supplement.PolarModel.natural
+#print axioms QIso.Supplement.PolarModel.large_polar
+#print axioms QIso.Supplement.LargeClassical.representation
 #print axioms QIso.Supplement.LinearModel.natural
 #print axioms QIso.Supplement.LinearModel.large_linear
 #print axioms QIso.Supplement.LinearModel.extended

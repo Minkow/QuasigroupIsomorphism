@@ -1,4 +1,4 @@
-import Supplement.Abelian.Difference
+import Supplement.Abelian.Labels
 
 /-!
 # Recording independent parameters on unordered pairs
@@ -22,32 +22,15 @@ theorem pairs (A : AddSubgroup V) [Finite A] (f : I → I → T → V)
     (read : ∀ i j, i ≠ j → ∃ P : V →+ V, Function.Injective (fun a => P (f i j a)) ∧
       ∀ u v a, (u ≠ i ∧ v ≠ i) ∨ (u ≠ j ∧ v ≠ j) → P (f u v a) = 0) :
     Nat.card T ^ (Fintype.card I).choose 2 ≤ Nat.card A := by
-  let J := powersetCard 2 (univ : Finset I)
-  have q (s : J) := (mem_powersetCard.mp s.property).2
-  choose i j h e using fun s : J => card_eq_two.mp (q s)
-  let F (g : J → T) (s : J) := f (i s) (j s) (g s)
-  let code (g : J → T) : A := ⟨∑ s : J, F g s,A.sum_mem (fun _ _ => mem _ _ _)⟩
-  have inj : Function.Injective code := by
-    intro g k u
-    funext s
-    obtain ⟨P,b,c⟩ := read _ _ (h s)
-    have get (z : J → T) : P (code z).val = P (f (i s) (j s) (z s)) := by
-      change P (∑ t : J, F z t) = _
-      rw [map_sum,sum_eq_single_of_mem s (mem_univ _)]
-      intro t _ n
-      apply c
-      by_contra bad
-      apply n
-      apply Subtype.ext
-      symm
-      apply eq_of_subset_of_card_le _ (by rw [q,q])
-      rw [e s,e t]
-      simp only [subset_iff,mem_insert,mem_singleton]
-      grind
-    exact b ((get g).symm.trans ((congrArg (fun w : A => P w.val) u).trans (get k)))
-  have w := Nat.card_le_card_of_injective _ inj
-  simpa only [Nat.card_fun,Nat.card_eq_fintype_card (α := J),J,Fintype.card_coe,
-    card_powersetCard,card_univ] using w
+  let g : I → Unit → V := fun _ _ => 0
+  have p (i : I) : ∃ Q : V →+ V, Function.Injective (fun a => Q (g i a)) ∧
+      ∀ j, j ≠ i → ∀ a, Q (g j a) = 0 :=
+    ⟨0,fun _ _ _ => Subsingleton.elim _ _,fun _ _ _ => rfl⟩
+  have b := labels A f g mem (fun _ _ => A.zero_mem) p (by
+    intro i j d
+    obtain ⟨P,u,v⟩ := read i j d
+    exact ⟨P,u,v,fun _ _ => map_zero P⟩)
+  rwa [show Nat.card Unit = 1 from Nat.card_unique,one_pow,mul_one] at b
 
 variable {B : Type w} [Ring B] {R : G →* B} {x y : G}
 

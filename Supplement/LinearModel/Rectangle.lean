@@ -64,8 +64,9 @@ theorem rectangle (h : 5 ≤ Fintype.card N) (proper : R.ker ≠ ⊤)
   rwa [←Nat.card_congr (Matrix.of (m := M) (n := L) (α := K)),Nat.card_fun,Nat.card_fun,
     ←pow_mul] at t
 
-theorem defining (h : 5 ≤ Fintype.card N) (proper : R.ker ≠ ⊤)
-    (big : Nat.card V ^ 19 < Nat.card K ^ (Fintype.card N ^ 2)) : CharP K p := by
+theorem defining_of_order (h : 5 ≤ Fintype.card N) (proper : R.ker ≠ ⊤)
+    {b t : ℕ} (big : Nat.card V ^ t < Nat.card K ^ b)
+    (v : b ≤ (Fintype.card N - Fintype.card N/2) * (Fintype.card N/2) * t) : CharP K p := by
   have d : p ∣ Nat.card K := by
     by_contra c
     let n := Fintype.card N
@@ -74,16 +75,21 @@ theorem defining (h : 5 ≤ Fintype.card N) (proper : R.ker ≠ ⊤)
     have m := rectangle p h proper e ⟨0,by dsimp [n]; omega⟩
       ((Fact.out : p.Prime).coprime_iff_not_dvd.mpr c)
     rw [Nat.card_fin,Nat.card_fin] at m
-    have t := Nat.pow_le_pow_left m 19
+    have t := Nat.pow_le_pow_left m t
     rw [←pow_mul] at t
-    have v : n ^ 2 ≤ (n-n/2)*(n/2)*19 := by
-      have l : 5 ≤ n := h
-      nlinarith [Nat.mul_le_mul (show n ≤ 3*(n-n/2) by omega) (show n ≤ 3*(n/2) by omega)]
     exact big.not_ge ((Nat.pow_le_pow_right Nat.card_pos v).trans t)
   letI := Fintype.ofFinite K
   obtain ⟨r,k,s,z,f⟩ := FiniteField.card' K
   rw [Nat.card_eq_fintype_card,f] at d
   rwa [(Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) z).mp
     ((Fact.out : p.Prime).dvd_of_dvd_pow d)]
+
+theorem defining (h : 5 ≤ Fintype.card N) (proper : R.ker ≠ ⊤)
+    (big : Nat.card V ^ 19 < Nat.card K ^ (Fintype.card N ^ 2)) : CharP K p := by
+  apply defining_of_order p h proper big
+  let n := Fintype.card N
+  change n ^ 2 ≤ (n-n/2)*(n/2)*19
+  have l : 5 ≤ n := h
+  nlinarith [Nat.mul_le_mul (show n ≤ 3*(n-n/2) by omega) (show n ≤ 3*(n/2) by omega)]
 
 end QIso.Supplement.LinearModel

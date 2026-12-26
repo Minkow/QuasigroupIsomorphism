@@ -1,6 +1,6 @@
 import Supplement.LinearModel.SplitBound
 import Supplement.LinearModel.Binary
-import Supplement.Abelian.Cubic
+import Supplement.Toric.Common
 
 /-!
 # Parallel matrix units have zero mixed displacement
@@ -20,9 +20,8 @@ variable {K : Type u} [Field K] {N : Type} [Fintype N] [DecidableEq N]
   {V : Type v} [AddCommGroup V] {G : Type w} [Group G] {i j k l : N}
 variable {R : SpecialLinearGroup N K →* Ops V} {x y : SpecialLinearGroup N K}
 
-theorem binary_bound [CharP K 2] [Finite V] [CharP (Ops V) 2]
-    (m : MovingPairs R) (room : 7 ≤ Fintype.card N) :
-    2 ^ ((Fintype.card N / 2).choose 2) ≤ Nat.card V := by
+theorem binary_cubes [CharP K 2] (m : MovingPairs R) (room : 7 ≤ Fintype.card N) :
+    ∃ a x : Fin (Fintype.card N / 2) → SpecialLinearGroup N K, Toric.Cubes R a x := by
   let I := Fin (Fintype.card N / 2)
   obtain ⟨e⟩ : Nonempty ((I × Bool) ↪ N) := Function.Embedding.nonempty_of_card_le
     (by unfold I; rw [Fintype.card_prod,Fintype.card_fin,Fintype.card_bool]; omega)
@@ -33,13 +32,25 @@ theorem binary_bound [CharP K 2] [Finite V] [CharP (Ops V) 2]
     by_cases d : i = j
     · subst j; exact Commute.refl _
     exact together K _ _ (off _ _ d _ _) (off _ _ d _ _) (off _ _ d _ _) (off _ _ d _ _)
-  have t := cubic R (fun i => cycle K (ne i)) (fun i => move K (ne i) 1)
-    (fun i => cube K (by omega) _) a (fun i => invert K _)
-    (fun i j d => skip _ _ (off _ _ d _ _) (off _ _ d _ _) 1 (off _ _ d _ _) (off _ _ d _ _))
-    (fun i j d => parallel _ _ (off _ _ d _ _) (off _ _ d _ _) 1 1)
+  exact ⟨(fun i => cycle K (ne i)),(fun i => move K (ne i) 1),
+    (fun i => cube K (by omega) _),a,(fun i => invert K _),
+    (fun i j d => skip _ _ (off _ _ d _ _) (off _ _ d _ _) 1 (off _ _ d _ _) (off _ _ d _ _)),
+    (fun i j d => parallel _ _ (off _ _ d _ _) (off _ _ d _ _) 1 1),
     (fun i j d => cycles_move room m _ _ (off _ _ d _ _) (off _ _ d _ _)
-      (off _ _ d _ _) (off _ _ d _ _))
-  simpa only [I,Fintype.card_fin] using t
+      (off _ _ d _ _) (off _ _ d _ _))⟩
+
+theorem binary_bound [CharP K 2] [Finite V] [CharP (Ops V) 2]
+    (m : MovingPairs R) (room : 7 ≤ Fintype.card N) :
+    2 ^ ((Fintype.card N / 2).choose 2) ≤ Nat.card V := by
+  obtain ⟨a,x,c⟩ := binary_cubes m room
+  simpa only [Fintype.card_fin] using cubic R a x c.per c.comm c.inv c.other c.both c.m
+
+theorem binary_characteristic (K : Type u) [Field K] [Finite K] (p : ℕ) [Fact p.Prime]
+    [CharP K p] (q : Nat.card K = 2) : p = 2 := by
+  letI := Fintype.ofFinite K
+  apply (Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp
+  rw [←q,Nat.card_eq_fintype_card]
+  exact (CharP.cast_eq_zero_iff K p _).mp (FiniteField.cast_card_eq_zero K)
 
 variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP (Ops V) p]
 include p
@@ -57,11 +68,7 @@ theorem vanish (h : 5 ≤ Fintype.card N) (proper : R.ker ≠ ⊤)
   by_cases hi : 3 ≤ Nat.card K
   · exact no_record room hi big (split_bound p m h' hi)
   have q : Nat.card K = 2 := by have := Finite.one_lt_card (α := K); omega
-  have t : p = 2 := by
-    letI := Fintype.ofFinite K
-    apply (Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp
-    rw [←q,Nat.card_eq_fintype_card]
-    exact (CharP.cast_eq_zero_iff K p _).mp (FiniteField.cast_card_eq_zero K)
+  have t := binary_characteristic K p q
   subst p
   have b := ceiling hd big (a := 1) (by rw [q,pow_one])
   have l : 27 ≤ Fintype.card N := by nlinarith

@@ -1,9 +1,11 @@
 import Supplement.Alternating.Conclusion
 import Supplement.Alternating.Identification
 import Supplement.LinearModel.Conclusion
+import Supplement.PolarModel.Conclusion
+import Supplement.Residual
 
 /-!
-# The representation input after the alternating and linear cases
+# The representation input outside the proved infinite families
 
 Both calls supply a dense action and the same strict order bound.
 On the remaining simple quotients only comparison over a common
@@ -36,19 +38,38 @@ theorem SmallBaseInput.restrict {p : ℕ} (h : SmallBaseInput.{v} p) :
   exact m
 
 /-- The prime algebra is dense in both applications. The alternating and
-special linear cases have independent proofs above the order threshold. -/
+special linear cases, and the classical models of dimension greater
+than 35, have independent proofs above the order threshold. -/
 def RepresentationInput (p : ℕ) : Prop :=
   ∀ (G D V : Type v) [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] (ρ : G →* AddAut V),
     Quasi G → Function.Injective ρ → ∀ lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x,
     Dense ρ D → 35 < finrank D V → Nat.card V ^ 19 < Nat.card G →
     (∀ l, ¬ Factors.Alternating (G ⧸ center G) l) → ¬ LinearImage (G ⧸ center G) →
-    ExtendedNatural p D ρ lin
+    ¬ LargeClassical (G ⧸ center G) → ExtendedNatural p D ρ lin
 
 theorem NonalternatingInput.restrict {p : ℕ} (h : NonalternatingInput.{v} p) :
     RepresentationInput.{v} p := by
-  intro G D V _ _ _ _ _ _ _ _ _ ρ q mono lin d dim order other _
+  intro G D V _ _ _ _ _ _ _ _ _ ρ q mono lin d dim order other _ _
   exact h G D V ρ q mono lin (d.absolute lin) dim order other
+
+theorem LargeClassical.representation {p : ℕ} [Fact p.Prime]
+    {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
+    [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
+    (c : LargeClassical (G ⧸ center G)) (q : Quasi G) (mono : Function.Injective ρ)
+    (lin : ∀ g (a : D) x, ρ g (a • x) = a • ρ g x) (d : Dense ρ D)
+    (dim : 35 < finrank D V) (order : Nat.card V ^ 19 < Nat.card G) :
+    ExtendedNatural p D ρ lin := by
+  obtain ⟨K,W,_,_,_,_,_,J,t,hi,⟨e⟩⟩ := c
+  letI : FiniteDimensional K W := Module.Finite.of_finite
+  letI : Nontrivial W := finrank_pos_iff.mp (show 0 < finrank K W by omega)
+  rcases t.presentation with z|⟨O,z⟩
+  · subst J
+    have h := LinearImage.model (by omega : 9 ≤ finrank K W)
+    exact LinearModel.extended p q mono lin d dim order
+      (h.image e.symm.toMonoidHom e.symm.surjective)
+  subst J
+  exact PolarModel.extended p q mono lin d t hi order e
 
 theorem large_alternatives {p : ℕ} [Fact p.Prime] (classify : RepresentationInput.{v} p)
     {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
@@ -61,6 +82,8 @@ theorem large_alternatives {p : ℕ} [Fact p.Prime] (classify : RepresentationIn
     exact Or.inl (Alternating.large_deleted q mono lin d dim order a).2
   by_cases src : LinearImage (G ⧸ center G)
   · exact Or.inr (LinearModel.extended p q mono lin d dim order src)
-  exact Or.inr (classify G D V ρ q mono lin d dim order (fun l a => alt ⟨l,a⟩) src)
+  by_cases cl : LargeClassical (G ⧸ center G)
+  · exact Or.inr (cl.representation q mono lin d dim order)
+  exact Or.inr (classify G D V ρ q mono lin d dim order (fun l a => alt ⟨l,a⟩) src cl)
 
 end QIso.Supplement
