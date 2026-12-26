@@ -38,7 +38,7 @@ theorem before_classification {m u t g r a : ℕ} (pos : 0 < m) (size : u ≤ m)
 variable {G D U : Type v} [Group G] [Finite G] [Field D] [Finite D]
   [AddCommGroup U] [Finite U] [Nontrivial U] [Module D U] {ρ : G →* AddAut U}
 
-theorem classified (p : ℕ) [Fact p.Prime] [CharP D p] (classify : NonalternatingInput.{v} p)
+theorem classified (p : ℕ) [Fact p.Prime] [CharP D p] (classify : RepresentationInput.{v} p)
     (q : Quasi G) (faith : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
     (d : Dense ρ D) (dim : 35 < finrank D U) (order : Nat.card U ^ 19 < Nat.card G) :
     Nat.card (Linear ρ D) ≤ Nat.card U ^ 2 * Nat.card G := by
@@ -49,7 +49,7 @@ theorem classified (p : ℕ) [Fact p.Prime] [CharP D p] (classify : Nonalternati
   letI : Finite W := Finite.of_injective e e.injective
   exact transported_bound φ e hit d onto n (eq.symm ▸ dim) (Deletion.moves q faith)
 
-theorem realized_bound (p : ℕ) [Fact p.Prime] [CharP D p] (classify : NonalternatingInput.{v} p)
+theorem realized_bound (p : ℕ) [Fact p.Prime] [CharP D p] (classify : RepresentationInput.{v} p)
     (q : Quasi G) (faith : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
     (d : Dense ρ D) {m g : ℕ} (pos : 0 < m) (size : Nat.card U ≤ m)
     (big : m^40 < g) (rough : g ≤ m^2 * Nat.card G^2)
@@ -67,7 +67,7 @@ end Implementer
 theorem LargeSection.cheap {V : Type v} [AddCommGroup V] [Finite V] [Nontrivial V]
     {P : Type v} [Group P] [Finite P] (π : P →* AddAut V) (mono : Function.Injective π)
     (p : ℕ) [Fact p.Prime] [Module (ZMod p) V]
-    (classify : NonalternatingInput.{v} p) (irr : (motion π ⊤).Irreducible)
+    (classify : RepresentationInput.{v} p) (irr : (motion π ⊤).Irreducible)
     (prim : (motion π ⊤).Primitive) (big : Nat.card V ^ 40 < Nat.card P)
     (h : LargeSection P (Nat.card V)) : Cheap P (Nat.card V) := by
   obtain ⟨R,n,q,central,rough⟩ := h

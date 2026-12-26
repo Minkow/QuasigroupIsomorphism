@@ -20,14 +20,15 @@ structure Inputs : Prop where
   permutation : OrderInput.{v}
   pair : PairInput.{v}
   schreier : SchreierInput.{v}
-  nonalternating : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p
+  nonalternating : ∀ p : ℕ, [Fact p.Prime] → RepresentationInput.{v} p
 
 namespace Inputs
 
 theorem of_full (size : Factors.PrimitiveSize.{v}) (two : Factors.PairGeneration.{v})
     (out : Factors.Schreier.{v}) (rest : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p) :
     Inputs.{v} :=
-  ⟨OrderInput.of_full size,PairInput.of_full two,SchreierInput.of_full out,rest⟩
+  ⟨OrderInput.of_full size,PairInput.of_full two,SchreierInput.of_full out,
+    fun p _ => (rest p).restrict⟩
 
 theorem representations (h : Inputs.{v}) : Tensor.Problem.ClassicalFacts.{v,v,v} 40 where
   primitive p _ := primitive_of_classification p h.pair.full (h.nonalternating p)

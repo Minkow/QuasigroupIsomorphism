@@ -1,12 +1,13 @@
 import Supplement.Alternating.Conclusion
 import Supplement.Alternating.Identification
+import Supplement.LinearModel.Conclusion
 
 /-!
-# The representation input after the alternating case
+# The representation input after the alternating and linear cases
 
-The bound on the order is known at both call sites. The only remaining
-classification assertion concerns nonalternating simple quotients. Its
-conclusion requires comparison over a common extension field only.
+Both calls supply a dense action and the same strict order bound.
+On the remaining simple quotients only comparison over a common
+extension field is required.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -15,6 +16,7 @@ namespace QIso.Supplement
 open Module Subgroup Moving
 universe v
 
+/-- Previous hypothesis, retained for the implication below. -/
 def NonalternatingInput (p : ℕ) : Prop :=
   ∀ (G D V : Type v) [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] (ρ : G →* AddAut V),
@@ -33,7 +35,22 @@ theorem SmallBaseInput.restrict {p : ℕ} (h : SmallBaseInput.{v} p) :
     exact (other n t).elim
   exact m
 
-theorem large_alternatives {p : ℕ} (classify : NonalternatingInput.{v} p)
+/-- The prime algebra is dense in both applications. The alternating and
+special linear cases have independent proofs above the order threshold. -/
+def RepresentationInput (p : ℕ) : Prop :=
+  ∀ (G D V : Type v) [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
+    [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] (ρ : G →* AddAut V),
+    Quasi G → Function.Injective ρ → ∀ lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x,
+    Dense ρ D → 35 < finrank D V → Nat.card V ^ 19 < Nat.card G →
+    (∀ l, ¬ Factors.Alternating (G ⧸ center G) l) → ¬ LinearImage (G ⧸ center G) →
+    ExtendedNatural p D ρ lin
+
+theorem NonalternatingInput.restrict {p : ℕ} (h : NonalternatingInput.{v} p) :
+    RepresentationInput.{v} p := by
+  intro G D V _ _ _ _ _ _ _ _ _ ρ q mono lin d dim order other _
+  exact h G D V ρ q mono lin (d.absolute lin) dim order other
+
+theorem large_alternatives {p : ℕ} [Fact p.Prime] (classify : RepresentationInput.{v} p)
     {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
     (q : Quasi G) (mono : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
@@ -42,7 +59,8 @@ theorem large_alternatives {p : ℕ} (classify : NonalternatingInput.{v} p)
   by_cases alt : ∃ l, Factors.Alternating (G ⧸ center G) l
   · obtain ⟨l,a⟩ := alt
     exact Or.inl (Alternating.large_deleted q mono lin d dim order a).2
-  exact Or.inr (classify G D V ρ q mono lin (d.absolute lin) dim order
-    (fun l a => alt ⟨l,a⟩))
+  by_cases src : LinearImage (G ⧸ center G)
+  · exact Or.inr (LinearModel.extended p q mono lin d dim order src)
+  exact Or.inr (classify G D V ρ q mono lin d dim order (fun l a => alt ⟨l,a⟩) src)
 
 end QIso.Supplement

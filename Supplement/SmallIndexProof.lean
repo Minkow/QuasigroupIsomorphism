@@ -75,7 +75,7 @@ theorem force_section (irr : (motion P.subtype ⊤).Irreducible)
 end Matrix.Frame
 
 theorem small_index (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v})
-    (classify : NonalternatingInput.{v} p) : SmallIndexBound.{v} p := by
+    (classify : RepresentationInput.{v} p) : SmallIndexBound.{v} p := by
   intro V _ _ _ _ P irr prim big
   obtain ⟨K,_,_,_,⟨A⟩⟩ := Matrix.frame irr prim
   exact LargeSection.cheap P.subtype P.subtype_injective p classify irr prim big
@@ -83,7 +83,7 @@ theorem small_index (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v})
 
 theorem primitive_of_classification (p : ℕ) [Fact p.Prime]
     (two : Factors.PairGeneration.{v})
-    (classify : NonalternatingInput.{v} p) : Tensor.Problem.NaturalAction.PrimitiveLaw.{u,v,w} p 40 :=
+    (classify : RepresentationInput.{v} p) : Tensor.Problem.NaturalAction.PrimitiveLaw.{u,v,w} p 40 :=
   primitive_of_index p (small_index p two classify) classify
 
 end QIso.Supplement

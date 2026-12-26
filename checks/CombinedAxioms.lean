@@ -34,7 +34,7 @@ example (a : OrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T]
       ∀ (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J) (B : Subgroup J), IsCoatom B →
         ¬ (Primitive.inside h).range ≤ B → Primitive.ComponentCost B.index (Factors.bits J) := a T
 example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
-    (rest : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p) :
+    (rest : ∀ p : ℕ, [Fact p.Prime] → RepresentationInput.{v} p) :
     Inputs.{v} := ⟨size,two,out,rest⟩
 example {N : Type} [Fintype N] [DecidableEq N] {K : Type v} [Field K] [Finite K]
     (h : 5 ≤ Fintype.card N) :
@@ -65,8 +65,27 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     {J : Subgroup (V ≃ₗ[K] V)} (r : QIso.Supplement.Classical K V J)
     (hi : 35 < Module.finrank K V) :
     derivedSeries (Factors.Out (Projectivization J)) 3 = ⊥ := Outer.classical_series r hi
-example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (rest : NonalternatingInput.{v} p) :
+example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (rest : RepresentationInput.{v} p) :
     SmallIndexBound.{v} p := small_index p two rest
+example (p : ℕ) (old : NonalternatingInput.{v} p) : RepresentationInput.{v} p := old.restrict
+example (p : ℕ) (rest : RepresentationInput.{v} p)
+    {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
+    [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
+    (q : Moving.Quasi G) (faith : Function.Injective ρ)
+    (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
+    (d : Dense ρ D) (dim : 35 < Module.finrank D V) (order : Nat.card V ^ 19 < Nat.card G)
+    (alt : ∀ l, ¬ Factors.Alternating (G ⧸ Subgroup.center G) l)
+    (src : ¬ LinearImage (G ⧸ Subgroup.center G)) : ExtendedNatural p D ρ lin :=
+  rest G D V ρ q faith lin d dim order alt src
+example (p : ℕ) [Fact p.Prime]
+    {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
+    [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
+    (q : Moving.Quasi G) (faith : Function.Injective ρ)
+    (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
+    (d : Dense ρ D) (dim : 35 < Module.finrank D V) (order : Nat.card V ^ 19 < Nat.card G)
+    (src : LinearImage (G ⧸ Subgroup.center G)) :
+    (LinearModel.linear ρ lin).range = LinearEquiv.det.ker :=
+  LinearModel.large_linear p q faith lin d dim order src
 example (p : ℕ) (base : SmallBaseInput.{v} p) : NonalternatingInput.{v} p := base.restrict
 example {G D V : Type v} [Group G] [Field D] [Finite D] [AddCommGroup V] [Module D V]
     [Finite V] [Nontrivial V] {ρ : G →* AddAut V} (q : Moving.Quasi G)
@@ -121,8 +140,9 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Alternating.Block.Apart.injective, `QIso.Supplement.Alternating.Block.Apart.edge,
     `QIso.Supplement.Alternating.Edge.differences,
     `QIso.Supplement.Alternating.Differences.section_of_differences]
-  let legacy := [`QIso.Supplement.SmallBaseInput, `QIso.Supplement.SmallBaseInput.restrict]
-  let other := [`QIso.Supplement.NonalternatingInput,
+  let legacy := [`QIso.Supplement.SmallBaseInput, `QIso.Supplement.SmallBaseInput.restrict,
+    `QIso.Supplement.NonalternatingInput, `QIso.Supplement.NonalternatingInput.restrict]
+  let other := [`QIso.Supplement.RepresentationInput,
     `QIso.Supplement.PairInput, `QIso.Supplement.SchreierInput,
     `QIso.Factors.PairGeneration, `QIso.Factors.Schreier]
   let external := other ++ [`QIso.Supplement.ComponentInput, `QIso.Factors.PrimitiveSize,
@@ -148,9 +168,30 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.ExtendedNatural, `QIso.Supplement.Deletion.Section.model])
   inspect `QIso.Supplement.SmallBaseInput.restrict true
     [`QIso.Supplement.base_bound, `QIso.Supplement.PermutationConstituent.alternating] []
-  let classification := deleted ++ [`QIso.Supplement.Alternating.large_deleted,
-    `QIso.Supplement.large_alternatives, `QIso.Supplement.NonalternatingInput,
-    `QIso.Supplement.Dense.absolute, `QIso.Supplement.Deletion.Section.model,
+  inspect `QIso.Supplement.NonalternatingInput.restrict true
+    [`QIso.Supplement.NonalternatingInput, `QIso.Supplement.Dense.absolute]
+    [`QIso.Supplement.SmallBaseInput]
+  let linearCase := [`QIso.Supplement.LinearModel.lift_source,
+    `QIso.Supplement.LinearModel.lift_sl, `QIso.Steinberg.Cover.sl_closed,
+    `QIso.Supplement.Commuting.charge, `QIso.Supplement.Commuting.regular,
+    `QIso.Supplement.Commuting.shifted, `QIso.Supplement.Commuting.pairs,
+    `QIso.Supplement.LinearModel.rectangle, `QIso.Supplement.LinearModel.defining,
+    `QIso.Supplement.LinearModel.torus, `QIso.Supplement.LinearModel.detect,
+    `QIso.Supplement.LinearModel.read_inj, `QIso.Supplement.LinearModel.split_bound,
+    `QIso.Supplement.Commuting.cubic, `QIso.Supplement.LinearModel.binary_bound,
+    `QIso.Supplement.LinearModel.propagate, `QIso.Supplement.LinearModel.vanish,
+    `QIso.Supplement.LinearModel.ParallelZero.bracket,
+    `QIso.Supplement.LinearModel.back_root, `QIso.Supplement.LinearModel.orient,
+    `QIso.Supplement.LinearModel.Column.change, `QIso.Supplement.LinearModel.Column.intertwine,
+    `QIso.Supplement.LinearModel.injection, `QIso.Supplement.LinearModel.natural,
+    `QIso.Supplement.LinearModel.scalars, `QIso.Supplement.LinearModel.image]
+  inspect `QIso.Supplement.LinearModel.large_linear true linearCase (legacy ++ external ++ [
+    `QIso.Supplement.ExtendedNatural, `QIso.Supplement.PermutationConstituent,
+    `QIso.Supplement.RowIdentification, `QIso.Supplement.MatrixAutomorphismInput])
+  let classification := deleted ++ linearCase ++ [`QIso.Supplement.Alternating.large_deleted,
+    `QIso.Supplement.large_alternatives, `QIso.Supplement.RepresentationInput,
+    `QIso.Supplement.LinearModel.large_linear, `QIso.Supplement.LinearModel.extended,
+    `QIso.Supplement.Deletion.Section.model,
     `QIso.Supplement.ExtendedNatural.descend]
   inspect `QIso.Supplement.constituent true (classification ++
     [`QIso.Supplement.large_copy, `QIso.Supplement.high_degree, `QIso.Supplement.Deletion.alt_copy]) legacy
@@ -266,7 +307,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.OrderInput.of_full, `QIso.Supplement.ComponentInput.restrict,
     `QIso.Supplement.PairInput.of_full,
     `QIso.Supplement.SchreierInput.of_full]
-  inspect `QIso.Supplement.Inputs.laws true reduced (retired ++ oldInputs)
+  inspect `QIso.Supplement.Inputs.laws true (reduced ++ classification) (retired ++ oldInputs)
   let route := [`QIso.SourcePlan.plan, `QIso.Rebuilt.program, `QIso.FibreWindow.run]
   let colors := [`QIso.Supplement.Colors.rank, `QIso.Supplement.Colors.filterLeaf,
     `QIso.Supplement.Colors.access, `QIso.WideBoard.prepared]
@@ -360,7 +401,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS classical orders, primitive reduction, alternating, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS classical orders, primitive reduction, alternating and linear representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -413,6 +454,10 @@ run_cmd do
 #print axioms QIso.Supplement.SchreierInput.full
 #print axioms QIso.Supplement.Implementer.realized_bound
 #print axioms QIso.Supplement.Isometry.derived_bound
+#print axioms QIso.Supplement.LinearModel.natural
+#print axioms QIso.Supplement.LinearModel.large_linear
+#print axioms QIso.Supplement.LinearModel.extended
+#print axioms QIso.Supplement.NonalternatingInput.restrict
 #print axioms QIso.Supplement.Alternating.large_deleted
 #print axioms QIso.Supplement.SmallBaseInput.restrict
 #print axioms QIso.Supplement.large_alternatives

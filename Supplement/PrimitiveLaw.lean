@@ -6,7 +6,7 @@ import Supplement.Nonalternating
 The exponent is 40 throughout. The preliminary group-theoretic bound
 is formulated on the acting subgroup of the additive automorphism group.
 The classification input is applied only to a dense faithful simple
-module of large order with nonalternating central quotient.
+module of large order outside the alternating and linear cases.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -54,7 +54,7 @@ theorem natural_copy {K W : Type v} [Field K] [Finite K] [AddCommGroup W] [Modul
   obtain ⟨r,h⟩ := onto ⟨⁅f,g⁆,mem⟩
   exact ⟨r,fun x => DFunLike.congr_fun (congrArg Subtype.val h) x⟩
 
-theorem constituent (classify : NonalternatingInput.{v} p)
+theorem constituent (classify : RepresentationInput.{v} p)
     (pos : 0 < Q.a) (irr : Q.Irreducible) (prim : Primitive Q)
     (big : p^(40*Q.a) < Q.imageSize) (A : Q.Anchor) : Constituent A.R := by
   letI := A.normal
@@ -80,7 +80,7 @@ theorem constituent (classify : NonalternatingInput.{v} p)
   exact (natural_copy n φ onto).imp_right Or.inl
 
 theorem primitive_of_index (p : ℕ) [Fact p.Prime]
-    (index : SmallIndexBound.{v} p) (classify : NonalternatingInput.{v} p) :
+    (index : SmallIndexBound.{v} p) (classify : RepresentationInput.{v} p) :
     PrimitiveLaw.{u,v,w} p 40 := by
   intro Q pos irr prim big
   letI : Nontrivial Q.X := finrank_pos_iff.mp pos
