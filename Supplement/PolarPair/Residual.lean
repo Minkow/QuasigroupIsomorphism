@@ -1,11 +1,11 @@
-import Supplement.PolarPair.Span
+import Supplement.PolarPair.Growth
 
 /-!
-# Producing translations with a residual parameter
+# Translations with arbitrary perpendicular parameter
 
-A vector in the remainder need not be singular. Add a vector of an
-unused hyperbolic plane to make it singular, then remove the two
-auxiliary coordinates by short roots. The central coefficient is free.
+Correct the norm in a spare plane orthogonal to the point and
+the parameter. All three singular summands give short roots in
+the derived group.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -17,42 +17,23 @@ universe v
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z w : V} {t d : K}
   {g h : V ≃ₗ[K] V} {H : Subgroup (V ≃ₗ[K] V)}
-open Trim Hyperbolic
-variable {n : ℕ} (C : Chart O n) {i j : Fin n}
 
-theorem residual_slide [Finite V] [Finite K] (hi : 17 ≤ finrank K V) (ij : i ≠ j)
-    (w : C.W) : HasSlide (Recognition.Derived O) O (E C i) (tail C w) := by
-  let v := tail C w + F C j
-  have vj : O.B v (E C j) = 1 := by
-    unfold v
-    rw [O.B.add_left,O.B.flip_zero (E_tail C j w),FE,if_pos rfl,zero_add]
-  obtain ⟨c,_,b,q⟩ := O.adjust (singE C j).1 (singE C j).2 vj
-  have vz : Singular O (v+c • E C j) := ⟨b,q⟩
-  have e : O.B (E C i) (v+c • E C j) = 0 := by
-    unfold v
-    rw [O.B.add,O.B.add,E_tail,EF,if_neg ij,O.B.scale,EE,mul_zero,zero_add,zero_add]
-  have u := short_derived hi (singE C i) vz e
-  have t : O.B (E C i) (-c • E C j) = 0 := by rw [O.B.scale,EE,mul_zero]
-  have r := short_derived hi (singE C i) ((singE C j).scale (-c)) t
-  have k := u.slide.add r.slide (singE C i) e t
-  rw [neg_smul,add_assoc,add_neg_cancel,add_zero] at k
-  have y : O.B (E C i) (- (1:K) • F C j) = 0 := by rw [O.B.scale,EF,if_neg ij,mul_zero]
-  have z := short_derived hi (singE C i) ((singF C j).scale (-1)) y
-  have d : O.B (E C i) v = 0 := by unfold v; rw [O.B.add,E_tail,EF,if_neg ij,zero_add]
-  have p := k.add z.slide (singE C i) d y
-  unfold v at p
-  rwa [neg_one_smul,add_assoc,add_neg_cancel,add_zero] at p
-
-theorem choose_slides [Finite V] [Finite K] (hi : 17 ≤ finrank K V)
-    (size : 5 ≤ n) (s : Fin 2 → Fin n) (w : Fin 2 → C.W) :
-    ∃ (a : Fin 2 → V ≃ₗ[K] V) (d : Fin 2 → K), ∀ i,
-      a i ∈ Recognition.Derived O ∧ Slide O (E C (s i)) (tail C (w i)) (d i) (a i) := by
-  have t (i : Fin 2) : HasSlide (Recognition.Derived O) O (E C (s i)) (tail C (w i)) := by
-    obtain ⟨j,m,_⟩ := Coefficient.pick4 (by rwa [Fintype.card_fin] : 5 ≤ Fintype.card (Fin n))
-      (s i) (s i) (s i) (s i)
-    exact residual_slide C hi m.symm _
-  unfold HasSlide at t
-  choose a m d h using t
-  exact ⟨a,d,fun i => ⟨m i,h i⟩⟩
+theorem residual_slide [Finite V] [Finite K] (hi : 7 ≤ finrank K V)
+    (s : Singular O x) (e : O.B x w = 0) : HasSlide (Recognition.Derived O) O x w := by
+  let U := growth (Recognition.Derived O) s
+  have generator (v : V) (b : Singular O v) (l : O.B x v = 0) : v ∈ U := by
+    have a : Roots (Recognition.Derived O) O x v := fun c =>
+      short_derived hi s (b.scale c) (by rw [O.B.scale,l,mul_zero])
+    exact a.grows s l
+  obtain ⟨P,l,k⟩ := spare O (plane K x w) (by have := plane_size K x w; omega)
+  have m : x ∈ plane K x w := Submodule.mem_sup_left (mem_span_singleton_self _)
+  have n : w ∈ plane K x w := Submodule.mem_sup_right (mem_span_singleton_self _)
+  have u := O.B.flip_zero (l _ m)
+  have v := O.B.flip_zero (k _ m)
+  obtain ⟨c,b,q⟩ := correct_norm O P w (l _ n) (k _ n) 0
+  have r := generator (w+(P.v+c•P.u)) ⟨b.trans (origin O).1,q.trans (origin O).2⟩
+    (by rw [O.B.add,O.B.add,O.B.scale,e,v,u,mul_zero,add_zero,zero_add])
+  have t := U.add_mem (generator _ ⟨P.vv,P.qv⟩ v) (U.smul_mem c (generator _ ⟨P.uu,P.qu⟩ u))
+  exact available ((U.add_mem_iff_left t).mp r)
 
 end QIso.Supplement.PolarPair

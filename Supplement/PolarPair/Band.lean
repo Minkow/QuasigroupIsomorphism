@@ -4,8 +4,8 @@ import Supplement.PolarPair.Packet
 /-!
 # A totally isotropic subspace for the packet
 
-The negative half at positions two and three is orthogonal
-to the positive half from position four onwards.
+Only the pivots are required to lie in the isotropic plane.
+The two opposite parameters lie in its perpendicular space.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -30,39 +30,15 @@ theorem Slide.lowers {S : Submodule K V} (r : Slide O x w t g) (a : x ∈ S)
   let P := Isometry.perp O.B S
   exact P.add_mem (P.add_mem (P.smul_mem _ c) (P.smul_mem _ b)) (P.smul_mem _ b)
 
-def band : Submodule K V := Submodule.span K
-  {x | (∃ i : Fin n, 2 ≤ i.val ∧ i.val < 4 ∧ x = F C i) ∨
-       (∃ i : Fin n, 4 ≤ i.val ∧ x = E C i)}
+def band (m : 5 ≤ n) := plane K (F C (site m 2)) (E C (site m 4))
 
-theorem band_E (a : 4 ≤ i.val) : E C i ∈ band C :=
-  Submodule.subset_span (Or.inr ⟨i,a,rfl⟩)
+theorem band_F (m : 5 ≤ n) : F C (site m 2) ∈ band C m :=
+  Submodule.mem_sup_left (mem_span_singleton_self _)
 
-theorem band_F (a : 2 ≤ i.val) (b : i.val < 4) : F C i ∈ band C :=
-  Submodule.subset_span (Or.inl ⟨i,a,b,rfl⟩)
+theorem band_E (m : 5 ≤ n) : E C (site m 4) ∈ band C m :=
+  Submodule.mem_sup_right (mem_span_singleton_self _)
 
-theorem perpendicular_band
-    (f : ∀ i : Fin n, 2 ≤ i.val → i.val < 4 → O.B x (F C i) = 0)
-    (e : ∀ i : Fin n, 4 ≤ i.val → O.B x (E C i) = 0) :
-    x ∈ Isometry.perp O.B (band C) := by
-  have t : band C ≤ LinearMap.ker (O.B.right x) := by
-    apply Submodule.span_le.mpr
-    rintro _ (⟨i,a,b,rfl⟩|⟨i,a,rfl⟩)
-    · exact f i a b
-    exact e i a
-  exact fun _ h => t h
-
-theorem band_ortho : band C ≤ Isometry.perp O.B (band C) := by
-  apply Submodule.span_le.mpr
-  rintro _ (⟨i,a,b,rfl⟩|⟨i,a,rfl⟩)
-  · apply perpendicular_band C (fun j _ _ => FF C i j)
-    intro j e
-    rw [FE,if_neg (by omega)]
-  refine perpendicular_band C ?_ (fun j _ => EE C i j)
-  intro j _ h
-  rw [EF,if_neg (by omega)]
-
-theorem tail_band (u : C.W) : tail C u ∈ Isometry.perp O.B (band C) :=
-  perpendicular_band C (fun i _ _ => O.B.flip_zero (F_tail C i u))
-    (fun i _ => O.B.flip_zero (E_tail C i u))
+theorem tail_band (m : 5 ≤ n) (v : C.W) : tail C v ∈ perp O.B (band C m) :=
+  perp_plane (O.B.flip_zero (F_tail C _ v)) (O.B.flip_zero (E_tail C _ v))
 
 end QIso.Supplement.PolarPair

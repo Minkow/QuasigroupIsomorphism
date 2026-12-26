@@ -43,6 +43,22 @@ theorem coefficient {t : K} (m : Admits O t) (h : ¬ Flat O) :
     rw [map_div₀,map_add,O.s.invol,add_comm (O.s.σ c) c,←add_div,div_self d]
   exact ⟨O.s.σ t*z,by rw [←mul_assoc,m.fixed,map_mul,O.s.invol,←mul_add,e,mul_one]⟩
 
+theorem scalar_formula {x y z : V} {c d t a : K} {g j : V ≃ₗ[K] V}
+    (u : Singular O x) (p : O.B x y = 0) (q : O.B x z = 0)
+    (l : Slide O x y c g) (k : Slide O x z d j)
+    (b : O.B y z = a) (r : twist O * a + O.s.σ a = t) : Long O x t ⁅g,j⁆ := by
+  have w := l.mul k u p q
+  have f := k.mul l u q p
+  rw [add_comm z y] at f
+  have v := w.difference f u (by rw [O.B.add,p,q,zero_add])
+  rw [O.swap y z,b,mul_inv_rev,←mul_assoc] at v
+  have s : c+d+twist O*a - (d+c+twist O * -O.s.star a) = t := by
+    change c+d+twist O*a - (d+c+twist O * -(O.s.η * O.s.σ a)) = _
+    rw [mul_neg,←mul_assoc (twist O) O.s.η,PolarPair.cancel,one_mul,←r]
+    ring
+  rw [s] at v
+  exact v
+
 variable (P : Pair O)
 local notation "R" => P.part.rest
 variable [Finite V] [Finite K] (hi : 11 ≤ finrank K V)
@@ -61,16 +77,6 @@ theorem central_commutator (h : ¬ Flat O) {t : K} (m : Admits O t) :
     rw [P.residual.B.scale,e,mul_one]
   obtain ⟨g,c,l⟩ := exists_param P hi y
   obtain ⟨j,d,k⟩ := exists_param P hi z
-  have w := l.mul k (singular_u P) (left P y) (left P z)
-  have f := k.mul l (singular_u P) (left P z) (left P y)
-  rw [add_comm z.val y.val] at f
-  have v := w.difference f (singular_u P) (left P (y+z))
-  rw [O.swap y.val z.val,b,mul_inv_rev,←mul_assoc] at v
-  have s : c+d+twist O*a - (d+c+twist O * -O.s.star a) = t := by
-    change c+d+twist O*a - (d+c+twist O * -(O.s.η * O.s.σ a)) = _
-    rw [mul_neg,←mul_assoc (twist O) O.s.η,PolarPair.cancel,one_mul,←r]
-    ring
-  rw [s] at v
-  exact ⟨g,j,v⟩
+  exact ⟨g,j,scalar_formula (singular_u P) (left P y) (left P z) l k b r⟩
 
 end QIso.Supplement.FullDegree

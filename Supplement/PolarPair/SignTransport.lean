@@ -20,7 +20,7 @@ attribute [local instance] naturalAction
 variable {A : Matrix.SpecialLinearGroup (Fin n) K} {σ : Equiv.Perm (Fin n)} {f : Fin n → Kˣ}
   {room : 5 ≤ Fintype.card (Fin n)}
 
-variable {m : 8 ≤ n}
+variable {m : 5 ≤ n}
 
 variable (p : 5 ≤ Fintype.card (Fin n))
 

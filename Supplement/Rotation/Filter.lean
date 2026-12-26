@@ -4,9 +4,8 @@ import Supplement.Rotation.Signs
 # Separating an elementary factor by two conjugations
 
 The two diagonal elements commute. Both invert the distinguished
-factor. The first fixes the outer factors of the packet, and the
-second fixes its first two factors. The packet factors need not
-commute with each other.
+factor. The first fixes the right factor of the packet and the
+second fixes the left factor. The factors need not commute.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -18,13 +17,10 @@ variable {G : Type u} [Group G] {H : Subgroup G} {r s x y z b v : G}
 theorem fixed (h : Commute r x) : MulAut.conj r x = x :=
   mul_inv_eq_iff_eq_mul.mpr h.eq
 
-theorem inner (h : Commute s r) (a : Commute r x) (d : Commute r z)
-    (p : Commute s x) (q : Commute s y) :
-    Commute s (MulAut.conj r (x*y*z) * (x*y*z)⁻¹) := by
-  rw [map_mul,map_mul,fixed a,fixed d,mul_inv_rev,mul_inv_rev,←mul_assoc,
-    mul_inv_cancel_right,MulAut.conj_apply]
-  exact (p.mul_right ((h.mul_right q).mul_right h.inv_right)).mul_right
-    (q.inv_right.mul_right p.inv_right)
+theorem inner (h : Commute s r) (d : Commute r z) (q : Commute s y) :
+    Commute s (MulAut.conj r (y*z) * (y*z)⁻¹) := by
+  rw [map_mul,fixed d,mul_inv_rev,←mul_assoc,mul_inv_cancel_right,MulAut.conj_apply]
+  exact ((h.mul_right q).mul_right h.inv_right).mul_right q.inv_right
 
 theorem conjugate (h : r ∈ H) (k : x ∈ H) : MulAut.conj r x ∈ H :=
   H.mul_mem (H.mul_mem h k) (H.inv_mem h)
