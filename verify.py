@@ -116,8 +116,8 @@ def main():
     inputs = "INPUTS PASS permutation pair schreier nonalternating"
     check(inputs in axioms, "Missing finite-group input audit")
     print(inputs, flush=True)
-    check("PATHS PASS alternating, normalizer, recognition and realization proofs, six search results, readers, array checks and stored color ranks"
-          in axioms, "Missing alternating, normalizer, recognition, realization, search or reader dependency check")
+    check("PATHS PASS alternating, generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+          in axioms, "Missing group, representation, search or reader dependency check")
     seen = {line[7:] for line in axioms if line.startswith("SOURCE ")}
     check(seen == modules, "Compiled module inventory mismatch")
     count = 4754 + len(modules)

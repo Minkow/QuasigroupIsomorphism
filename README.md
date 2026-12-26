@@ -36,11 +36,28 @@ Here $a$ is a representative and $L$ generates the source stabilizer. With both 
 
 ## Representation laws on this branch
 
-[Inputs.concrete](Supplement/Search.lean) proves the search specification of Theorem A.1 at coefficient 40 under four explicit hypotheses. The inputs from Section 8 are the [primitive permutation bound](lean/Quasigroup/SimpleSize.lean), [two-generation of finite nonabelian simple groups](lean/Quasigroup/SocleAut.lean) and [solvability of their outer automorphism groups](lean/Quasigroup/OuterAction.lean). The fourth concerns [large quasisimple representations with nonalternating central quotient](Supplement/Nonalternating.lean). These four statements remain parameters of the search theorem. The primitive law uses the fourth input and two-generation. **The projective law is proved independently of all four.**
+[Inputs.concrete](Supplement/Search.lean) proves the search specification of Theorem A.1 at coefficient 40 under four explicit hypotheses. The primitive law uses the second and fourth inputs. **The projective law is proved independently of all four.**
+
+| Parameter | Remaining hypothesis |
+| --- | --- |
+| [Permutation](lean/Quasigroup/SimpleSize.lean) | The stated size alternative for faithful primitive permutation groups |
+| [Generation](Supplement/Residual.lean) | Two generators for each finite nonabelian simple group outside the alternating family |
+| [Outer groups](Supplement/Residual.lean) | Solvability of the outer automorphism group for each finite nonabelian simple group outside the alternating family and the classical models of dimension greater than 35 |
+| [Representations](Supplement/Nonalternating.lean) | The specified natural model after scalar extension for large quasisimple representations with nonalternating central quotient |
+
+The exclusions refer to abstract isomorphisms. The alternating family comprises all $A_n$ with $n\ge 5$. The classical models are the derived subgroups of the listed full matrix groups modulo their centers. `Inputs.of_full` accepts the previous, unrestricted generation and outer-group hypotheses.
 
 * **Primitive law.** [SmallIndexProof.lean](Supplement/SmallIndexProof.lean) derives a normal quasisimple subgroup of index at most $|V|^5$ for $|P|>|V|^{40}$. The argument bounds successive centralizers using the algebra generated over a maximal normalized scalar field. [ScalarExtension.lean](Supplement/ScalarExtension.lean) constructs the representation over each extension field and proves absolute irreducibility. [PrimitiveLaw.lean](Supplement/PrimitiveLaw.lean) constructs the additive embedding. For alternating central quotients the proof constructs the permutation subquotient and recovers the [fully deleted module](Supplement/PermutationModel.lean). For a [classical group](Supplement/ClassicalPresentation.lean) it proves [perfection](Supplement/NaturalPerfect.lean) of the derived image and [descends the natural representation](Supplement/ScalarDescent.lean) from a common extension field.
 * **Projective law.** [Recognition](Supplement/Recognition/Conclusion.lean) proves the numerical identification needed by the [common-coordinate construction](Supplement/RowIdentification.lean). [Realization](Supplement/Realization/Conclusion.lean) proves the automorphism statement for the specified rows. [ScalarCenter.lean](Supplement/ScalarCenter.lean) identifies its projective matrices. [ProjectiveGenerators.lean](Supplement/ProjectiveGenerators.lean) lifts the actions of individual generators, [AutomorphismClosure.lean](Supplement/AutomorphismClosure.lean) composes them, and [FormDual.lean](Supplement/FormDual.lean) removes the dual alternative for the form groups. The remaining dual action is transported to the [prime field](Supplement/PrimeDual.lean).
 * **Characteristic two.** [OddLift.lean](Supplement/OddLift.lean) proves that the odd orthogonal action fixes its polar radical pointwise and induces the full symplectic group on the quotient. The primitive reduction uses the fixed line to exclude the original odd-dimensional action. [DeletedRefinement.lean](Supplement/DeletedRefinement.lean) proves the criterion for an invariant binary quadratic refinement on the fully deleted permutation module.
+
+### Two generators and solvable outer groups
+
+For $A_n$, fix letters $a,b$. The [cycles](Supplement/AlternatingGroup/Generation.lean) $(a\, b\, i)$ generate $A_n$. A cycle on the other letters, corrected by $(a\, b)$ if necessary, transports any one of these cycles to the others up to inversion. This gives [two generators](Supplement/AlternatingGroup/Pair.lean).
+
+A [class-size comparison](Supplement/AlternatingGroup/Classes.lean) shows that an automorphism carries a three-cycle to a three-cycle except possibly in degree six, where the product of two disjoint three-cycles is also possible. Every [commutator](Supplement/AlternatingGroup/Stability.lean) still preserves the three-cycles. In their images the products of distinct generators square to one. This recovers a [common directed edge](Supplement/AlternatingGroup/Edge.lean) and hence a [permutation of the letters](Supplement/AlternatingGroup/Letters.lean). Its commutator with any other such permutation is even. Thus the [outer group](Supplement/AlternatingGroup/Outer.lean) has derived length at most two, and at most one outside degree six.
+
+For the [classical models](Supplement/Outer/Classical.lean) in dimension greater than 35 the outer group has derived length at most three. In the linear case successive commutators remove [duality](Supplement/Outer/Duality.lean), the [field automorphism](Supplement/Outer/Field.lean) and the remaining linear action modulo inner automorphisms. In the polar cases the form already realizes duality. The extra step removes the [multiplier](Supplement/Outer/Multiplier.lean). In characteristic two the error in the [quadratic refinement](Supplement/Outer/Refinement.lean) is additive and invariant. It vanishes on the singular vectors, which span the space. These proofs require no simplicity assumption on the classical quotient.
 
 ### Alternating central quotients
 
@@ -79,7 +96,7 @@ In either remaining case the linear implementers number at most $|U|^2|R|$.
 * On a [permutation quotient](Supplement/Normalizer/DeletedCycle.lean), the square of a full cycle acts with two cyclic generators given by adjacent differences. A linear implementer is determined by the conjugate of this element and its values on the two vectors.
 * For a [natural representation](Supplement/Normalizer/Descent.lean), transport of scalars makes the pulled-back implementers linear over the matrix field. The special linear case uses the determinant. For the form groups [one covector](Supplement/Normalizer/FormLabel.lean) determines the invariant pairing and any invariant quadratic refinement. Modulo the derived group, all small generators can be represented on [two fixed hyperbolic planes](Supplement/Normalizer/TwoPlanes.lean). The [displacement count](Supplement/Normalizer/Support.lean) bounds the [index of the derived group](Supplement/Normalizer/Abelianization.lean) by $|U|$.
 
-Restoring the field twist and the centralizer gives $|P|\le m^2|U|^3|R|\le m^5|R|$. This bypasses the former general inequality comparing outer automorphism orders with proper subgroup indices. The solvability input for Section 8 remains separate.
+Restoring the field twist and the centralizer gives $|P|\le m^2|U|^3|R|\le m^5|R|$. This bypasses the former general inequality comparing outer automorphism orders with proper subgroup indices. Section 8 uses the separate outer-group result above.
 
 ## Additional colors
 
@@ -129,6 +146,11 @@ After building, inspect the assumptions and result directly with
 lake env lean --stdin <<'LEAN'
 import Supplement
 #print QIso.Supplement.Inputs
+#print QIso.Supplement.PairInput
+#print QIso.Supplement.SchreierInput
+#check QIso.Supplement.AltAction.pair
+#check QIso.Supplement.AltAction.series
+#check QIso.Supplement.Outer.classical_series
 #check QIso.Supplement.Recognition.identify
 #print axioms QIso.Supplement.recognize_rows
 #check QIso.Supplement.Realization.generators
@@ -139,7 +161,7 @@ import Supplement
 LEAN
 ```
 
-The combined verifier checks library revisions, the original search path and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) checks the four input fields and the use of the normalizer, identification and automorphism proofs in the final theorem. It independently checks the types of `Alternating.large_deleted`, `recognize_rows`, `matrix_automorphisms` and `projective_law`. It excludes all four inputs from the alternating and projective proofs and excludes the former small-base hypothesis from both classification calls. It also traces six search results, the colored searches, structural and metered readers, array entry points and rank construction. In the finite-family version it checks that the engines using stored labels avoid the abstract comparison and do not rebuild the vector. It checks that the readers reach the instrumented program and avoid the final answer and record generators. For the metered versions it also rules out computing the full traversal to obtain a charge. It inspects static references and stops at theorems when checking these definitions. The verifier reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
+The combined verifier checks library revisions, the original search path and the transitive axioms of every declaration. The [dependency check](checks/CombinedAxioms.lean) checks the four input fields and the use of the normalizer, identification and automorphism proofs in the final theorem. It independently checks the types of `AltAction.pair`, `AltAction.series`, `AltAction.series_short`, `Outer.classical_series`, `Alternating.large_deleted`, `recognize_rows`, `matrix_automorphisms` and `projective_law`. It follows both restrictions through `Inputs.laws` and `Inputs.finiteColors`, excludes all four inputs from the alternating, classical outer-group and projective proofs and excludes the former small-base hypothesis from both classification calls. It also traces six search results, the colored searches, structural and metered readers, array entry points and rank construction. In the finite-family version it checks that the engines using stored labels avoid the abstract comparison and do not rebuild the vector. It checks that the readers reach the instrumented program and avoid the final answer and record generators. For the metered versions it also rules out computing the full traversal to obtain a charge. It inspects static references and stops at theorems when checking these definitions. The verifier reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
 
 ## Frozen snapshot
 

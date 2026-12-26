@@ -18,7 +18,23 @@ example (p : ℕ) [Fact p.Prime] : MatrixAutomorphismInput.{v} p := matrix_autom
 example (p : ℕ) [Fact p.Prime] : RowIdentification.{v,w} p := recognize_rows p
 example (size : Factors.PrimitiveSize.{v}) (two : Factors.PairGeneration.{v})
     (out : Factors.Schreier.{v}) (rest : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p) :
+    Inputs.{v} := Inputs.of_full size two out rest
+example (size : Factors.PrimitiveSize.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
+    (rest : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p) :
     Inputs.{v} := ⟨size,two,out,rest⟩
+example (a : PairInput.{v}) : Factors.PairGeneration.{v} := a.full
+example (a : SchreierInput.{v}) : Factors.Schreier.{v} := a.full
+example {I : Type u} [Fintype I] [DecidableEq I] (h : 5 ≤ Fintype.card I) :
+    ∃ x y : alternatingGroup I, Subgroup.closure {x,y} = ⊤ := AltAction.pair h
+example {I : Type u} [Fintype I] [DecidableEq I] (h : 5 ≤ Fintype.card I) :
+    derivedSeries (Factors.Out (alternatingGroup I)) 2 = ⊥ := AltAction.series h
+example {I : Type u} [Fintype I] [DecidableEq I] (h : 5 ≤ Fintype.card I)
+    (ne : Fintype.card I ≠ 6) :
+    derivedSeries (Factors.Out (alternatingGroup I)) 1 = ⊥ := AltAction.series_short h ne
+example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    {J : Subgroup (V ≃ₗ[K] V)} (r : QIso.Supplement.Classical K V J)
+    (hi : 35 < Module.finrank K V) :
+    derivedSeries (Factors.Out (Projectivization J)) 3 = ⊥ := Outer.classical_series r hi
 example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (rest : NonalternatingInput.{v} p) :
     SmallIndexBound.{v} p := small_index p two rest
 example (p : ℕ) (base : SmallBaseInput.{v} p) : NonalternatingInput.{v} p := base.restrict
@@ -77,6 +93,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Alternating.Differences.section_of_differences]
   let legacy := [`QIso.Supplement.SmallBaseInput, `QIso.Supplement.SmallBaseInput.restrict]
   let external := [`QIso.Supplement.NonalternatingInput,
+    `QIso.Supplement.PairInput, `QIso.Supplement.SchreierInput,
     `QIso.Factors.PrimitiveSize, `QIso.Factors.PairGeneration, `QIso.Factors.Schreier]
   inspect `QIso.Supplement.Alternating.large_deleted true deleted (legacy ++ external ++ [
     `QIso.Supplement.ExtendedNatural, `QIso.Supplement.Deletion.Section.model])
@@ -133,6 +150,28 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.matrix_automorphisms, `QIso.Supplement.Realization.generators,
     `QIso.Supplement.projective_of_rows, `QIso.Supplement.automorphisms_of_generators]
   inspect `QIso.Supplement.projective_law true projective (retired ++ external)
+  let pairs := [`QIso.Supplement.AltAction.shift, `QIso.Supplement.AltAction.follow,
+    `QIso.Supplement.AltAction.generate, `QIso.Supplement.AltAction.two_swaps]
+  let altOut := [`QIso.Supplement.AltAction.series, `QIso.Supplement.AltAction.series_short,
+    `QIso.Supplement.AltAction.squares, `QIso.Supplement.AltAction.alternatives,
+    `QIso.Supplement.AltAction.compare_two, `QIso.Supplement.AltAction.compare_large,
+    `QIso.Supplement.AltAction.repeated, `QIso.Supplement.AltAction.Family.common,
+    `QIso.Supplement.AltAction.Family.letters, `QIso.Supplement.AltAction.Via.commutator]
+  let classicalOut := [`QIso.Supplement.Outer.classical_series, `QIso.Supplement.Realization.generators,
+    `QIso.Supplement.Outer.direct_series, `QIso.Supplement.Outer.field_comm,
+    `QIso.Supplement.Outer.fixed_pairing, `QIso.Supplement.Outer.Implements.multiplier,
+    `QIso.Supplement.Outer.fixed_refinement, `QIso.Supplement.Outer.invariant_zero,
+    `QIso.Supplement.Outer.By.inner, `QIso.Supplement.Outer.derived_outer]
+  inspect `QIso.Supplement.AltAction.pair true pairs (retired ++ external)
+  inspect `QIso.Supplement.AltAction.solvable true altOut (retired ++ external)
+  inspect `QIso.Supplement.Outer.classical_solvable true classicalOut (retired ++ external)
+  let reduced := pairs ++ altOut ++ classicalOut ++ [`QIso.Supplement.PairInput.full,
+    `QIso.Supplement.SchreierInput.full, `QIso.Supplement.Outer.transport,
+    `QIso.Supplement.pair_transport, `QIso.Supplement.AltAction.pair,
+    `QIso.Supplement.AltAction.solvable, `QIso.Supplement.Outer.classical_solvable]
+  let oldInputs := [`QIso.Supplement.Inputs.of_full, `QIso.Supplement.PairInput.of_full,
+    `QIso.Supplement.SchreierInput.of_full]
+  inspect `QIso.Supplement.Inputs.laws true reduced (retired ++ oldInputs)
   let route := [`QIso.SourcePlan.plan, `QIso.Rebuilt.program, `QIso.FibreWindow.run]
   let colors := [`QIso.Supplement.Colors.rank, `QIso.Supplement.Colors.filterLeaf,
     `QIso.Supplement.Colors.access, `QIso.WideBoard.prepared]
@@ -217,7 +256,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Colors.Tagged.answer, `QIso.Supplement.Colors.Tagged.aggregate]) omitRanks
   inspect `QIso.Supplement.Ranking.readTable false (active ++ filtered) (hidden ++ omitRanks)
   inspect `QIso.Supplement.Ranking.readSquare false (active ++ filtered) (hidden ++ omitRanks)
-  inspect `QIso.Supplement.Inputs.finiteColors true (normalizer ++ projective ++ compiled ++ arrays ++
+  inspect `QIso.Supplement.Inputs.finiteColors true (reduced ++ normalizer ++ projective ++ compiled ++ arrays ++
     labels ++ [
     `QIso.Supplement.small_index, `QIso.Supplement.primitive_of_classification,
     `QIso.Supplement.projective_law, `QIso.Supplement.recognize_rows,
@@ -225,8 +264,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Inputs.grids, `QIso.Supplement.Paper.bound_eq,
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
-    `QIso.Supplement.Ranking.Comparison.same_first]) retired
-  IO.println "PATHS PASS alternating, normalizer, recognition and realization proofs, six search results, readers, array checks and stored color ranks"
+    `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
+  IO.println "PATHS PASS alternating, generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -261,6 +300,11 @@ run_cmd do
   IO.println s!"AXIOMS PASS {modules} modules, {all.size} declarations including generated names"
   IO.println s!"Axioms {(audit.axioms.qsort fun a b => a.toString < b.toString).toList}"
 
+#print axioms QIso.Supplement.AltAction.pair
+#print axioms QIso.Supplement.AltAction.solvable
+#print axioms QIso.Supplement.Outer.classical_series
+#print axioms QIso.Supplement.PairInput.full
+#print axioms QIso.Supplement.SchreierInput.full
 #print axioms QIso.Supplement.Implementer.realized_bound
 #print axioms QIso.Supplement.Isometry.derived_bound
 #print axioms QIso.Supplement.Alternating.large_deleted
