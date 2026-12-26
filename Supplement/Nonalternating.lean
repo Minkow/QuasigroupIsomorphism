@@ -7,9 +7,9 @@ import Supplement.Residual
 /-!
 # The representation input outside the proved infinite families
 
-Both calls supply a dense action and the same strict order bound.
-On the remaining simple quotients only comparison over a common
-extension field is required.
+The family reductions use a faithful dense action and a strict
+order bound. The argument on other quotients is supplied locally
+so that the caller can exploit additional order information.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -71,11 +71,13 @@ theorem LargeClassical.representation {p : ℕ} [Fact p.Prime]
   subst J
   exact PolarModel.extended p q mono lin d t hi order e
 
-theorem large_alternatives {p : ℕ} [Fact p.Prime] (classify : RepresentationInput.{v} p)
+theorem alternatives_of {p : ℕ} [Fact p.Prime]
     {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
     (q : Quasi G) (mono : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
-    (d : Dense ρ D) (dim : 35 < finrank D V) (order : Nat.card V ^ 19 < Nat.card G) :
+    (d : Dense ρ D) (dim : 35 < finrank D V) (order : Nat.card V ^ 19 < Nat.card G)
+    (other : (∀ l, ¬ Factors.Alternating (G ⧸ center G) l) → ¬ LinearImage (G ⧸ center G) →
+      ¬ LargeClassical (G ⧸ center G) → ExtendedNatural p D ρ lin) :
     PermutationConstituent D ρ ∨ ExtendedNatural p D ρ lin := by
   by_cases alt : ∃ l, Factors.Alternating (G ⧸ center G) l
   · obtain ⟨l,a⟩ := alt
@@ -84,6 +86,14 @@ theorem large_alternatives {p : ℕ} [Fact p.Prime] (classify : RepresentationIn
   · exact Or.inr (LinearModel.extended p q mono lin d dim order src)
   by_cases cl : LargeClassical (G ⧸ center G)
   · exact Or.inr (cl.representation q mono lin d dim order)
-  exact Or.inr (classify G D V ρ q mono lin d dim order (fun l a => alt ⟨l,a⟩) src cl)
+  exact Or.inr (other (fun l a => alt ⟨l,a⟩) src cl)
+
+theorem large_alternatives {p : ℕ} [Fact p.Prime] (classify : RepresentationInput.{v} p)
+    {G D V : Type v} [Group G] [Finite G] [Field D] [Finite D] [CharP D p]
+    [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] {ρ : G →* AddAut V}
+    (q : Quasi G) (mono : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
+    (d : Dense ρ D) (dim : 35 < finrank D V) (order : Nat.card V ^ 19 < Nat.card G) :
+    PermutationConstituent D ρ ∨ ExtendedNatural p D ρ lin :=
+  alternatives_of q mono lin d dim order (classify G D V ρ q mono lin d dim order)
 
 end QIso.Supplement

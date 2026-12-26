@@ -38,16 +38,34 @@ theorem before_classification {m u t g r a : ℕ} (pos : 0 < m) (size : u ≤ m)
 variable {G D U : Type v} [Group G] [Finite G] [Field D] [Finite D]
   [AddCommGroup U] [Finite U] [Nontrivial U] [Module D U] {ρ : G →* AddAut U}
 
-theorem classified (p : ℕ) [Fact p.Prime] [CharP D p] (classify : RepresentationInput.{v} p)
+omit [Finite D] in
+theorem classified_of (p : ℕ) [Fact p.Prime] [CharP D p]
     (q : Quasi G) (faith : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
-    (d : Dense ρ D) (dim : 35 < finrank D U) (order : Nat.card U ^ 19 < Nat.card G) :
+    (d : Dense ρ D) (dim : 35 < finrank D U)
+    (choice : PermutationConstituent D ρ ∨ ExtendedNatural p D ρ lin) :
     Nat.card (Linear ρ D) ≤ Nat.card U ^ 2 * Nat.card G := by
-  rcases large_alternatives classify q faith lin d dim order with ⟨I,_,σ,L,π,s⟩ | h
+  rcases choice with ⟨I,_,σ,L,π,s⟩ | h
   · obtain ⟨F,m⟩ := s.model q faith d dim
     exact m.linear_bound
   obtain ⟨K,W,_,_,_,_,_,_,T,φ,e,n,eq,onto,hit⟩ := h.descend q d dim
   letI : Finite W := Finite.of_injective e e.injective
   exact transported_bound φ e hit d onto n (eq.symm ▸ dim) (Deletion.moves q faith)
+
+theorem classified (p : ℕ) [Fact p.Prime] [CharP D p] (classify : RepresentationInput.{v} p)
+    (q : Quasi G) (faith : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
+    (d : Dense ρ D) (dim : 35 < finrank D U) (order : Nat.card U ^ 19 < Nat.card G) :
+    Nat.card (Linear ρ D) ≤ Nat.card U ^ 2 * Nat.card G :=
+  classified_of p q faith lin d dim (large_alternatives classify q faith lin d dim order)
+
+omit [Finite G] in
+theorem expense (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x) (d : Dense ρ D)
+    (c : Nat.card (Linear ρ D) ≤ Nat.card U ^ 2 * Nat.card G)
+    {m g : ℕ} (size : Nat.card U ≤ m) (ambient : g ≤ Nat.card (Additive ρ) * m^2) :
+    g ≤ m^5 * Nat.card G := by
+  have sep := separate d lin
+  have h := sep.trans (Nat.mul_le_mul size
+    (c.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left size 2))))
+  exact (ambient.trans (Nat.mul_le_mul_right _ h)).trans_eq (by ring)
 
 theorem realized_bound (p : ℕ) [Fact p.Prime] [CharP D p] (classify : RepresentationInput.{v} p)
     (q : Quasi G) (faith : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
@@ -58,9 +76,7 @@ theorem realized_bound (p : ℕ) [Fact p.Prime] [CharP D p] (classify : Represen
   obtain ⟨dim,order⟩ := before_classification pos size big rough ambient
     (sep.trans (Nat.mul_le_mul_left _ (degree_bound ρ D)))
   have c := classified p classify q faith lin d (by omega) order
-  have h := sep.trans (Nat.mul_le_mul size
-    (c.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left size 2))))
-  exact (ambient.trans (Nat.mul_le_mul_right _ h)).trans_eq (by ring)
+  exact expense lin d c size ambient
 
 end Implementer
 

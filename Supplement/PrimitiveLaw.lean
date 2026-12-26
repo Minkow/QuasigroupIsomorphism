@@ -54,6 +54,26 @@ theorem natural_copy {K W : Type v} [Field K] [Finite K] [AddCommGroup W] [Modul
   obtain ⟨r,h⟩ := onto ⟨⁅f,g⁆,mem⟩
   exact ⟨r,fun x => DFunLike.congr_fun (congrArg Subtype.val h) x⟩
 
+theorem constituent_of (E : Embedded N) {D : Type v} [Field D] [Finite D] [CharP D p]
+    [Module D E.U] (q : Quasi N) (mono : Function.Injective E.act)
+    (lin : ∀ g (c : D) x, E.act g (c • x) = c • E.act g x) (d : Dense E.act D)
+    (dim : 35 < finrank D E.U)
+    (choice : PermutationConstituent D E.act ∨ ExtendedNatural p D E.act lin) :
+    Constituent N := by
+  rcases choice with ⟨I,_,σ,U,π,s⟩ | h
+  · obtain ⟨F,m⟩ := s.model q mono d dim
+    exact ⟨E.U,E.add,E.module,E.nz,E.act,E.inc,E.inj,E.eqn,
+      Or.inr (Or.inr (Deletion.alt_copy m d))⟩
+  obtain ⟨K,W,_,_,_,_,_,_,T,φ,e,n,_,onto,hit⟩ :=
+    h.descend q d dim
+  letI : Finite W := Finite.of_injective e e.injective
+  letI : FiniteDimensional K W := Module.Finite.of_finite
+  letI : Module (ZMod p) W := SmallIndex.prime p K W
+  refine ⟨W,inferInstance,inferInstance,inferInstance,additive (T.subtype.comp φ),
+    E.inc.comp e.toAddMonoidHom,E.inj.comp e.injective,?_,?_⟩
+  · exact fun g x => (congrArg E.inc (hit g x)).trans (E.eqn g _)
+  exact (natural_copy n φ onto).imp_right Or.inl
+
 theorem constituent (classify : RepresentationInput.{v} p)
     (pos : 0 < Q.a) (irr : Q.Irreducible) (prim : Primitive Q)
     (big : p^(40*Q.a) < Q.imageSize) (A : Q.Anchor) : Constituent A.R := by
@@ -65,19 +85,8 @@ theorem constituent (classify : RepresentationInput.{v} p)
   have dim := high_degree A big E mono lin
   have order : Nat.card E.U ^ 19 < Nat.card A.R :=
     (Nat.pow_le_pow_right Nat.card_pos (by decide : 19 ≤ 35)).trans_lt (large_copy A big E)
-  rcases large_alternatives classify A.quasi mono lin d dim order with ⟨I,_,σ,U,π,s⟩ | h
-  · obtain ⟨F,m⟩ := s.model A.quasi mono d dim
-    exact ⟨E.U,E.add,E.module,E.nz,E.act,E.inc,E.inj,E.eqn,
-      Or.inr (Or.inr (Deletion.alt_copy m d))⟩
-  obtain ⟨K,W,_,_,_,_,_,_,T,φ,e,n,_,onto,hit⟩ :=
-    h.descend A.quasi d dim
-  letI : Finite W := Finite.of_injective e e.injective
-  letI : FiniteDimensional K W := Module.Finite.of_finite
-  letI : Module (ZMod p) W := SmallIndex.prime p K W
-  refine ⟨W,inferInstance,inferInstance,inferInstance,additive (T.subtype.comp φ),
-    E.inc.comp e.toAddMonoidHom,E.inj.comp e.injective,?_,?_⟩
-  · exact fun g x => (congrArg E.inc (hit g x)).trans (E.eqn g _)
-  exact (natural_copy n φ onto).imp_right Or.inl
+  exact constituent_of E A.quasi mono lin d dim
+    (large_alternatives classify A.quasi mono lin d dim order)
 
 theorem primitive_of_index (p : ℕ) [Fact p.Prime]
     (index : SmallIndexBound.{v} p) (classify : RepresentationInput.{v} p) :

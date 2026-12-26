@@ -9,7 +9,7 @@ import Supplement.LinearModel.Transport
 All scalar multiples of powers of a linear operator are evaluations
 of polynomials of degree below the dimension. The powers of a lift
 up to its projective order remain distinct even after multiplying by
-each element of the center. No coprimality condition is required.
+each nonzero scalar. No coprimality condition is required.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -49,45 +49,78 @@ theorem multiples {I : Type*} (A : Module.End D V) (j : I → Module.End D V)
 
 variable [Nontrivial V] (faith : Function.Injective ρ)
     (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x) (d : Dense ρ D)
-include faith lin d
+include faith
 
-theorem projective_element (t : G ⧸ center G) :
-    orderOf t * Nat.card (center G) ≤ Nat.card V := by
+omit [Finite V] in
+include d in
+theorem center_units : Nat.card (center G) ≤ Nat.card Dˣ := by
+  choose c h using fun z : center G => PolarModel.central_scalar d z.property
+  obtain ⟨x,n⟩ := exists_ne (0 : V)
+  have u (z : center G) : c z ≠ 0 := by
+    intro e
+    have t := h z x
+    rw [e,zero_smul] at t
+    exact n ((ρ z.val).injective (t.trans (map_zero _).symm))
+  apply Nat.card_le_card_of_injective (fun z => Units.mk0 (c z) (u z))
+  intro z w e
+  have eq : c z = c w := congrArg Units.val e
+  exact Subtype.ext (faith (AddEquiv.ext fun y => by rw [h,h,eq]))
+
+include lin
+
+omit [Finite V] [Finite D] [Nontrivial V] in
+theorem central {g : G} {c : D} (s : ∀ x, ρ g x = c • x) : g ∈ center G := by
+  apply mem_center_iff.mpr
+  intro a
+  apply faith
+  rw [map_mul,map_mul]
+  exact AddEquiv.ext fun x => (congrArg (ρ a) (s x)).trans ((lin a c x).trans (s _).symm)
+
+omit [Finite V] [Finite D] [Nontrivial V] in
+theorem proportional {a b : G} {c e : Dˣ} (s : ∀ x, c.val • ρ a x = e.val • ρ b x) :
+    QuotientGroup.mk' (center G) a = QuotientGroup.mk' (center G) b := by
+  apply QuotientGroup.eq.mpr
+  apply central faith lin (c := e.val⁻¹ * c.val)
+  intro x
+  change ρ (a⁻¹ * b) x = _
+  apply (ρ a).injective
+  change (ρ a * ρ (a⁻¹ * b)) x = _
+  rw [←map_mul,mul_inv_cancel_left,lin,mul_smul,s,inv_smul_smul₀ e.ne_zero]
+
+theorem scalar_powers (t : G ⧸ center G) :
+    orderOf t * Nat.card Dˣ ≤ Nat.card V := by
   obtain ⟨g,rfl⟩ := QuotientGroup.mk'_surjective (center G) t
   let π := QuotientGroup.mk' (center G)
-  let I := Fin (orderOf (π g)) × center G
-  let h (i : I) := i.2.val * g^i.1.val
-  have proj (i : I) : π (h i) = (π g)^i.1.val := by
-    have z : π i.2.val = 1 := (QuotientGroup.eq_one_iff _).mpr i.2.property
-    rw [show h i = i.2.val * g^i.1.val from rfl,map_mul,z,one_mul,map_pow]
-  have mono : Function.Injective h := by
-    intro i j e
-    have r := congrArg π e
-    rw [proj,proj] at r
-    have u : i.1 = j.1 := Fin.ext (pow_injOn_Iio_orderOf (x := π g) i.1.isLt j.1.isLt r)
-    unfold h at e
-    rw [u] at e
-    exact Prod.ext u (Subtype.ext (mul_right_cancel e))
+  let I := Fin (orderOf (π g)) × Dˣ
   let A := (LinearModel.linear ρ lin g).toLinearMap
-  let j (i : I) := (LinearModel.linear ρ lin (h i)).toLinearMap
-  have inj : Function.Injective j := fun _ _ e =>
-    mono (faith (AddEquiv.ext (fun x => DFunLike.congr_fun e x)))
+  let j (i : I) : End D V := i.2.val • A^i.1.val
   have pow (n : ℕ) (x : V) : ρ (g^n) x = (A^n) x := by
     induction n with
     | zero => rw [pow_zero,map_one,pow_zero]; rfl
     | succ n ih =>
       rw [pow_succ',map_mul,pow_succ']
       exact congrArg (ρ g) ih
-  have b : Nat.card I ≤ Nat.card V := by
-    apply multiples A j inj
-    intro i
-    obtain ⟨c,k⟩ := PolarModel.central_scalar d i.2.property
-    refine ⟨c,i.1.val,LinearMap.ext fun x => ?_⟩
-    change ρ (i.2.val * g^i.1.val) x = c • (A^i.1.val) x
-    rw [map_mul,←pow]
-    exact k _
+  have inj : Function.Injective j := by
+    intro i k h
+    have s (x : V) : i.2.val • ρ (g^i.1.val) x = k.2.val • ρ (g^k.1.val) x := by
+      rw [pow,pow]
+      exact DFunLike.congr_fun h x
+    have a : π (g^i.1.val) = π (g^k.1.val) := proportional faith lin s
+    rw [map_pow,map_pow] at a
+    have e : i.1 = k.1 := Fin.ext (pow_injOn_Iio_orderOf (x := π g) i.1.isLt k.1.isLt a)
+    obtain ⟨x,n⟩ := exists_ne (0 : V)
+    have m : ρ (g^k.1.val) x ≠ 0 := fun t => n ((ρ _).injective (t.trans (map_zero _).symm))
+    refine Prod.ext e (Units.ext (smul_left_injective D m ?_))
+    have p := s x
+    rwa [e] at p
+  have b := multiples A j inj (fun i => ⟨i.2.val,i.1.val,rfl⟩)
   unfold I at b
   rwa [Nat.card_prod,Nat.card_fin] at b
+
+include d in
+theorem projective_element (t : G ⧸ center G) :
+    orderOf t * Nat.card (center G) ≤ Nat.card V :=
+  (Nat.mul_le_mul_left _ (center_units faith d)).trans (scalar_powers faith lin t)
 
 end Orders
 end QIso.Supplement

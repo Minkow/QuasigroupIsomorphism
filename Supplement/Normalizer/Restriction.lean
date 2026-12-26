@@ -107,11 +107,12 @@ theorem faithful (S : Submodule (operatorRing (π.comp N.subtype)) V)
     (fun y => congrArg Subtype.val (DFunLike.congr_fun e y))
 
 include irr prim mono in
-theorem restriction [Finite P] (p : ℕ) [Fact p.Prime] [Module (ZMod p) V] :
+theorem summand [Finite P] (p : ℕ) [Fact p.Prime] [Module (ZMod p) V] :
     ∃ (D U : Type v) (_ : Field D) (_ : Finite D) (_ : CharP D p)
       (_ : AddCommGroup U) (_ : Finite U) (_ : Nontrivial U)
-      (_ : Module D U) (ρ : N →* AddAut U),
-      Function.Injective ρ ∧ (∀ g (c : D) x, ρ g (c • x) = c • ρ g x) ∧
+      (_ : Module D U) (ρ : N →* AddAut U) (ι : U →+ V),
+      Function.Injective ι ∧ (∀ g x, ι (ρ g x) = π g.val (ι x)) ∧
+      (Nat.card U = Nat.card V ∨ Nat.card U ^ 2 ≤ Nat.card V) ∧ Function.Injective ρ ∧ (∀ g (c : D) x, ρ g (c • x) = c • ρ g x) ∧
       Dense ρ D ∧ Nat.card U ≤ Nat.card V ∧
       Nat.card P ≤ Nat.card (Additive ρ) * Nat.card (centralizer (N : Set P)) := by
   obtain ⟨S,h⟩ := IsAtomic.exists_atom (Submodule (operatorRing (π.comp N.subtype)) V)
@@ -121,9 +122,34 @@ theorem restriction [Finite P] (p : ℕ) [Fact p.Prime] [Module (ZMod p) V] :
   letI : Module (ZMod p) S := (S.toAddSubgroup.toZModSubmodule p).module
   obtain ⟨fin,ch⟩ := field_data p D S
   have faith := faithful π N irr prim mono S inferInstance
+  have copies : Nat.card S = Nat.card V ∨ Nat.card S ^ 2 ≤ Nat.card V := by
+    obtain ⟨n,⟨e⟩⟩ := (motion π N).copies irr prim S
+      (inferInstance : IsSimpleModule (operatorRing (π.comp N.subtype)) S)
+    have t := Nat.card_congr e.toEquiv
+    rw [Nat.card_fun,Nat.card_fin] at t
+    rcases le_or_gt 2 n with l|l
+    · exact Or.inr ((Nat.pow_le_pow_right Nat.card_pos l).trans_eq t.symm)
+    left
+    have a : 1 < Nat.card V := Finite.one_lt_card
+    have m : n ≠ 0 := fun z => a.ne' (by rw [t,z,pow_zero])
+    rw [t,show n = 1 by omega,pow_one]
   exact ⟨D,S,inferInstance,fin,ch,
     inferInstance,inferInstance,inferInstance,inferInstance,Restrict.rep (π.comp N.subtype) S,
+    S.subtype.toAddMonoidHom,S.subtype_injective,fun _ _ => rfl,copies,
     faith,lin,d,Nat.card_le_card_of_injective _ S.subtype_injective,
     ambient_bound N _ faith (translated π N irr prim S inferInstance)⟩
+
+include irr prim mono in
+theorem restriction [Finite P] (p : ℕ) [Fact p.Prime] [Module (ZMod p) V] :
+    ∃ (D U : Type v) (_ : Field D) (_ : Finite D) (_ : CharP D p)
+      (_ : AddCommGroup U) (_ : Finite U) (_ : Nontrivial U)
+      (_ : Module D U) (ρ : N →* AddAut U),
+      Function.Injective ρ ∧ (∀ g (c : D) x, ρ g (c • x) = c • ρ g x) ∧
+      Dense ρ D ∧ Nat.card U ≤ Nat.card V ∧
+      Nat.card P ≤ Nat.card (Additive ρ) * Nat.card (centralizer (N : Set P)) := by
+  obtain ⟨D,U,_,_,_,_,_,_,_,ρ,_,_,_,_,faith,lin,d,size,b⟩ :=
+    summand π N irr prim mono p
+  exact ⟨D,U,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,
+    inferInstance,ρ,faith,lin,d,size,b⟩
 
 end QIso.Supplement.Implementer
