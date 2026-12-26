@@ -1,13 +1,15 @@
 import Quasigroup.RebuiltConclusion
 import Supplement.SmallIndexProof
 import Supplement.Residual
+import Supplement.Primitive.Compatibility
 
 /-!
 # From finite group inputs to the frozen search specification
 
 The projective law has no external parameters. The primitive law
 uses the two remaining inputs on generation and large representations.
-The search also uses the primitive permutation bound and the residual
+The search also uses an almost simple order bound, from which we
+derive the primitive permutation alternative, and the residual
 outer-group assumption.
 -/
 noncomputable section
@@ -16,7 +18,7 @@ namespace QIso.Supplement
 universe v
 
 structure Inputs : Prop where
-  permutation : Factors.PrimitiveSize.{v}
+  permutation : ComponentInput.{v}
   pair : PairInput.{v}
   schreier : SchreierInput.{v}
   nonalternating : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p
@@ -26,14 +28,14 @@ namespace Inputs
 theorem of_full (size : Factors.PrimitiveSize.{v}) (two : Factors.PairGeneration.{v})
     (out : Factors.Schreier.{v}) (rest : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p) :
     Inputs.{v} :=
-  ⟨size,PairInput.of_full two,SchreierInput.of_full out,rest⟩
+  ⟨ComponentInput.of_full size,PairInput.of_full two,SchreierInput.of_full out,rest⟩
 
 theorem representations (h : Inputs.{v}) : Tensor.Problem.ClassicalFacts.{v,v,v} 40 where
   primitive p _ := primitive_of_classification p h.pair.full (h.nonalternating p)
   graphs p _ := projective_law p
 
 theorem laws (h : Inputs.{v}) : KnownBoard.Laws.{v} 40 :=
-  ⟨h.representations,h.permutation,h.pair.full,h.schreier.full⟩
+  ⟨h.representations,h.permutation.full,h.pair.full,h.schreier.full⟩
 
 theorem concrete (h : Inputs.{0}) :
     ∀ᶠ n : ℕ in Filter.atTop, ∃ w : FibreScale.Ready n 40 Rebuilt.saving,
