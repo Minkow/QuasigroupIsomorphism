@@ -3,7 +3,7 @@ import Supplement.AbsoluteAction
 /-!
 # Existence and uniqueness of the extended action
 
-The small-base input is applied to an absolutely irreducible action.
+The representation input is applied to an absolutely irreducible action.
 For every extension field we construct the group representation in
 coordinates and prove irreducibility using the previously established
 density theorem.

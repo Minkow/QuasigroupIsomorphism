@@ -2,6 +2,7 @@ import Supplement.Normalizer.LargeSection
 import Supplement.Normalizer.Restriction
 import Supplement.Normalizer.DeletedCycle
 import Supplement.Normalizer.Descent
+import Supplement.Nonalternating
 
 /-!
 # From a small centralizer to a small index
@@ -37,20 +38,18 @@ theorem before_classification {m u t g r a : ℕ} (pos : 0 < m) (size : u ≤ m)
 variable {G D U : Type v} [Group G] [Finite G] [Field D] [Finite D]
   [AddCommGroup U] [Finite U] [Nontrivial U] [Module D U] {ρ : G →* AddAut U}
 
-theorem classified (p : ℕ) [Fact p.Prime] [CharP D p] (classify : SmallBaseInput.{v} p)
+theorem classified (p : ℕ) [Fact p.Prime] [CharP D p] (classify : NonalternatingInput.{v} p)
     (q : Quasi G) (faith : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
     (d : Dense ρ D) (dim : 35 < finrank D U) (order : Nat.card U ^ 19 < Nat.card G) :
     Nat.card (Linear ρ D) ≤ Nat.card U ^ 2 * Nat.card G := by
-  rcases classify G D U ρ q faith lin (d.absolute lin) dim with
-    ⟨k,l,b⟩ | ⟨I,_,σ,L,π,s⟩ | h
-  · exact (order.not_ge ((base_bound b).trans (Nat.pow_le_pow_right Nat.card_pos (by omega)))).elim
+  rcases large_alternatives classify q faith lin d dim order with ⟨I,_,σ,L,π,s⟩ | h
   · obtain ⟨F,m⟩ := s.model q faith d dim
     exact m.linear_bound
   obtain ⟨K,W,_,_,_,_,_,_,T,φ,e,n,eq,onto,hit⟩ := h.descend q d dim
   letI : Finite W := Finite.of_injective e e.injective
   exact transported_bound φ e hit d onto n (eq.symm ▸ dim) (Deletion.moves q faith)
 
-theorem realized_bound (p : ℕ) [Fact p.Prime] [CharP D p] (classify : SmallBaseInput.{v} p)
+theorem realized_bound (p : ℕ) [Fact p.Prime] [CharP D p] (classify : NonalternatingInput.{v} p)
     (q : Quasi G) (faith : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
     (d : Dense ρ D) {m g : ℕ} (pos : 0 < m) (size : Nat.card U ≤ m)
     (big : m^40 < g) (rough : g ≤ m^2 * Nat.card G^2)
@@ -68,7 +67,7 @@ end Implementer
 theorem LargeSection.cheap {V : Type v} [AddCommGroup V] [Finite V] [Nontrivial V]
     {P : Type v} [Group P] [Finite P] (π : P →* AddAut V) (mono : Function.Injective π)
     (p : ℕ) [Fact p.Prime] [Module (ZMod p) V]
-    (classify : SmallBaseInput.{v} p) (irr : (motion π ⊤).Irreducible)
+    (classify : NonalternatingInput.{v} p) (irr : (motion π ⊤).Irreducible)
     (prim : (motion π ⊤).Primitive) (big : Nat.card V ^ 40 < Nat.card P)
     (h : LargeSection P (Nat.card V)) : Cheap P (Nat.card V) := by
   obtain ⟨R,n,q,central,rough⟩ := h

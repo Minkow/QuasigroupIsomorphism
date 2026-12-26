@@ -6,8 +6,9 @@ import Supplement.Realization.Conclusion
 # From finite group inputs to the frozen search specification
 
 The projective law is proved without external parameters. The primitive
-law uses the small-base alternatives and two-generation. The search also
-uses the primitive permutation bound and the Schreier hypothesis.
+law uses two-generation and the large-order representation input only
+for nonalternating quotients. The search also uses the primitive
+permutation bound and the Schreier hypothesis.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -18,12 +19,12 @@ structure Inputs : Prop where
   permutation : Factors.PrimitiveSize.{v}
   pair : Factors.PairGeneration.{v}
   schreier : Factors.Schreier.{v}
-  smallBase : ∀ p : ℕ, [Fact p.Prime] → SmallBaseInput.{v} p
+  nonalternating : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p
 
 namespace Inputs
 
 theorem representations (h : Inputs.{v}) : Tensor.Problem.ClassicalFacts.{v,v,v} 40 where
-  primitive p _ := primitive_of_classification p h.pair (h.smallBase p)
+  primitive p _ := primitive_of_classification p h.pair (h.nonalternating p)
   graphs p _ := projective_law p
 
 theorem laws (h : Inputs.{v}) : KnownBoard.Laws.{v} 40 :=

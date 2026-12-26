@@ -17,10 +17,18 @@ example (p : ℕ) [Fact p.Prime] : Tensor.Problem.NaturalAction.ProjectiveLaw.{u
 example (p : ℕ) [Fact p.Prime] : MatrixAutomorphismInput.{v} p := matrix_automorphisms p
 example (p : ℕ) [Fact p.Prime] : RowIdentification.{v,w} p := recognize_rows p
 example (size : Factors.PrimitiveSize.{v}) (two : Factors.PairGeneration.{v})
-    (out : Factors.Schreier.{v}) (base : ∀ p : ℕ, [Fact p.Prime] → SmallBaseInput.{v} p) :
-    Inputs.{v} := ⟨size,two,out,base⟩
-example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (base : SmallBaseInput.{v} p) :
-    SmallIndexBound.{v} p := small_index p two base
+    (out : Factors.Schreier.{v}) (rest : ∀ p : ℕ, [Fact p.Prime] → NonalternatingInput.{v} p) :
+    Inputs.{v} := ⟨size,two,out,rest⟩
+example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (rest : NonalternatingInput.{v} p) :
+    SmallIndexBound.{v} p := small_index p two rest
+example (p : ℕ) (base : SmallBaseInput.{v} p) : NonalternatingInput.{v} p := base.restrict
+example {G D V : Type v} [Group G] [Field D] [Finite D] [AddCommGroup V] [Module D V]
+    [Finite V] [Nontrivial V] {ρ : G →* AddAut V} (q : Moving.Quasi G)
+    (faith : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
+    (d : Dense ρ D) (dim : 35 < Module.finrank D V) (order : Nat.card V ^ 19 < Nat.card G)
+    {l : ℕ} (a : Factors.Alternating (G ⧸ Subgroup.center G) l) :
+    Subgroup.center G = ⊥ ∧ PermutationConstituent D ρ :=
+  Alternating.large_deleted q faith lin d dim order a
 end
 
 /-- A dependency check on elaborated declarations. For a result we
@@ -55,16 +63,41 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     for ref in ban do
       if deps.contains ref then throwError "{name} refers to {ref}"
     IO.println s!"PATH {name} {deps.toList.length}"
-  let normalizer := [`QIso.Supplement.Matrix.Frame.force_section,
+  let deleted := [`QIso.Supplement.Alternating.quotient_cover,
+    `QIso.Supplement.Alternating.augmentation, `QIso.Supplement.Alternating.small_dimension,
+    `QIso.Supplement.Alternating.permutation_pair, `QIso.Supplement.Alternating.Cover.block,
+    `QIso.Supplement.Alternating.Block.no_pair, `QIso.Supplement.Alternating.Block.transport,
+    `QIso.Supplement.Alternating.bound, `QIso.Supplement.Alternating.pair_bound,
+    `QIso.Supplement.Alternating.delta_free, `QIso.Supplement.Alternating.prescribe,
+    `QIso.Supplement.Alternating.independent, `QIso.Supplement.Alternating.Block.full,
+    `QIso.Supplement.Alternating.Block.Apart.local_injective,
+    `QIso.Supplement.Alternating.Block.Apart.transfers,
+    `QIso.Supplement.Alternating.Block.Apart.injective, `QIso.Supplement.Alternating.Block.Apart.edge,
+    `QIso.Supplement.Alternating.Edge.differences,
+    `QIso.Supplement.Alternating.Differences.section_of_differences]
+  let legacy := [`QIso.Supplement.SmallBaseInput, `QIso.Supplement.SmallBaseInput.restrict]
+  let external := [`QIso.Supplement.NonalternatingInput,
+    `QIso.Factors.PrimitiveSize, `QIso.Factors.PairGeneration, `QIso.Factors.Schreier]
+  inspect `QIso.Supplement.Alternating.large_deleted true deleted (legacy ++ external ++ [
+    `QIso.Supplement.ExtendedNatural, `QIso.Supplement.Deletion.Section.model])
+  inspect `QIso.Supplement.SmallBaseInput.restrict true
+    [`QIso.Supplement.base_bound, `QIso.Supplement.PermutationConstituent.alternating] []
+  let classification := deleted ++ [`QIso.Supplement.Alternating.large_deleted,
+    `QIso.Supplement.large_alternatives, `QIso.Supplement.NonalternatingInput,
+    `QIso.Supplement.Dense.absolute, `QIso.Supplement.Deletion.Section.model,
+    `QIso.Supplement.ExtendedNatural.descend]
+  inspect `QIso.Supplement.constituent true (classification ++
+    [`QIso.Supplement.large_copy, `QIso.Supplement.high_degree, `QIso.Supplement.Deletion.alt_copy]) legacy
+  inspect `QIso.Supplement.Implementer.classified true classification legacy
+  let normalizer := classification ++ [`QIso.Supplement.Matrix.Frame.force_section,
     `QIso.Supplement.Matrix.Frame.Projection.large_simple,
     `QIso.Supplement.LargeSection.cheap, `QIso.Supplement.Implementer.restriction,
     `QIso.Supplement.Implementer.separate, `QIso.Supplement.Implementer.before_classification,
     `QIso.Supplement.Implementer.classified, `QIso.Supplement.Deletion.Model.cyclic,
     `QIso.Supplement.Implementer.transported_scalar, `QIso.Supplement.Implementer.same_values,
     `QIso.Supplement.Isometry.universal_support, `QIso.Supplement.Isometry.derived_count,
-    `QIso.Supplement.Isometry.support_bound, `QIso.Factors.PairGeneration,
-    `QIso.Supplement.SmallBaseInput]
-  let retired := [`QIso.Supplement.OuterIndexInput, `QIso.Supplement.OuterIndexInput.order,
+    `QIso.Supplement.Isometry.support_bound, `QIso.Factors.PairGeneration]
+  let retired := legacy ++ [`QIso.Supplement.OuterIndexInput, `QIso.Supplement.OuterIndexInput.order,
     `QIso.Supplement.Matrix.Frame.Projection.simple_cost]
   inspect `QIso.Supplement.small_index true normalizer (retired ++ [
     `QIso.Supplement.RowIdentification, `QIso.Supplement.MatrixAutomorphismInput,
@@ -82,8 +115,6 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Recognition.Collineation.dim, `QIso.Supplement.Recognition.Collineation.half,
     `QIso.Supplement.Recognition.marked_half, `QIso.Supplement.Recognition.unitary_width,
     `QIso.Supplement.Recognition.alternating_width, `QIso.Supplement.Recognition.Collineation.family_eq]
-  let external := [`QIso.Supplement.SmallBaseInput,
-    `QIso.Factors.PrimitiveSize, `QIso.Factors.PairGeneration, `QIso.Factors.Schreier]
   inspect `QIso.Supplement.recognize_rows true recognition (retired ++ external ++
     [`QIso.Supplement.MatrixAutomorphismInput])
   inspect `QIso.Supplement.Recognition.identify true [`QIso.Supplement.Recognition.common_quotient]
@@ -195,15 +226,15 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) retired
-  IO.println "PATHS PASS normalizer, recognition and realization proofs, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS alternating, normalizer, recognition and realization proofs, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
   let fields := getStructureFields env `QIso.Supplement.Inputs
-  unless fields == #[`permutation, `pair, `schreier, `smallBase] do
+  unless fields == #[`permutation, `pair, `schreier, `nonalternating] do
     throwError "Unexpected Inputs fields {fields}"
-  IO.println "INPUTS PASS permutation pair schreier smallBase"
+  IO.println "INPUTS PASS permutation pair schreier nonalternating"
   let mut items : Std.HashMap Name ConstantInfo := {}
   let mut all : Array Name := #[]
   let mut modules := 0
@@ -232,6 +263,9 @@ run_cmd do
 
 #print axioms QIso.Supplement.Implementer.realized_bound
 #print axioms QIso.Supplement.Isometry.derived_bound
+#print axioms QIso.Supplement.Alternating.large_deleted
+#print axioms QIso.Supplement.SmallBaseInput.restrict
+#print axioms QIso.Supplement.large_alternatives
 #print axioms QIso.Supplement.small_index
 #print axioms QIso.Supplement.primitive_of_classification
 #print axioms QIso.Supplement.automorphisms_of_generators

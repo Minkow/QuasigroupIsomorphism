@@ -5,11 +5,12 @@ import Supplement.OddLift
 import Supplement.ScalarExtension
 
 /-!
-# The remaining quasisimple representation input
+# Models and the broader small-base alternative
 
-This is a hypothesis about the alternatives in the classification theorem.
-The permutation kernel, perfection of the natural image and additive
-descent are proved separately.
+The active input is defined in Supplement.Nonalternating. The broader
+version is retained for its implication to that input. The permutation
+kernel, perfection of the natural image and additive descent are proved
+separately.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -46,7 +47,7 @@ def PermutationConstituent (D : Type v) [Field D] [Module D V] (ρ : G →* AddA
   ∃ (I : Type v) (_ : Fintype I) (σ : G →* Equiv.Perm I)
     (U : Submodule D (I → D)) (π : U →ₗ[D] V), Deletion.Section ρ σ U π
 
-/-- External alternatives used in the primitive reduction, restricted to
+/-- The earlier classification hypothesis, restricted to
 the faithful quasisimple case and matrix dimension greater than 35. -/
 def SmallBaseInput (p : ℕ) : Prop :=
   ∀ (G D V : Type v) [Group G] [Finite G] [Field D] [Finite D] [CharP D p]

@@ -1,12 +1,12 @@
-import Supplement.SmallBase
+import Supplement.Nonalternating
 
 /-!
 # The primitive representation law given the small-index bound
 
 The exponent is 40 throughout. The preliminary group-theoretic bound
 is formulated on the acting subgroup of the additive automorphism group.
-The small-base input is applied only after constructing a dense faithful
-simple module for its quasisimple normal subgroup.
+The classification input is applied only to a dense faithful simple
+module of large order with nonalternating central quotient.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -54,7 +54,7 @@ theorem natural_copy {K W : Type v} [Field K] [Finite K] [AddCommGroup W] [Modul
   obtain ⟨r,h⟩ := onto ⟨⁅f,g⁆,mem⟩
   exact ⟨r,fun x => DFunLike.congr_fun (congrArg Subtype.val h) x⟩
 
-theorem constituent (classify : SmallBaseInput.{v} p)
+theorem constituent (classify : NonalternatingInput.{v} p)
     (pos : 0 < Q.a) (irr : Q.Irreducible) (prim : Primitive Q)
     (big : p^(40*Q.a) < Q.imageSize) (A : Q.Anchor) : Constituent A.R := by
   letI := A.normal
@@ -62,14 +62,15 @@ theorem constituent (classify : SmallBaseInput.{v} p)
   letI := E.finite_field D
   letI := E.char_field D
   have mono := E.faithful irr prim
-  rcases classify A.R D E.U E.act A.quasi mono lin (d.absolute lin) (high_degree A big E mono lin) with
-    ⟨k,h,b⟩ | ⟨I,_,σ,U,π,s⟩ | h
-  · exact (no_small_base A big E h b).elim
-  · obtain ⟨F,m⟩ := s.model A.quasi mono d (high_degree A big E mono lin)
+  have dim := high_degree A big E mono lin
+  have order : Nat.card E.U ^ 19 < Nat.card A.R :=
+    (Nat.pow_le_pow_right Nat.card_pos (by decide : 19 ≤ 35)).trans_lt (large_copy A big E)
+  rcases large_alternatives classify A.quasi mono lin d dim order with ⟨I,_,σ,U,π,s⟩ | h
+  · obtain ⟨F,m⟩ := s.model A.quasi mono d dim
     exact ⟨E.U,E.add,E.module,E.nz,E.act,E.inc,E.inj,E.eqn,
       Or.inr (Or.inr (Deletion.alt_copy m d))⟩
   obtain ⟨K,W,_,_,_,_,_,_,T,φ,e,n,_,onto,hit⟩ :=
-    h.descend A.quasi d (high_degree A big E mono lin)
+    h.descend A.quasi d dim
   letI : Finite W := Finite.of_injective e e.injective
   letI : FiniteDimensional K W := Module.Finite.of_finite
   letI : Module (ZMod p) W := SmallIndex.prime p K W
@@ -79,7 +80,7 @@ theorem constituent (classify : SmallBaseInput.{v} p)
   exact (natural_copy n φ onto).imp_right Or.inl
 
 theorem primitive_of_index (p : ℕ) [Fact p.Prime]
-    (index : SmallIndexBound.{v} p) (classify : SmallBaseInput.{v} p) :
+    (index : SmallIndexBound.{v} p) (classify : NonalternatingInput.{v} p) :
     PrimitiveLaw.{u,v,w} p 40 := by
   intro Q pos irr prim big
   letI : Nontrivial Q.X := finrank_pos_iff.mp pos
