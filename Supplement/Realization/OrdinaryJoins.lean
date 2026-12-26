@@ -33,10 +33,10 @@ theorem Joined.action {G : Type u} [Group G] {H : Subgroup (V ≃ₗ[K] V)}
   exact Submodule.mem_sup.mpr ⟨_,Submodule.smul_mem _ a (C.act_mem s g X.mem),
     _,Submodule.smul_mem _ b (C.act_mem s g Y.mem),rfl⟩
 
-variable [Finite K] [Finite V] [Finite W] (hi : 35 < finrank K V)
+variable [Finite K] [Finite V] [Finite W] (hi : 4 < finrank K V)
   {e : OrdinaryPoint K V ≃ OrdinaryPoint K W}
 
-theorem short_bound {q a b n : ℕ} (h : 1 < q) (u : a ≤ 2) (t : b ≤ 2) (k : 35 < n) :
+theorem short_bound {q a b n : ℕ} (h : 1 < q) (u : a ≤ 2) (t : b ≤ 2) (k : 4 < n) :
     q^a + q^b * q < q^n := by
   have r := Nat.pow_le_pow_right (Nat.zero_lt_of_lt h) (show a ≤ 3 by omega)
   have s : q^b * q ≤ q^3 := by
@@ -99,7 +99,7 @@ theorem outside_maps (m : Matches (ordinaryAction C) (ordinaryAction E) e)
   rw [←m,←m,←m,u,v,w] at y
   exact k (Joined.vector.mp y)
 
-theorem ordinary_joins (hj : 35 < finrank K W) (m : Matches (ordinaryAction C) (ordinaryAction E) e)
+theorem ordinary_joins (hj : 4 < finrank K W) (m : Matches (ordinaryAction C) (ordinaryAction E) e)
     (X Y Z : OrdinaryPoint K V) : Joined X Y Z ↔ Joined (e X) (e Y) (e Z) := by
   refine ⟨fun a => Classical.byContradiction fun n => ?_,fun b => Classical.byContradiction fun n => outside_maps hi p m X Y Z n b⟩
   have t := outside_maps hj p m.symm _ _ _ n

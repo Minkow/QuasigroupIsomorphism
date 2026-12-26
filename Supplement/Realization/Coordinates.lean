@@ -35,7 +35,7 @@ theorem semilinear_coordinates [Finite V] [Finite W] (τ : K ≃+* K)
     exact ⟨x,e.injective h⟩
   exact ⟨⟨τ,AddEquiv.ofBijective l ⟨i,v⟩,s⟩,fun _ => rfl⟩
 
-variable [Finite V] [Finite W] [Finite K] (hi : 35 < finrank K V) (hj : 35 < finrank K W)
+variable [Finite V] [Finite W] [Finite K] (hi : 4 < finrank K V) (hj : 4 < finrank K W)
 
 theorem ordinary_coordinates (f : JoinMap (ordinary K V hi) (ordinary K W hj))
     (d : finrank K V = finrank K W) : ∃ C, Implements f C := by

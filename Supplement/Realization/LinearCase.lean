@@ -21,10 +21,10 @@ abbrev LinearQuotient (K V : Type v) [Field K] [AddCommGroup V] [Module K V] :=
   Special K V ⧸ Subgroup.center (Special K V)
 
 variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p]
-  (hi : 35 < finrank K V) (β : LinearAut K V)
+  (hi : 4 < finrank K V) (β : LinearAut K V)
 include p hi
 
-theorem linear_implement [Finite W] (hj : 35 < finrank K W) (d : finrank K W = finrank K V)
+theorem linear_implement [Finite W] (hj : 4 < finrank K W) (d : finrank K W = finrank K V)
     (C : Cover (Special K W) (LinearQuotient K V)) (E : Cover (Special K V) (LinearQuotient K V))
     {e : OrdinaryPoint K W ≃ OrdinaryPoint K V} (m : Matches (ordinaryAction C) (ordinaryAction E) e)
     (ρ : Special K V →* (W ≃ₗ[K] W)) (j : Special K V → Special K W)
@@ -53,7 +53,7 @@ theorem linear_case : β ∈ Subgroup.closure (linearGenerators K V) := by
       (fun _ => rfl) (fun _ _ eq => eq)
     exact Subgroup.subset_closure (Or.inl ⟨D,r⟩)
   letI := dual_finite K V
-  have b : 35 < finrank K (Dual K V) := by rw [Subspace.dual_finrank_eq]; exact hi
+  have b : 4 < finrank K (Dual K V) := by rw [Subspace.dual_finrank_eq]; exact hi
   obtain ⟨e,m⟩ := match_of_stab (ordinary_transitive p b (dualCover C))
     (ordinary_transitive p hi E) X Y t.symm
   obtain ⟨D,r⟩ := linear_implement p hi β b Subspace.dual_finrank_eq (dualCover C) E m

@@ -41,7 +41,7 @@ theorem generators {J : Subgroup (V ≃ₗ[K] V)} {s : Family} (r : Row K V J s)
   apply top_unique
   intro β _
   rcases present r with ⟨rfl,rfl⟩|⟨O,rfl,rfl⟩
-  · exact linear_case p hi β
+  · exact linear_case p (by omega) β
   exact Subgroup.subset_closure (polar_case p hi O _ β)
 
 end QIso.Supplement.Realization

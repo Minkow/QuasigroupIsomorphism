@@ -24,10 +24,10 @@ structure Cone (K V : Type v) [Field K] [AddCommGroup V] [Module K V] where
   add : ∀ {x y}, P x → P y → y ∈ near x → P (x+y)
   self : ∀ {x}, P x → x ∈ near x
   flip : ∀ {x y}, y ∈ near x → x ∈ near y
-  fresh : ∀ U : Submodule K V, finrank K U ≤ 6 → ∃ z ∉ U, P z ∧ U ≤ near z
+  fresh : ∀ U : Submodule K V, finrank K U ≤ 4 → ∃ z ∉ U, P z ∧ U ≤ near z
 
 def ordinary (K V : Type v) [Field K] [AddCommGroup V] [Module K V] [Finite V]
-    (hi : 35 < finrank K V) : Cone K V where
+    (hi : 4 < finrank K V) : Cone K V where
   P _ := True
   near _ := ⊤
   zero := trivial
@@ -88,7 +88,7 @@ theorem Fresh.edge {U : Submodule K V} (h : Fresh S U z) (v : Vertex S x) (m : x
     Edge S x z :=
   ⟨v,h.vertex,S.flip (h.2.2 m),fun e => h.1 (((span_singleton_le_iff_mem x U).mpr m) e)⟩
 
-theorem Cone.aux (S : Cone K V) (U : Submodule K V) (d : finrank K U ≤ 6) :
+theorem Cone.aux (S : Cone K V) (U : Submodule K V) (d : finrank K U ≤ 4) :
     ∃ z, Fresh S U z := S.fresh U d
 
 end QIso.Supplement.Realization

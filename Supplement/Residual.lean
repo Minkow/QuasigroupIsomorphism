@@ -1,7 +1,6 @@
 import Supplement.AlternatingGroup.Pair
 import Supplement.AlternatingGroup.Outer
-import Supplement.Outer.Classical
-import Supplement.LinearPair.Quotients
+import Supplement.Outer.Linear
 import Supplement.PolarPair.Generators
 
 /-!
@@ -30,7 +29,8 @@ def PairInput : Prop :=
 
 def SchreierInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ LargeClassical G → IsSolvable (Factors.Out G)
+    (∀ n, ¬ Factors.Alternating G n) → ¬ LinearImage G → ¬ LargeClassical G →
+      IsSolvable (Factors.Out G)
 
 theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃* H)
     (t : ∃ x y : G, Subgroup.closure {x,y} = ⊤) : ∃ x y : H, Subgroup.closure {x,y} = ⊤ :=
@@ -44,7 +44,7 @@ theorem LargeClassical.pair {G : Type v} [Group G] [IsSimpleGroup G] (c : LargeC
   apply pair_transport e.symm
   rcases r.presentation with h|⟨O,h⟩
   · subst J
-    exact (LinearImage.model (by omega : 9 ≤ finrank K V)).pair
+    exact (LinearImage.model (by omega : 5 ≤ finrank K V)).pair
   subst J
   letI := e.symm.isSimpleGroup
   exact PolarPair.pair hi
@@ -65,15 +65,17 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   by_cases h : ∃ n, Factors.Alternating G n
   · obtain ⟨n,k,⟨e⟩⟩ := h
     exact Outer.transport e.symm (AltAction.solvable (I := Fin n) (by rwa [Fintype.card_fin]))
+  by_cases sl : LinearImage G
+  · exact sl.solvable na
   by_cases c : LargeClassical G
   · obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
     exact Outer.transport e.symm (Outer.classical_solvable r hi)
-  exact a G na (fun n w => h ⟨n,w⟩) c
+  exact a G na (fun n w => h ⟨n,w⟩) sl c
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
   fun G _ _ _ na _ _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
-  fun G _ _ _ na _ _ => a G na
+  fun G _ _ _ na _ _ _ => a G na
 
 end QIso.Supplement

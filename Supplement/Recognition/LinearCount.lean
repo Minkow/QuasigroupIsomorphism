@@ -71,9 +71,9 @@ theorem field_of_part {N p q r : ℕ} (a : ∃ i > 0, q = p^i) (b : ∃ j > 0, r
   exact (v.2 ((Nat.pow_dvd_pow p h).trans u.1)).elim
 
 theorem ordinary_parameters (p : ℕ) [Fact p.Prime] [Finite K] [CharP K p] [Finite V]
-    (hi : 35 < finrank K V)
+    (hi : 4 < finrank K V)
     {L W : Type w} [Field L] [AddCommGroup W] [Module L W] [Finite L] [CharP L p] [Finite W]
-    (hj : 35 < finrank L W)
+    (hj : 4 < finrank L W)
     (eq : Nat.card (OrdinaryPoint K V) = Nat.card (OrdinaryPoint L W)) :
     Nat.card K = Nat.card L ∧ finrank K V = finrank L W := by
   letI := ordinary_nonempty hi

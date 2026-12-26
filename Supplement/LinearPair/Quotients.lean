@@ -42,11 +42,11 @@ theorem LinearImage.special (h : 5 ≤ finrank K V) :
   rw [←t]
   exact ⟨K,inferInstance,inferInstance,finrank K V,h,f.rangeRestrict,f.rangeRestrict_surjective⟩
 
-theorem LinearImage.model (h : 9 ≤ finrank K V) :
+theorem LinearImage.model (h : 5 ≤ finrank K V) :
     LinearImage (Projectivization (⊤ : Subgroup (V ≃ₗ[K] V))) := by
   unfold Projectivization Derived
   rw [special_derived h]
-  exact (LinearImage.special (by omega : 5 ≤ finrank K V)).image
+  exact (LinearImage.special h).image
     (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
 
 end QIso.Supplement

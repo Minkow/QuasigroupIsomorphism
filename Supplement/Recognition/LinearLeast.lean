@@ -38,7 +38,7 @@ theorem dual_preserves [Finite V] (s : Preserves (A.comap C.π) U) :
   exact (Submodule.mem_dualAnnihilator _).mp h _ (s _ t x hx)
 
 variable [Finite K] [Finite V] [Finite G] (p : ℕ) [Fact p.Prime] [CharP K p]
-  (hi : 35 < finrank K V)
+  (hi : 4 < finrank K V)
 include p hi
 
 theorem ordinary_minimal (l : Local p A) (d : A.index ≤ Nat.card (OrdinaryPoint K V)) :
@@ -70,7 +70,7 @@ theorem ordinary_minimal (l : Local p A) (d : A.index ≤ Nat.card (OrdinaryPoin
   right
   refine ⟨Y,index_rigid ((dualCover C).fixed_of_preserves _ (by
     rw [h]; exact dual_preserves C t)) ?_⟩
-  have z : 35 < finrank K (Dual K V) := by rw [Subspace.dual_finrank_eq]; exact hi
+  have z : 4 < finrank K (Dual K V) := by rw [Subspace.dual_finrank_eq]; exact hi
   rwa [(ordinary_transitive p z (dualCover C)).index Y,dual_count]
 
 theorem ordinary_least : Least p (ordinaryAction C) where
@@ -81,7 +81,7 @@ theorem ordinary_least : Least p (ordinaryAction C) where
     · rcases ordinary_minimal C p hi l d with ⟨X,rfl⟩|⟨Y,rfl⟩
       · exact ((ordinary_transitive p hi C).index X).ge
       letI := dual_finite K V
-      have z : 35 < finrank K (Dual K V) := by rw [Subspace.dual_finrank_eq]; exact hi
+      have z : 4 < finrank K (Dual K V) := by rw [Subspace.dual_finrank_eq]; exact hi
       rw [(ordinary_transitive p z (dualCover C)).index Y,dual_count]
     exact (lt_of_not_ge d).le
 

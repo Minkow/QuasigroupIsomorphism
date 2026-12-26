@@ -73,7 +73,7 @@ def shear (x : V) (f : Dual K V) (z : f x = 0) : V ≃ₗ[K] V where
   map_add' a b := by rw [map_add,add_smul]; abel
   map_smul' c y := by rw [map_smul,smul_add,smul_smul]; rfl
 
-theorem linear_separated [Finite V] (high : 35 < finrank K V) :
+theorem linear_separated [Finite V] (high : 4 < finrank K V) :
     Separates (K := K) (V := V) (⁅(⊤ : Subgroup (V ≃ₗ[K] V)),⊤⁆ : Subgroup (V ≃ₗ[K] V)) := by
   intro x nx y ne
   let L : Submodule K V := K ∙ x

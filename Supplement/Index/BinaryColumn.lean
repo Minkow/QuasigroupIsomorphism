@@ -1,83 +1,94 @@
-import Supplement.Index.Choices
+import Supplement.Index.ColumnMoves
+import Supplement.Recognition.DualCover
 
 /-!
-# Column operations with binary labels
+# A binary column has common support in any short action
 
-A column with a nontrivial first entry can prescribe the entire
-first row except at the pivot. If the second entry at the pivot
-is trivial, this does not change the second row.
+Two distinct nonzero vectors are independent over a two-element
+field. The stabilizer of the covector acts doubly transitively
+on the nonzero translations.
 -/
 noncomputable section
 set_option autoImplicit false
 open scoped Classical
-namespace QIso.Supplement.Index
-open Subgroup MulAction
+namespace QIso.Supplement.Index.Linear
+open Module
 universe u v w
-variable {G : Type u} [Group G] {Z : Type v} [CommGroup Z] {X : Type w} [MulAction G X]
-universe i j
-variable {I : Type i} {W : Type j}
-namespace Binary
+open Recognition Isometry Submodule
+variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V] [Finite V]
+  {f : Dual K V} {u : V}
+variable [Finite K] (hi : 4 < finrank K V)
+variable {X : Type w} (ρ : Special K V →* Equiv.Perm X) (two : Nat.card K = 2)
+  [Finite X] (short : Nat.card X < 2*(2^(finrank K V - 1)-1))
 
-theorem two {A : Type*} {x y : A} (d : Nat.card A = 2) (n : x ≠ y) (t : A) :
-    t = x ∨ t = y := by
-  letI := Nat.finite_of_card_ne_zero (d.trans_ne (by decide))
-  letI := Fintype.ofFinite A
-  have h : ({x,y} : Finset A) = Finset.univ :=
-    Finset.eq_univ_of_card _ (by rw [Finset.card_pair n,←Nat.card_eq_fintype_card,d])
-  have u : t ∈ ({x,y} : Finset A) := h.symm ▸ Finset.mem_univ t
-  simpa using u
+omit [Finite V] [Finite K] in
+theorem binary_off (two : Nat.card K = 2) {x y : V} (n : y ≠ 0) (d : x ≠ y) :
+    y ∉ (K ∙ x : Submodule K V) := by
+  intro h
+  obtain ⟨c,rfl⟩ := mem_span_singleton.mp h
+  have nz : c ≠ 0 := fun h => n (by rw [h,zero_smul])
+  have eq : c = 1 := ((Nat.card_eq_two_iff' (0 : K)).mp two).unique nz one_ne_zero
+  exact d (by rw [eq,one_smul])
 
-theorem equal (d : Nat.card Z = 2) {x y : Z} (p : x ≠ 1) (q : y ≠ 1) : x = y :=
-  (two d q x).resolve_right p
+include hi two in
+omit [Finite X] in
+theorem double (f : Dual K V) :
+    letI := action hi ρ f
+    Double (LinearMap.ker f) X := by
+  letI := action hi ρ f
+  intro a b c d na nb nc nd ab cd
+  obtain ⟨g,p,e⟩ := transitive hi na nc
+  have n : g.val b.val ≠ 0 := g.val.map_ne_zero_iff.mpr (fun h => nb (Subtype.ext h))
+  have m : c.val ≠ g.val b.val := fun t => ab (Subtype.ext (g.val.injective (e.trans t)))
+  have k : finrank K (K ∙ c.val : Submodule K V) ≤ 1 :=
+    (finrank_span_singleton (show c.val ≠ 0 from fun h => nc (Subtype.ext h))).le
+  obtain ⟨r,s,fix,mv⟩ := move_in hi (x := p.onKernel b) (y := d) k
+    (binary_off two n m) (binary_off two (fun h => nd (Subtype.ext h)) (fun h => cd (Subtype.ext h)))
+  have t := s.mul p
+  refine ⟨t.onKernel,ρ (r*g),Subtype.ext ?_,Subtype.ext mv,t.equivariant hi ρ⟩
+  change r.val (g.val a.val) = c.val
+  rw [e,fix _ (mem_span_singleton_self _)]
 
-theorem square (d : Nat.card Z = 2) (x : Z) : x*x = 1 := by
-  by_cases e : x = 1
-  · simp [e]
-  exact (two d e (x*x)).resolve_left fun n => e (mul_left_cancel (n.trans (mul_one _).symm))
+include two short in
+omit [Finite K] [Finite X] in
+theorem short_kernel (f : Dual K V) : Nat.card X < 2*(Nat.card (LinearMap.ker f)-1) := by
+  letI : FiniteDimensional K (LinearMap.ker f) := Module.Finite.of_finite
+  rw [Module.natCard_eq_pow_finrank (K := K) (V := LinearMap.ker f),two]
+  have a := Nat.pow_le_pow_right (by decide : 0 < 2) (kernel_size f)
+  omega
 
-theorem change (d : Nat.card Z = 2) {x y z : Z} (p : x ≠ y) (q : z ≠ 1) : x*z = y :=
-  (two d p (x*z)).resolve_left fun n => q (mul_left_cancel (n.trans (mul_one _).symm))
+include two short in
+theorem shared {a b : LinearMap.ker f} (nb : b ≠ 0) {x : X} (m : ρ (step hi a) x ≠ x) :
+    ρ (step hi b) x ≠ x := by
+  letI := action hi ρ f
+  exact free (double hi ρ two f) (short_kernel two short f) (x := x) ⟨a,m⟩ nb
 
-variable (A B : W → I → Z)
-def Acts : Prop := ∀ (w : W) (i j : I), i ≠ j → ∃ v,
-  A v j = A w j * A w i ∧ B v j = B w j * B w i ∧
-  (∀ k, k ≠ j → A v k = A w k) ∧ ∀ k, k ≠ j → B v k = B w k
+include two short in
+theorem common_axis {l : Dual K V} (nl : l ≠ 0) (a : f u = 0) (b : l u = 0)
+    {x : X} (m : ρ (step hi (f := f) ⟨u,a⟩) x ≠ x) :
+    ρ (step hi (f := l) ⟨u,b⟩) x ≠ x := by
+  letI := Recognition.dual_finite K V
+  let D := contraSpecial K V
+  let ψ := ρ.comp D.symm.toMonoidHom
+  have z : 4 < finrank K (Dual K V) := by rw [Subspace.dual_finrank_eq]; exact hi
+  let F := Dual.eval K V u
+  have eq (r : Dual K V) (k : r u = 0) :
+      D (step hi (f := r) ⟨u,k⟩) =
+        step z (f := F) ⟨-r,show (-r) u = 0 by rw [LinearMap.neg_apply,k,neg_zero]⟩ := by
+    apply Subtype.ext
+    apply LinearEquiv.ext
+    intro p
+    apply LinearMap.ext
+    intro v
+    change p (v - r v • u) = (p + p u • (-r)) v
+    simp [map_smul,sub_eq_add_neg,mul_comm]
+  have sz : Nat.card X < 2*(2^(finrank K (Dual K V)-1)-1) := by
+    rw [Subspace.dual_finrank_eq]; exact short
+  have q (r : Dual K V) (k : r u = 0) :
+      ψ (D (step hi (f := r) ⟨u,k⟩)) = ρ (step hi (f := r) ⟨u,k⟩) :=
+    congrArg ρ (D.symm_apply_apply _)
+  rw [←q f a,eq] at m
+  rw [←q l b,eq]
+  exact shared z ψ two sz (fun t => nl (neg_eq_zero.mp (congrArg Subtype.val t))) m
 
-variable {A B}
-theorem Acts.symm (h : Acts A B) : Acts B A := by
-  intro w i j n
-  obtain ⟨v,a,b,c,d⟩ := h w i j n
-  exact ⟨v,b,a,d,c⟩
-
-theorem Acts.fill (h : Acts A B) (d : Nat.card Z = 2) (w : W) {i : I} (p : A w i ≠ 1)
-    (f : I → Z) (e : f i = A w i) (s : Finset I) :
-    ∃ v, (∀ k ∈ s, A v k = f k) ∧ A v i = A w i ∧ (B w i = 1 → B v = B w) := by
-  induction s using Finset.induction_on with
-  | empty => exact ⟨w,by simp,rfl,fun _ => rfl⟩
-  | @insert j s m ih =>
-    obtain ⟨u,t,r,l⟩ := ih
-    by_cases c : A u j = f j
-    · exact ⟨u,fun k k' => (Finset.mem_insert.mp k').elim (fun y => y.symm ▸ c) (t k),r,l⟩
-    have n : i ≠ j := fun a => c (by rw [←a,r,e])
-    obtain ⟨v,a,b,y,z⟩ := h u i j n
-    refine ⟨v,?_,(y i n).trans r,?_⟩
-    · intro k k'
-      rcases Finset.mem_insert.mp k' with rfl|k'
-      · rw [a,r,change d c p]
-      rw [y k (by rintro rfl; contradiction),t k k']
-    intro b0
-    have q := l b0
-    funext k
-    by_cases k' : k = j
-    · rw [k',b,q,b0,mul_one]
-    rw [z _ k',q]
-
-theorem Acts.set [Finite I] (h : Acts A B) (d : Nat.card Z = 2) (w : W) {i : I} (p : A w i ≠ 1)
-    (f : I → Z) (e : f i ≠ 1) :
-    ∃ v, A v = f ∧ (B w i = 1 → B v = B w) := by
-  letI := Fintype.ofFinite I
-  obtain ⟨v,t,_,l⟩ := h.fill d w p f (equal d e p) Finset.univ
-  exact ⟨v,funext (fun k => t k (Finset.mem_univ _)),l⟩
-
-end Binary
-end QIso.Supplement.Index
+end QIso.Supplement.Index.Linear

@@ -37,12 +37,12 @@ theorem matrix_order (T : Subgroup (V ≃ₗ[K] V)) :
     (LinearEquiv.toLinearMap_injective.comp (matrices_inj T f s))
   rwa [Module.natCard_eq_pow_finrank (K := K) (V := V →ₗ[K] V),finrank_linearMap K K,←sq] at d
 
-theorem linear_order (r : Classical K V J) (hi : 35 < finrank K V) :
-    Nat.card (MulAut (Projectivization J)) ≤ 2 * Nat.card K ^ (finrank K V ^ 2 + 1) := by
+theorem linear_order (T : Subgroup (V ≃ₗ[K] V)) (h : ∀ a, Realizes T.subtype a) :
+    Nat.card (MulAut (T ⧸ center T)) ≤ 2 * Nat.card K ^ (finrank K V ^ 2 + 1) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI := Implementer.finiteLinear K V
   rw [pow_succ',←mul_assoc]
-  exact (graph_cost _ (all_realized r hi)).trans (by
+  exact (graph_cost _ h).trans (by
     rw [mul_assoc]
     exact Nat.mul_le_mul_left _ ((field_cost _).trans (Nat.mul_le_mul_left _ (matrix_order _))))
 

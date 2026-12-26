@@ -1,65 +1,84 @@
-import Supplement.Index.RectangularMoves
-import Supplement.ProjectiveLaw
+import Supplement.Index.Offsets
+import Supplement.Outer.Linear
 
 /-!
-# Lower bounds in the linear row
+# Permutation degree in dimension at least five
 
-Take a two-by-(n-2) rectangle of transvections. If all its entries
-acted trivially, they would be central. Adding one row to another
-then contradicts nontriviality before passage to the central quotient.
+In the binary case a short action forces every transvection with
+the same axis to move the same points. On the other hand, a second
+transvection with this axis acts on the regular orbit by an affine
+shear whose translation is parallel to that axis. A change of
+origin gives a fixed point in the orbit.
 -/
 noncomputable section
 set_option autoImplicit false
 open scoped Classical
 namespace QIso.Supplement.Index.Linear
-open Subgroup Module Recognition
-universe u w
-variable {K V : Type u} [Field K] [AddCommGroup V] [Module K V]
-  [Finite K] [Finite V] {I : Type} (D : Basis I K V) (hi : 35 < finrank K V)
-  {i j k l : I}
+open Module
+universe u v w
+open Recognition Isometry Submodule
+variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V] [Finite V]
+  {f : Dual K V} {u : V}
+variable [Finite K] (hi : 4 < finrank K V)
+variable {X : Type w} (ρ : Special K V →* Equiv.Perm X) (two : Nat.card K = 2)
+  [Finite X] (short : Nat.card X < 2*(2^(finrank K V - 1)-1))
 
-theorem visible [Nonempty I] (D : Basis (Bool ⊕ I) K V)
-    {X : Type w} [MulAction (Special K V) X]
-    (h : (MulAction.toPermHom (Special K V) X).ker ≤ center (Special K V)) :
-    Root.Moves (array D hi) X := by
-  let i := Classical.arbitrary I
-  obtain ⟨g,_,l⟩ := rows hi D false
-  by_contra n
-  unfold Root.Moves at n
-  push_neg at n
-  have e : array D hi (!false) i 1 ∈ (MulAction.toPermHom (Special K V) X).ker :=
-    Equiv.Perm.ext (n _ _ _)
-  have t := l i 1
-  rw [mem_center_iff.mp (h e) g,mul_inv_cancel_right] at t
-  have z : array D hi false i 1 = 1 := mul_left_cancel (t.symm.trans (mul_one _).symm)
-  exact nontrivial D hi _ z
+include short two in
+theorem impossible {a : LinearMap.ker f} (na : a ≠ 0) {x : X} (m : ρ (step hi a) x ≠ x) :
+    False := by
+  have lo := kernel_size f
+  have k : a.val ≠ 0 := fun e => na (Subtype.ext e)
+  obtain ⟨v,hv,n⟩ := room (f := f) (U := K ∙ a.val) (by
+    rw [finrank_span_singleton k]; omega)
+  obtain ⟨l,q,r⟩ := functional n
+  have nl : l ≠ 0 := by intro z; rw [z,LinearMap.zero_apply] at r; exact zero_ne_one r
+  have t := q a.val (mem_span_singleton_self _)
+  let w : LinearMap.ker l := ⟨a.val,t⟩
+  have h := normal_step hi (f := f) (v := w) a.property
+  obtain ⟨b,e⟩ := offset hi ρ two short m h
+  obtain ⟨c,s⟩ := mem_span_singleton.mp (axis_offset hi ρ two short m t e)
+  let y : LinearMap.ker f := (-c) • (⟨v,hv⟩ : LinearMap.ker f)
+  have fix : h.onKernel y + b = y := by
+    apply Subtype.ext
+    change (step hi w).val ((-c) • v) + b.val = (-c) • v
+    rw [step_apply,map_smul,r,smul_eq_mul,mul_one,neg_smul c w.val,←s]
+    change (-c) • v + -(c • a.val) + c • a.val = (-c) • v
+    abel
+  have moves : ρ (step hi a) (ρ (step hi y) x) ≠ ρ (step hi y) x := by
+    intro z
+    apply m
+    apply (ρ (step hi y)).injective
+    have comm : Commute (step hi y) (step hi a) := by
+      change step hi y * step hi a = step hi a * step hi y
+      rw [←step_add,←step_add,add_comm]
+    exact (DFunLike.congr_fun (comm.map ρ).eq x).trans z
+  have u := common_axis hi ρ two short nl a.property t moves
+  exact u ((affine hi ρ h e y).trans (by rw [fix]))
 
 include hi in
-theorem degree {X : Type w} [Finite X]
-    (ρ : Projectivization (⊤ : Subgroup (V ≃ₗ[K] V)) →* Equiv.Perm X)
-    (inj : Function.Injective ρ) :
-    Nat.card K ^ (finrank K V - 3) ≤ Nat.card X ∧
-    (Nat.card K = 2 → 3 * (2 ^ (finrank K V - 2) - 1) ≤ Nat.card X) := by
-  letI := Implementer.finiteLinear K V
-  letI : FiniteDimensional K V := Module.Finite.of_finite
-  let m := finrank K V - 2
-  have a : 5 ≤ Nat.card (Fin m) := by rw [Nat.card_fin]; unfold m; omega
-  letI : Nonempty (Fin m) := Nat.card_pos_iff.mp (by omega : 0 < Nat.card (Fin m)) |>.1
-  let e : Fin (finrank K V) ≃ Bool ⊕ Fin m := Fintype.equivOfCardEq (by
-    rw [Fintype.card_fin,Fintype.card_sum,Fintype.card_bool,Fintype.card_fin]
-    unfold m
-    omega)
-  let C := (finBasis K V).reindex e
-  let T := Special K V
-  let π := QuotientGroup.mk' (center T)
-  letI := MulAction.compHom X (ρ.comp π)
-  have c : (MulAction.toPermHom T X).ker ≤ center T := by
-    intro g t
-    have p : ρ (π g) = 1 := Equiv.Perm.ext fun x => DFunLike.congr_fun
-      (MonoidHom.mem_ker.mp t) x
-    exact (QuotientGroup.eq_one_iff g).mp (inj (p.trans (map_one _).symm))
-  have d := Root.rectangle a (laws hi C) (central hi C) (columns hi C) (rows hi C) (visible hi C c)
-  rw [Nat.card_fin] at d
-  exact d
+theorem bounds (faith : ρ.ker ≤ Subgroup.center (Special K V)) :
+    Nat.card K ^ (finrank K V - 1) ≤ Nat.card X ∧
+    (Nat.card K = 2 → 2*(2^(finrank K V-1)-1) ≤ Nat.card X) := by
+  obtain ⟨v,n⟩ := outside (U := (⊥ : Submodule K V)) (by rw [finrank_bot]; omega)
+  obtain ⟨f,_,e⟩ := functional n
+  have nf : f ≠ 0 := by intro z; rw [z,LinearMap.zero_apply] at e; exact zero_ne_one e
+  refine ⟨degree hi ρ faith nf,fun z => le_of_not_gt fun s => ?_⟩
+  letI : FiniteDimensional K (LinearMap.ker f) := Module.Finite.of_finite
+  have lo := kernel_size f
+  letI : Nontrivial (LinearMap.ker f) := finrank_pos_iff.mp (by omega : 0 < finrank K (LinearMap.ker f))
+  obtain ⟨a,na⟩ := exists_ne (0 : LinearMap.ker f)
+  obtain ⟨x,m⟩ := visible hi ρ faith nf na
+  exact impossible hi ρ z s na m
+
+include hi in
+theorem projective_degree (π : Realization.LinearQuotient K V →* Equiv.Perm X)
+    (faith : Function.Injective π) :
+    Nat.card K ^ (finrank K V - 1) ≤ Nat.card X ∧
+    (Nat.card K = 2 → 2*(2^(finrank K V-1)-1) ≤ Nat.card X) := by
+  let l := QuotientGroup.mk' (Subgroup.center (Special K V))
+  apply bounds hi (π.comp l)
+  intro g h
+  have e : π (l g) = 1 := MonoidHom.mem_ker.mp h
+  exact (QuotientGroup.eq_one_iff g).mp (faith (e.trans (map_one _).symm))
 
 end QIso.Supplement.Index.Linear

@@ -32,7 +32,7 @@ theorem line_size (X : OrdinaryPoint K V) : finrank K X.line = 1 := by
 
 abbrev lineGroup (X : OrdinaryPoint K V) := flagGroup (Special K V) (show X.line ≤ ⊤ from le_top)
 
-variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p] (hi : 35 < finrank K V)
+variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p] (hi : 4 < finrank K V)
 include hi
 
 omit [Finite K] in

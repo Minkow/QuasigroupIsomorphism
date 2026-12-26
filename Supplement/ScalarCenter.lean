@@ -18,7 +18,7 @@ theorem Classical.separates [Finite V] [Finite K] (h : Classical K V J)
   letI : Nontrivial V := finrank_pos_iff.mp (show 0 < finrank K V by omega)
   rcases h.presentation with e|⟨O,e⟩
   · rw [e]
-    exact linear_separated high
+    exact linear_separated (by omega)
   rw [e]
   exact Isometry.separated O high
 

@@ -40,11 +40,13 @@ theorem common_quotient {J : Subgroup (V ≃ₗ[K] V)} {A : Subgroup (W ≃ₗ[L
   letI : Nontrivial W := finrank_pos_iff.mp (show 0 < finrank L W by omega)
   rcases present r with ⟨rfl,rfl⟩|⟨O,rfl,rfl⟩ <;>
     rcases present q with ⟨rfl,rfl⟩|⟨D,rfl,rfl⟩
-  · letI := ordinary_nonempty hi
-    letI := ordinary_nonempty hj
-    have a := ordinary_least C p hi
-    have b := ordinary_least E p hj
-    exact ⟨rfl,ordinary_parameters p hi hj (Nat.le_antisymm (a.order b) (b.order a))⟩
+  · have i : 4 < finrank K V := by omega
+    have j : 4 < finrank L W := by omega
+    letI := ordinary_nonempty i
+    letI := ordinary_nonempty j
+    have a := ordinary_least C p i
+    have b := ordinary_least E p j
+    exact ⟨rfl,ordinary_parameters p i j (Nat.le_antisymm (a.order b) (b.order a))⟩
   · exact (ordinary_ne_polar hi hj p C E).elim
   · exact (ordinary_ne_polar hj hi p E C).elim
   obtain ⟨_,_,h⟩ := polar_equivalence p hi hj C E

@@ -59,7 +59,7 @@ theorem separates [Finite K] [Finite V] (hi : 35 < finrank K V) (r : Row K V J f
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Nontrivial V := finrank_pos_iff.mp (show 0 < finrank K V by omega)
   rcases present r with ⟨rfl,_⟩|⟨O,rfl,_⟩
-  · exact linear_separated hi
+  · exact linear_separated (by omega)
   exact Isometry.separated O hi
 
 end QIso.Supplement.Recognition

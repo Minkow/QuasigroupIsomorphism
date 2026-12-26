@@ -44,7 +44,7 @@ theorem compare_choices (h : Lift f x a) (k : Lift f y b) (l : Lift f z c)
   refine ⟨k,fun r d q p j w => ?_⟩
   let U := plane K x y ⊔ plane K z r
   letI : FiniteDimensional K V := Module.Finite.of_finite
-  have size : finrank K U ≤ 6 :=
+  have size : finrank K U ≤ 4 :=
     (finrank_add_le_finrank_add_finrank _ _).trans
       ((Nat.add_le_add (plane_size K x y) (plane_size K z r)).trans (by decide))
   obtain ⟨t,m⟩ := S.aux U size
@@ -71,7 +71,7 @@ theorem lift_at (h : Lift f x a) (v : Vertex S y) : ∃ b, Compatible f x a y b 
 theorem compatible_sum (h : Lift f x a) (k : Compatible f x a y b)
     (l : Compatible f x a z c) (p : Compatible f x a (y+z) d) (e : Edge S y z) : d = b+c := by
   let U := plane K y z ⊔ K ∙ x
-  have size : finrank K U ≤ 6 := (grow _ _).trans (by have := plane_size K y z; omega)
+  have size : finrank K U ≤ 4 := (grow _ _).trans (by have := plane_size K y z; omega)
   obtain ⟨t,m⟩ := S.aux U size
   have mx : x ∈ U := Submodule.mem_sup_right (mem_span_singleton_self _)
   have my : y ∈ U := Submodule.mem_sup_left (plane_L K _ _)

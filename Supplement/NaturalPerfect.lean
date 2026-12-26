@@ -1,6 +1,6 @@
 import Supplement.IsometryPerfect
 import Supplement.MatrixUnits
-import Quasigroup.OrdinaryCoordinates
+import Quasigroup.SpecialCentral
 import Quasigroup.TrimFix
 
 /-!
@@ -38,15 +38,15 @@ theorem special_range (K V : Type v) [Field K] [AddCommGroup V] [Module K V]
     exact fun _ => Subsingleton.elim _ _
   exact ⟨Trim.diag e,eq⟩
 
-theorem special_perfect (high : 9 ≤ finrank K V) :
+theorem special_perfect (high : 5 ≤ finrank K V) :
     Perfect (LinearEquiv.det.ker : Subgroup (V ≃ₗ[K] V)) := by
   obtain ⟨f,eq⟩ := special_range K V
-  have h := Ordinary.perfect_sl
-    (show 9 ≤ Fintype.card (Fin (finrank K V)) by rw [Fintype.card_fin]; exact high) K
+  have h : Perfect (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin (finrank K V)) K)) :=
+    Special.derived (show 5 ≤ Fintype.card (Fin (finrank K V)) by rw [Fintype.card_fin]; exact high) K
   have r := h.image f
   rwa [←MonoidHom.range_eq_map,eq] at r
 
-theorem special_derived (high : 9 ≤ finrank K V) :
+theorem special_derived (high : 5 ≤ finrank K V) :
     ⁅(⊤ : Subgroup (V ≃ₗ[K] V)),⊤⁆ = (LinearEquiv.det.ker : Subgroup (V ≃ₗ[K] V)) := by
   apply le_antisymm
   · apply commutator_le.mpr

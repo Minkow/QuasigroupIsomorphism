@@ -46,7 +46,7 @@ theorem distinct_graphs {A : Subgroup (Special K V)} (s : Preserves A U)
   have t := Submodule.disjoint_def.mp h.disjoint _ u (W.sub_mem (k x).property (f x).property)
   exact Subtype.ext (sub_eq_zero.mp t).symm
 
-variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p] (hi : 35 < finrank K V)
+variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p] (hi : 4 < finrank K V)
 include p hi
 
 theorem graph_bound {A : Subgroup (Special K V)} (s : Preserves A U)

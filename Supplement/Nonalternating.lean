@@ -65,7 +65,7 @@ theorem LargeClassical.representation {p : ℕ} [Fact p.Prime]
   letI : Nontrivial W := finrank_pos_iff.mp (show 0 < finrank K W by omega)
   rcases t.presentation with z|⟨O,z⟩
   · subst J
-    have h := LinearImage.model (by omega : 9 ≤ finrank K W)
+    have h := LinearImage.model (by omega : 5 ≤ finrank K W)
     exact LinearModel.extended p q mono lin d dim order
       (h.image e.symm.toMonoidHom e.symm.surjective)
   subst J
