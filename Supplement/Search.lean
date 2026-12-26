@@ -1,6 +1,6 @@
 import Quasigroup.RebuiltConclusion
 import Supplement.SmallIndexProof
-import Supplement.RowIdentification
+import Supplement.Recognition.Conclusion
 import Supplement.AutomorphismGenerators
 
 /-!
@@ -21,14 +21,13 @@ structure Inputs : Prop where
   pair : Factors.PairGeneration.{v}
   schreier : Factors.Schreier.{v}
   smallBase : ∀ p : ℕ, [Fact p.Prime] → SmallBaseInput.{v} p
-  rows : ∀ p : ℕ, [Fact p.Prime] → RowIdentification.{v,v} p
   automorphisms : ∀ p : ℕ, [Fact p.Prime] → MatrixAutomorphismInput.{v} p
 
 namespace Inputs
 
 theorem representations (h : Inputs.{v}) : Tensor.Problem.ClassicalFacts.{v,v,v} 40 where
   primitive p _ := primitive_of_classification p h.pair (h.smallBase p)
-  graphs p _ := projective_of_rows p (h.rows p)
+  graphs p _ := projective_of_rows p (recognize_rows p)
     (automorphisms_of_generators p (h.automorphisms p))
 
 theorem laws (h : Inputs.{v}) : KnownBoard.Laws.{v} 40 :=

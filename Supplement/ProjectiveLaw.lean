@@ -4,7 +4,7 @@ import Quasigroup.PrimeBridgePull
 /-!
 # Reduction of Proposition 9.4 to classical matrix group inputs
 
-The remaining inputs refer only to the derived subgroups of four explicitly
+The two reductions refer only to the derived subgroups of four explicitly
 defined families. The first compares two full groups without a prescribed
 map. The second is an automorphism statement about a single projective group.
 Neither mentions the search, a tensor problem, or the prime-field dual.
@@ -20,7 +20,7 @@ abbrev Derived {A : Type v} [Group A] (H : Subgroup A) := ↥⁅H,H⁆
 abbrev Projectivization {A : Type v} [Group A] (H : Subgroup A) :=
   Derived H ⧸ center (Derived H)
 
-/-- Both classification inputs are only needed for nonabelian simple quotients. -/
+/-- The reductions call both lemmas only for nonabelian simple quotients. -/
 def SimpleImage {A : Type v} [Group A] (H : Subgroup A) : Prop :=
   IsSimpleGroup (Projectivization H) ∧ Diagonal.Nonabelian (Projectivization H)
 

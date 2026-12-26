@@ -8,15 +8,15 @@ generated names. Hypotheses of a theorem do not count as axioms.
 -/
 open Lean Elab Command
 
-/- Check the types of the six fields independently of the proof traversal. -/
+/- Check the types of the five fields independently of the proof traversal. -/
 section
 open QIso QIso.Supplement
-universe v
+universe v w
+example (p : ℕ) [Fact p.Prime] : RowIdentification.{v,w} p := recognize_rows p
 example (size : Factors.PrimitiveSize.{v}) (two : Factors.PairGeneration.{v})
     (out : Factors.Schreier.{v}) (base : ∀ p : ℕ, [Fact p.Prime] → SmallBaseInput.{v} p)
-    (rows : ∀ p : ℕ, [Fact p.Prime] → RowIdentification.{v,v} p)
     (aut : ∀ p : ℕ, [Fact p.Prime] → MatrixAutomorphismInput.{v} p) : Inputs.{v} :=
-  ⟨size,two,out,base,rows,aut⟩
+  ⟨size,two,out,base,aut⟩
 example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (base : SmallBaseInput.{v} p) :
     SmallIndexBound.{v} p := small_index p two base
 end
@@ -67,6 +67,24 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.small_index true normalizer (retired ++ [
     `QIso.Supplement.RowIdentification, `QIso.Supplement.MatrixAutomorphismInput,
     `QIso.Factors.PrimitiveSize, `QIso.Factors.Schreier])
+  let recognition := [`QIso.Supplement.Recognition.identify,
+    `QIso.Supplement.Recognition.common_quotient, `QIso.Supplement.Recognition.Local.lift,
+    `QIso.Supplement.Recognition.ordinary_minimal, `QIso.Supplement.Recognition.graph_large,
+    `QIso.Supplement.Recognition.dual_preserves, `QIso.Supplement.Recognition.exact_part,
+    `QIso.Supplement.Recognition.polar_minimal, `QIso.Supplement.Recognition.symmetry_bound,
+    `QIso.Supplement.Recognition.derived_root, `QIso.Supplement.Recognition.flag_p,
+    `QIso.Supplement.Recognition.pair_count, `QIso.Supplement.Recognition.triple_count,
+    `QIso.Supplement.Recognition.ordinary_ne_polar,
+    `QIso.Supplement.Recognition.orth_forward, `QIso.Supplement.Recognition.between_iff,
+    `QIso.Supplement.Recognition.Collineation.field, `QIso.Supplement.Recognition.unit_count,
+    `QIso.Supplement.Recognition.Collineation.dim, `QIso.Supplement.Recognition.Collineation.half,
+    `QIso.Supplement.Recognition.marked_half, `QIso.Supplement.Recognition.unitary_width,
+    `QIso.Supplement.Recognition.alternating_width, `QIso.Supplement.Recognition.Collineation.family_eq]
+  let external := [`QIso.Supplement.SmallBaseInput, `QIso.Supplement.MatrixAutomorphismInput,
+    `QIso.Factors.PrimitiveSize, `QIso.Factors.PairGeneration, `QIso.Factors.Schreier]
+  inspect `QIso.Supplement.recognize_rows true recognition (retired ++ external)
+  inspect `QIso.Supplement.Recognition.identify true [`QIso.Supplement.Recognition.common_quotient]
+    (external ++ [`QIso.Supplement.SimpleImage, `QIso.Supplement.RowIdentification])
   let route := [`QIso.SourcePlan.plan, `QIso.Rebuilt.program, `QIso.FibreWindow.run]
   let colors := [`QIso.Supplement.Colors.rank, `QIso.Supplement.Colors.filterLeaf,
     `QIso.Supplement.Colors.access, `QIso.WideBoard.prepared]
@@ -80,7 +98,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Inputs.certified true (route ++ [
     `QIso.Supplement.Inputs.colored, `QIso.Supplement.Inputs.representations,
     `QIso.Supplement.small_index, `QIso.Supplement.primitive_of_classification,
-    `QIso.Supplement.projective_of_rows, `QIso.Supplement.automorphisms_of_generators,
+    `QIso.Supplement.projective_of_rows, `QIso.Supplement.recognize_rows,
+    `QIso.Supplement.automorphisms_of_generators,
     `QIso.Supplement.Colors.ordinary_correct, `QIso.Supplement.Colors.latin_correct,
     `QIso.Supplement.Trace.replay_reads, `QIso.Supplement.Trace.all_close,
     `QIso.Supplement.Trace.length_formula, `QIso.Supplement.Trace.menu_iff]) []
@@ -150,22 +169,23 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Colors.Tagged.answer, `QIso.Supplement.Colors.Tagged.aggregate]) omitRanks
   inspect `QIso.Supplement.Ranking.readTable false (active ++ filtered) (hidden ++ omitRanks)
   inspect `QIso.Supplement.Ranking.readSquare false (active ++ filtered) (hidden ++ omitRanks)
-  inspect `QIso.Supplement.Inputs.finiteColors true (normalizer ++ compiled ++ arrays ++ labels ++ [
+  inspect `QIso.Supplement.Inputs.finiteColors true (normalizer ++ recognition ++ compiled ++ arrays ++ labels ++ [
     `QIso.Supplement.small_index, `QIso.Supplement.primitive_of_classification,
-    `QIso.Supplement.projective_of_rows, `QIso.Supplement.automorphisms_of_generators,
+    `QIso.Supplement.projective_of_rows, `QIso.Supplement.recognize_rows,
+    `QIso.Supplement.automorphisms_of_generators,
     `QIso.Supplement.Inputs.grids, `QIso.Supplement.Paper.bound_eq,
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) retired
-  IO.println "PATHS PASS normalizer proof, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS normalizer and recognition proofs, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
   let fields := getStructureFields env `QIso.Supplement.Inputs
-  unless fields == #[`permutation, `pair, `schreier, `smallBase, `rows, `automorphisms] do
+  unless fields == #[`permutation, `pair, `schreier, `smallBase, `automorphisms] do
     throwError "Unexpected Inputs fields {fields}"
-  IO.println "INPUTS PASS permutation pair schreier smallBase rows automorphisms"
+  IO.println "INPUTS PASS permutation pair schreier smallBase automorphisms"
   let mut items : Std.HashMap Name ConstantInfo := {}
   let mut all : Array Name := #[]
   let mut modules := 0
@@ -197,6 +217,8 @@ run_cmd do
 #print axioms QIso.Supplement.small_index
 #print axioms QIso.Supplement.primitive_of_classification
 #print axioms QIso.Supplement.automorphisms_of_generators
+#print axioms QIso.Supplement.Recognition.identify
+#print axioms QIso.Supplement.recognize_rows
 #print axioms QIso.Supplement.projective_of_rows
 #print axioms QIso.Supplement.Inputs.representations
 #print axioms QIso.Supplement.Inputs.concrete

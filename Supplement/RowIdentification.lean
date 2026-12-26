@@ -5,8 +5,9 @@ import Supplement.QuadraticMatched
 /-!
 # Reduction to the numerical identification of classical simple groups
 
-The remaining identification input compares family labels, matrix field
-orders and dimensions. No conjugating map is supplied by that input.
+The numerical statement compares family labels, matrix field orders
+and dimensions. Its proof is in Recognition.Conclusion. Here we turn
+that equality into a choice of common coordinates.
 -/
 noncomputable section
 set_option autoImplicit false
